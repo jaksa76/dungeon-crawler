@@ -6,12 +6,14 @@ part of life. Elves inhabit the woods, household spirits share people's homes,
 and dangerous creatures occupy caves, tunnels and abandoned places.
 
 This is the setting foundation for adding locations, inhabitants and encounters.
-It establishes no main plot, chosen hero or central villain. Ravensmoor, Greybridge and the
-Undercrypt are established locations; the additional names, connections and
-dungeon floor counts below are working choices.
+The main plot is developed separately in the [campaign story](story.md).
+Ravensmoor, Greybridge and the Undercrypt are established locations; the
+additional names, connections and dungeon floor counts below are working choices.
 
 The [recurring character cast](characters.md) develops the people and
 relationships that can carry an episodic campaign across these places.
+Proposed [main plot character involvement](plot-characters.md) is kept separate
+from both the setting and the story foundations.
 
 ## Character of the world
 

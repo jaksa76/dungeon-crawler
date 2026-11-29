@@ -36,6 +36,9 @@ The objective is to achieve a beautiful, cohesive visual style without requiring
 
 The Ravensmoor campaign's villages, woods, magic and dungeon geography are
 described in its [world setting](ravensmoor/setting.md).
+Its [story foundations](ravensmoor/story.md) and proposed
+[main plot character involvement](ravensmoor/plot-characters.md) are separate
+author references.
 
 The world is organized as a **network of interconnected locations**. Each location has its own tile map, visual theme, NPCs, enemies, objects, events, and exits connecting it to other locations.
 

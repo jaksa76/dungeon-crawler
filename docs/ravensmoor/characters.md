@@ -1,6 +1,6 @@
 # Ravensmoor Recurring Characters
 
-Sixteen important characters form the starting cast for an episodic campaign
+Nineteen important characters form the starting cast for an episodic campaign
 across the villages, woods and dungeons of the [world setting](setting.md).
 They have lives and relationships before meeting the player. Their loyalties
 can change as adventures affect their homes, ambitions and one another.
@@ -13,9 +13,13 @@ should reconcile these proposals with those events rather than silently
 replacing them.
 
 The cast includes friends, potential companions, rivals, dangerous opponents
-and six possible romantic interests. All romance candidates are adults.
+and seven possible romantic interests. All romance candidates are adults.
 Relationship turns below are possibilities for later episodes, not a fixed
 sequence of betrayals, reconciliations or romances.
+
+The [campaign story](story.md) develops Aveline's central relationship with the
+player. Proposed involvement of the other characters and villains is recorded
+separately in [main plot character involvement](plot-characters.md).
 
 ## Cast at a glance
 
@@ -37,6 +41,9 @@ sequence of betrayals, reconciliations or romances.
 | Kett | Broken Kilns and Old Quarry Warrens | Kobold negotiator and potential community ally | No |
 | Pella | Marta's house in Ravensmoor | Household spirit and affectionate, stubborn friend | No |
 | Vey of the Black Pool | Waters near Reedbank and Mosswell Caves | Water spirit, dangerous adversary and possible ally | No |
+| Aveline | A house in Ravensmoor after her rescue | Rescued woman, central relationship and concealed antagonist | Yes |
+| Marshal Corven | Underground strongholds and military roads | Ancient commander and visible leader of returning forces | No |
+| Yseld the Last Gaoler | Sites connected to the ancient prison | Long-lived prison keeper and dangerous potential ally | No |
 
 ## The characters
 
@@ -336,6 +343,32 @@ and responsibility for past harm from both sides where appropriate. The player
 may instead decide that preventing further attacks takes priority over any
 friendship. Vey's future conduct determines whether peace can last.
 
+### 17 Aveline
+
+**Adult woman suspended in time for centuries; exact nature and age remain open.**
+The player reaches her by opening the lower dungeon levels and must struggle
+to free her. Afterwards she lives in a house in Ravensmoor, where the player
+can visit for free meals, items and conversation. She does not travel as a
+party member. Her gratitude and developing love coexist with her manipulation
+of the player. The [story foundations](story.md) describe her hidden identity,
+the early attachment and the late revelation.
+
+### 18 Marshal Corven
+
+**Ancient marshal from the lost kingdom; working name.** An important opponent
+associated with returning forces and the old military roads. He has ambitions
+and loyalties distinct from the player's immediate enemies in individual
+dungeons. His background, connection to Aveline and proposed campaign role
+are in [main plot character involvement](plot-characters.md#marshal-corven).
+
+### 19 Yseld the Last Gaoler
+
+**Long-lived keeper of the ancient prison; working name and title.** A dangerous
+opponent whose knowledge may eventually make cooperation possible. Her effort
+to preserve the prison has its own victims and consequences. Her history,
+methods and proposed role in the revelation are in
+[main plot character involvement](plot-characters.md#yseld-the-last-gaoler).
+
 ## Relationships across the cast
 
 These connections should generate scenes even when the player is absent.
@@ -362,7 +395,9 @@ and change their own relationships between episodes.
 Introduce a manageable group in the first episode, building from the existing
 Ravensmoor roles. Bring the wider cast in through travel, work and mutual
 acquaintances. The player should get to know several people well before being
-asked to remember all sixteen.
+asked to remember all nineteen. Aveline's early attachment and home visits
+are part of the opening story; wider involvement is developed in the separate
+plot document.
 
 Give attachment time to develop through ordinary, repeatable encounters: a
 shared meal, a repair finished without being asked, an ongoing joke, a letter
@@ -396,6 +431,9 @@ must remember previous treatment rather than resetting at each episode boundary.
 
 Tomas, Anja, Elian, Nessa, Runa and Oren are candidate romantic interests with
 different personalities, circumstances and reasons to grow close to the player.
+Aveline is an additional central romantic interest whose gratitude, growing
+love and deception develop across the campaign, as described in the story
+foundations. Her presence does not remove the other relationship possibilities.
 Each also needs a satisfying friendship path. Romantic involvement is optional,
 mutual and develops over multiple encounters; ordinary friendliness does not
 commit the player to a route.
