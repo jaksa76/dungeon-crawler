@@ -9,8 +9,8 @@ outline is), the guide is repainted, and `slice <sheet> <painted.png>` cuts it i
 ## Sizes
 
 The view is `DEFAULT_VIEW` in `engine/render/view.js`: still **640 × 360**, shrunk by half when drawn. Rebaking at the native
-**320 × 180** is planned (docs/art/rebake.md lists every slot and its size at both); until then paint for the current view,
-and when the rebake happens, regenerate the plan and guides first (`studio2d plan`, `guides`).
+**320 × 180** is planned (docs/art/rebake.md lists every slot and its size at both). House A opts into native wall rasters while using the existing registered guide. For a full view
+rebake, regenerate the plan and guides first (`studio2d plan`, `guides`).
 
 ## Prompt shape
 
@@ -33,4 +33,5 @@ Dungeon walls and floor are painted the same way to `art/engine/painted/walls-du
 
 ## Lessons learned
 
-- (none recorded with Codex yet: add the first session's here)
+- 2026-12-05 · House A uses a registered image edit of the original four-panel guide. Asking OpenAI image generation to preserve the guide's panel bounds, silhouette and magenta regions while simplifying the stone, wood and window textures gave a sheet that could be sliced in place. `node tools/studio2d.mjs slice walls-house-a art/engine/painted/walls-house-a.png` samples the 16 slots on the logical scene grid using the building's `wallArtScale`. Greybridge is useful for reviewing its distant sides because it derives rows 4–6 from this sheet.
+  The generated sheet mixed magenta into some outlines. Check the reduced assets in a long street view to catch fringes left by a pure-magenta key.

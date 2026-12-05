@@ -39,7 +39,7 @@ export function resolveLevel(id, def, content) {
     if (what === 'floor') { tileTypes[char] = { floor: true }; continue; }
     const building = content.buildings[what];
     if (!building) throw new Error(`${label}: legend "${char}" names an unknown building "${what}"`);
-    tileTypes[char] = { wall: true, art: building.art, assets: building.assets, building: what };
+    tileTypes[char] = { wall: true, art: building.art, assets: building.assets, wallArtScale: building.wallArtScale, building: what };
   }
   for (const row of def.tiles) for (const char of row) if (!tileTypes[char]) throw new Error(`${label}: map character "${char}" is not in the legend`);
   const floorAt = (x, z) => tileTypes[def.tiles[z]?.[x]]?.floor === true;
@@ -86,7 +86,7 @@ export function resolveLevel(id, def, content) {
     return placement;
   });
   for (const building of new Set((def.doors ?? []).map(d => content.doors[d.door].building))) {
-    tileTypes[`door:${building}`] = { wall: true, art: content.buildings[building].art, assets: content.buildings[building].assets, building, door: true };
+    tileTypes[`door:${building}`] = { wall: true, art: content.buildings[building].art, assets: content.buildings[building].assets, wallArtScale: content.buildings[building].wallArtScale, building, door: true };
   }
 
   const monsters = (def.monsters ?? []).map((placement, i) => {
