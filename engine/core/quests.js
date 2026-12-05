@@ -1,5 +1,6 @@
 // The journal reads definitions from the campaign and keeps only their current stages in a save.
-export function createQuests(definitions, game) {
+// `changed(id, change, stage)` hears a quest being 'started', 'advanced' (to another stage) or 'completed'.
+export function createQuests(definitions, game, changed = () => {}) {
   const completed = 'completed', stages = new Map();
   for (const [id, quest] of Object.entries(definitions)) {
     if (!quest.start || !quest.stages || !Object.hasOwn(quest.stages, quest.start) || Object.hasOwn(quest.stages, completed)) {
@@ -16,18 +17,21 @@ export function createQuests(definitions, game) {
       const quest = definition(id);
       if (!quest || stages.has(id)) return false;
       stages.set(id, quest.start);
+      changed(id, 'started', quest.start);
       return true;
     },
     advance(id, stage) {
       const current = status(id), quest = definition(id);
       if (!current || current === completed || !Object.hasOwn(quest.stages, stage)) return false;
       stages.set(id, stage);
+      if (stage !== current) changed(id, 'advanced', stage);
       return true;
     },
     complete(id) {
       const current = status(id);
       if (!current || current === completed) return false;
       stages.set(id, completed);
+      changed(id, 'completed', completed); // before the reward: what it brings follows
       definition(id).reward?.(game());
       return true;
     },

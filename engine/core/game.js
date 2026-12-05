@@ -26,6 +26,7 @@ import { createTitleScreen } from '../ui/title-screen.js';
 import { drawText } from '../ui/bitmapfont.js';
 import { font5x8 as FONT } from '../ui/font-5x8.js';
 import { createSound } from '../ui/sound.js';
+import { createNotices } from '../ui/notices.js';
 import { ART_DEPTH } from '../render/far-slots.js';
 
 // Grid crawler drawn by 2D compositing: every step and turn shows a new
@@ -58,7 +59,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   progression, loot, startingSpells = [], quests = {},
   // The game's own sections of the help screen: [{ title, text }] (ui/help-screen.js).
   help = [],
-  // Recorded sound effects by event, replacing the engine's: { step: [mp3 URL, ...], door, hit, hurt, pickup, gold } (ui/sound.js).
+  // Recorded sound effects by event, replacing the engine's: { step: [mp3 URL, ...], door, hit, hurt, pickup, gold }, and the
+  // synthesised ones: { ache, levelUp, questStart, questAdvance, questComplete } (ui/sound.js).
   sounds = {},
   // Persistence. `title` names the game (window title, start screen); `saveKey` keeps its saves apart from other games on the
   // same origin; `storage` is any Storage-like object (default localStorage); `maxSlots` limits save slots; `autosave` sets
@@ -320,7 +322,9 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     reload: reloadFresh, onFullscreen: () => screen2d.lockLandscape(), mainMenu: leaveForMainMenu,
     controls: { big: () => bigControls, setBig: on => { bigControls = on; saveBigControls(on); },
       swipe: () => swipeControls, setSwipe: on => { swipeControls = on; saveSwipeControls(on); }, shown: () => screen2d.name === 'mobile' } });
-  const hud = createHud({ kit, icons, portrait: portraitImage, hero, world: mapView, quick: quickBar, menus, command: cmd => act(cmd), say, colourOf, bigControls: () => bigControls, swipeControls: () => swipeControls,
+  // What the player should notice without reading the log (ui/notices.js): a banner's jingle plays as it appears.
+  const notices = createNotices({ onShow: notice => sound?.effect(notice.sound) });
+  const hud = createHud({ notices, kit, icons, portrait: portraitImage, hero, world: mapView, quick: quickBar, menus, command: cmd => act(cmd), say, colourOf, bigControls: () => bigControls, swipeControls: () => swipeControls,
     wallet: Object.values(itemDefs).some(item => item.currency) ? session.wallet : null, magic: hasMagic });
   const gameOver = menus.gameOver;
 
@@ -329,6 +333,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       client: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + x * r.width / canvas.width, y: r.top + y * r.height / canvas.height }; } },
     view, images, level, levelId, p, world: mapView, things: world, game: api, monsters, hero, inventory, equipment, flags, persistence, save, loadState: loadGame, session, sound,
     get targets() { return comp.targets(); },
+    get notices() { return notices; },
     get phase() { return isDead() ? 'game-over' : (transitioning || loading) ? 'loading' : fade.dark ? 'transition' : 'playing'; } };
   document.addEventListener('visibilitychange', () => session.delayMonsters(monsters.stepMs));
 
@@ -525,9 +530,22 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     session.on('move', ({ cmd }) => { if (cmd !== 'left' && cmd !== 'right') sound.effect('step'); });
     session.on('door', () => sound.effect('door'));
     session.on('attack', ({ hit }) => { if (hit) sound.effect('hit'); }); // a blow, not a spell or a burn
-    session.on('damage-taken', ({ effect }) => { if (!effect) sound.effect('hurt'); }); // a creature's blow, not poison
-    session.on('pickup', ({ item }) => sound.effect(itemDefs[item]?.currency ? 'gold' : 'pickup'));
+    session.on('damage-taken', ({ effect }) => sound.effect(effect ? 'ache' : 'hurt')); // a blow or a trap; else poison, a burn
+    session.on('pickup', ({ item }) => { if (!itemDefs[item]?.currency) sound.effect('pickup'); }); // gold: below
+    session.on('gold', () => sound.effect('gold'));
   }
+  session.on('gold', ({ amount }) => notices.gold(amount));
+  // (`level` here is the hero's new level, not the map's.)
+  session.on('level-up', ({ level: reached }) => notices.push({ key: 'level-up', sound: 'levelUp', colour: THEME.xpHi, text: `Level up! You are level ${reached}` }));
+  const QUEST_NOTICES = {
+    started: { sound: 'questStart', colour: THEME.select, label: 'New quest' },
+    advanced: { sound: 'questAdvance', colour: THEME.text, label: 'Quest updated' },
+    completed: { sound: 'questComplete', colour: THEME.good, label: 'Quest completed' },
+  };
+  session.on('quest', ({ title: name, change }) => {
+    const { label, ...look } = QUEST_NOTICES[change];
+    notices.push({ ...look, text: `${label}: ${name}` });
+  });
 
   // Load a snapshot while playing: the saved level opens, every component is restored, creatures start over.
   // `respawn` also heals the hero (coming back from death). Returns false, and plays on, when it cannot.
@@ -535,6 +553,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     const target = peek(snapshot, 'engine.player')?.levelId;
     if (!Object.hasOwn(definitions, target)) { say('That save is from a level that no longer exists.'); return false; }
     loading = true;
+    notices.clear(); // what was waiting to be shown belongs to the game being left
     sceneInput?.cancel(); input.cancel(); swipe.cancel();
     anim = drag = release = null;
     // The old picture stays until the save is all back: from now on this level, from the 'level' event on another.
@@ -574,7 +593,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   // Fighting (the rules are the session's). Hits and misses show as floating text; creatures play data-driven combat
   // clips (see monsters.js).
   const floaters = [];
-  let hurtFlash = 0;
+  const FLASH_MS = 300;
+  let flashUntil = 0, flashAlpha = 0;
   const float = (text, color, x = cw / 2, y = ch * .42) => floaters.push({ text, color, x, y, t0: performance.now() });
   function attack(targetId = null) {
     if (isDead() || busy() || menus.isOpen() || document.hidden) return false;
@@ -601,11 +621,16 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     peeks.clear(); peekKey = ''; render(next);
     return result;
   }
-  // A creature's blow, as the session dealt it.
-  function struckBy({ hit, damage }, now) {
-    if (!hit) { float('Miss', '#d8d0c0', cw / 2, ch * .8); return; }
-    hurtFlash = now + 300; float(`-${damage}`, '#ff6a5a', cw / 2, ch * .8);
-  }
+  // A creature's blow that missed (one that lands is damage, below).
+  session.on('evade', () => float('Miss', '#d8d0c0', cw / 2, ch * .8));
+  // Damage from anything: a flash over the scene (fainter for poison or a burn), the number, the health bar's rim.
+  session.on('damage-taken', ({ amount, effect }) => {
+    const now = performance.now(), alpha = effect ? .2 : .4;
+    flashAlpha = flashUntil > now ? Math.max(flashAlpha, alpha) : alpha;
+    flashUntil = now + FLASH_MS;
+    float(`-${amount}`, '#ff6a5a', cw / 2, ch * .8);
+    notices.hurt();
+  });
   // A status effect as the view shows it, in the colour of its magic: "BURNING 3" (seconds left).
   const effectLabel = e => ({ text: `${e.name.toUpperCase()} ${Math.ceil(e.left / 1000)}`, colour: books.damageTypes[e.magicType]?.colour ?? '#ffffff' });
   // Status effects on the creature in the hero's sights (session.targeted: the one pointed at, else the nearest ahead),
@@ -630,7 +655,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       drawText(g, FONT, text, 3, 3 + i * (FONT.h + 2), colour, { outline: '#000' });
     });
     drawTargetEffects();
-    if (hurtFlash > now) { g.fillStyle = `rgba(190,20,20,${.4 * (hurtFlash - now) / 300})`; g.fillRect(0, 0, cw, ch); }
+    if (flashUntil > now) { g.fillStyle = `rgba(190,20,20,${flashAlpha * Math.min(1, (flashUntil - now) / FLASH_MS)})`; g.fillRect(0, 0, cw, ch); }
     for (let i = floaters.length - 1; i >= 0; i--) {
       const f = floaters[i], k = (now - f.t0) / 800;
       if (k >= 1) { floaters.splice(i, 1); continue; }
@@ -726,9 +751,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
 
   function updateMonsters(now) {
     const paused = isDead() || transitioning || loading || menus.isOpen() || document.hidden || screen2d.rotate;
-    const { changed, struck } = session.update(now, { paused });
+    const { changed } = session.update(now, { paused });
     sound?.update(p, monsters.actors, paused);
-    for (const blow of struck) struckBy(blow, now);
     if (changed) {
       // Update moving creatures without interrupting a player's current motion.
       peeks.clear(); peekKey = ''; render(next);
@@ -768,6 +792,9 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       g.drawImage(next, 0, 0);
     }
     drawEffects(now);
+    // Cues wait while they could not be seen: a story, the defeat screen, the dark of a fade, a level or a save opening.
+    const unseen = !!menus.story || gameOver.active || busy();
+    notices.update(now, unseen);
     // Everything else is drawn straight onto the one canvas, over the scene.
     kit.begin();
     main.imageSmoothingEnabled = false;
@@ -776,6 +803,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     drawLog(now, view);
     hud.draw(mapAt(now), layout);
     menus.draw(view, now);
+    if (!menus.story && !gameOver.active) { kit.origin(view.x, view.y); notices.drawBanner(kit, menus.isOpen()); kit.origin(0, 0); }
     input.drawDrag();
     fade.draw(main);
   }

@@ -59,6 +59,8 @@ export const EVENTS = {
   effect: '{ target, effect, tier, result }: a status effect was put on the hero (target: \'hero\') or a creature ({ id, kind, name }); result is new, stronger, renewed, weaker or immune',
   'effect-end': '{ target, effect }: a status effect wore off',
   'level-up': '{ level, points }: the hero reached a new level (health and mana are restored)',
+  quest: '{ id, title, change, stage }: a quest was started, advanced or completed (change: started, advanced, completed)',
+  gold: '{ amount, total }: gold went into the purse (taken, a reward, a sale)',
   spend: '{ attribute, value, unspent }: a skill point went into an attribute',
   loot: '{ source, items, value, budget, at }: a creature left things behind (items: [{ item, qty }], on the floor where it fell)',
   'damage-taken': '{ source, amount, hp, effect? }: a creature hurt the hero (source: { id, kind, name }), or a status effect did (effect: its id)',
@@ -146,7 +148,8 @@ export function createSession({ levels: definitions, start, books, startingItems
   }
 
   const inventory = createInventory(itemDefs, { size: inventorySize, start: startingItems });
-  const wallet = createWallet();
+  // Nothing a load does on its way (a level's onEnter) is news: the saved purse and journal replace it.
+  const wallet = createWallet((amount, total) => { if (!restoring) emit('gold', { amount, total }); });
   const lootReceiver = { add: (id, qty) => itemDefs[id].currency ? qty - wallet.gain(qty) : inventory.add(id, qty) };
   const equipment = createEquipment(itemDefs);
   const heroFx = createEffects(books.effects); // the status effects on the hero (creatures carry their own, `fx`)
@@ -163,7 +166,8 @@ export function createSession({ levels: definitions, start, books, startingItems
     map?.flag(flag, value);
     if (value !== undefined) runTriggers('flagSet', { flag, value });
   });
-  const quests = createQuests(questDefinitions, () => api);
+  const quests = createQuests(questDefinitions, () => api,
+    (id, change, stage) => { if (!restoring) emit('quest', { id, title: questDefinitions[id].title, change, stage }); });
   const swing = createCooldown(hero.attackMs);
   const p = { x: 0, z: 0, dir: 0, steps: 0 };
   let active = context(firstLevel), dead = false, openBox = null, openShopView = null, monsterDue = 0;

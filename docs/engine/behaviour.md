@@ -125,7 +125,9 @@ Campaign `quests` are keyed by ID. Each definition has `title`, a `start` stage 
 objective text or functions of `game`, `completed` text and an optional `reward(game)` callback. Use
 `game.quests.start(id)` to accept the quest, `advance(id, stage)` to change its active objective, and
 `complete(id)` to mark it complete and award its reward once. The field journal shows active and completed
-quests. Use `game.showEnding({ title, text, image? })` to display a chapter ending and signal completion to bots; with an
+quests. Starting, moving to another stage and completing are announced to the player (a banner and a jingle,
+[ui.md](ui.md#feedback)) and are the session's `quest` event; gold from `game.gainGold` is the `gold` event.
+Use `game.showEnding({ title, text, image? })` to display a chapter ending and signal completion to bots; with an
 `image` it is shown as a story page.
 
 A **story moment** is `game.showStory({ title?, pages: [{ image?, title?, text }] }, done?)`: full-screen pictures with text

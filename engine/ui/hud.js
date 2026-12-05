@@ -64,7 +64,7 @@ export function hudRects(layout, slotCount = 8, { big = false, swipe = false } =
   };
 }
 
-export function createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf = () => THEME.white, wallet = null, magic = false, bigControls = () => false, swipeControls = () => false }) {
+export function createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf = () => THEME.white, wallet = null, magic = false, bigControls = () => false, swipeControls = () => false, notices = null }) {
   const g = kit.g;
   // The six menu buttons, in order. Without spells the second shows the help instead.
   const buttons = [
@@ -195,12 +195,17 @@ export function createHud({ kit, icons, portrait, hero, world, quick, menus, com
       kit.bar(rects.mp.x, rects.mp.y, rects.mp.w, rects.mp.h, hero.mp, hero.maxMp, { fill: THEME.mp, hi: THEME.mpHi, label: `${hero.mp}/${hero.maxMp}` });
       if (p) kit.bar(rects.xp.x, rects.xp.y, rects.xp.w, rects.xp.h, p.to === null ? 1 : p.xp - p.from, p.to === null ? 1 : p.to - p.from, { fill: THEME.xp, hi: THEME.xpHi, label: p.to === null ? 'MAX' : `${p.xp}/${p.to}` });
       if (p) kit.text(`LV ${p.level}`, h.x + h.w / 2, h.y + h.h + 4, THEME.xpHi, { align: 'center' });
-      if (wallet) kit.text(`Gold ${wallet.amount}`, rects.hp.x, rects.xp.y + rects.xp.h + 2, THEME.dim); // on the line of the slot numbers
+      if (wallet) { // on the line of the slot numbers; what was just gained follows it
+        const y = rects.xp.y + rects.xp.h + 2, w = kit.text(`Gold ${wallet.amount}`, rects.hp.x, y, notices?.gained ? THEME.select : THEME.dim);
+        if (notices?.gained) kit.text(`+${notices.gained}`, rects.hp.x + w + 4, y, THEME.xpHi);
+      }
     } else {
       kit.bar(rects.hp.x, rects.hp.y, rects.hp.w, rects.hp.h, hero.hp, hero.maxHp, { fill: THEME.hp, hi: THEME.hpHi, label: String(hero.hp) });
       kit.bar(rects.mp.x, rects.mp.y, rects.mp.w, rects.mp.h, hero.mp, hero.maxMp, { fill: THEME.mp, hi: THEME.mpHi, label: String(hero.mp) });
       if (p) { kit.bar(rects.xp.x, rects.xp.y, rects.xp.w, rects.xp.h, p.to === null ? 1 : p.xp - p.from, p.to === null ? 1 : p.to - p.from, { fill: THEME.xp, hi: THEME.xpHi }); kit.text(`L${p.level}`, h.x + 2, h.y + h.h - 9, THEME.xpHi, { shadow: true }); }
     }
+    if (notices?.hurting) kit.outline(rects.hp.x, rects.hp.y, rects.hp.w, rects.hp.h, THEME.hpHi); // damage: the health bar's rim
+    if (!rects.numbers && notices?.gained) kit.text(`+${notices.gained}`, h.x + h.w / 2, h.y + 11, THEME.select, { align: 'center', shadow: true }); // no gold counter in the rails: over the head
     kit.hit(rects.hp.x, rects.hp.y, rects.hp.w, rects.xp.y + rects.xp.h - rects.hp.y, { key: 'vitals', title: `Health ${hero.hp}/${hero.maxHp}, mana ${hero.mp}/${hero.maxMp}` });
   }
 

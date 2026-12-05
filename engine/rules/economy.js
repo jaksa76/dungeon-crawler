@@ -1,5 +1,6 @@
 // Gold is independent of pack capacity. Merchant stock belongs to the placed entity, so it follows world persistence.
-export function createWallet() {
+// `onGain(added, total)` hears every gain (not a balance restored from a save).
+export function createWallet(onGain = () => {}) {
   let amount = 0;
   return {
     get amount() { return amount; },
@@ -7,6 +8,7 @@ export function createWallet() {
       if (!Number.isSafeInteger(qty) || qty < 1) return 0;
       const added = Math.min(Number.MAX_SAFE_INTEGER - amount, qty);
       amount += added;
+      if (added) onGain(added, amount);
       return added;
     },
     spend(qty) {

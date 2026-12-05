@@ -12,9 +12,15 @@ Recorded samples (mp3), one event each:
 | `step` | the hero steps (not turns) | 5 footsteps |
 | `door` | a door opens or closes | 2 |
 | `hit` | the hero's blow lands (not a spell or a burn) | 3 |
-| `hurt` | a creature's blow lands on the hero (not poison) | 2 |
+| `hurt` | a creature's blow or a trap hurts the hero (not poison) | 2 |
+| `ache` | damage over time (poison, a burn) hurts the hero | synthesised |
 | `pickup` | something goes into the pack | 2 |
-| `gold` | gold goes into the purse | 2 |
+| `gold` | gold goes into the purse (taken, a reward, a sale) | 2 |
+| `levelUp` | the banner for a new level appears | synthesised |
+| `questStart`, `questAdvance`, `questComplete` | the banner for a quest appears | synthesised |
+
+The synthesised events are short tunes (`JINGLES` in `sound.js`) with no recordings; a campaign's `sounds` replaces them
+like any other, though a recording of these keeps its pitch. The jingles play when their banner can be seen ([ui.md](ui.md#feedback)), so they follow one another.
 
 One of an event's samples plays at random, at a slightly varied pitch, so repeats do not sound mechanical; the same event
 within 60 ms plays once (taking everything from a chest is one sound). The engine's own
@@ -24,7 +30,7 @@ are in `engine/assets/sound/` (all CC0; sources in `CREDITS.md` there). A campai
 sounds: { step: [new URL('./assets/sound/boot-1.mp3', import.meta.url).href, ...], door: [] }, // [] keeps the synthesised door
 ```
 
-The game uses a successful `attack` for `hit` and a `damage-taken` event without an `effect` for `hurt`. Keep that distinction when adding feedback for spell hits or damage over time. Until the samples have loaded, or for an event without any, a synthesised sound plays instead.
+The game uses a successful `attack` for `hit`, a `damage-taken` event without an `effect` for `hurt` and one with an `effect` for `ache`. Keep that distinction when adding feedback for spell hits or damage over time. Until the samples have loaded, or for an event without any, a synthesised sound plays instead.
 
 ## Music and wind
 
@@ -48,4 +54,5 @@ headers: keep tracks with the game.
 ## Tests
 
 `tests/browser/sound.browser.mjs` checks that the samples load after the first key press, that each level's track plays,
-and that muting pauses it. `__game2d.sound.status()` says what loaded and what is playing.
+and that muting pauses it. `__game2d.sound.status()` says what loaded, what is playing and which effects were last played
+(`played`). `tests/browser/feedback.browser.mjs` checks the sounds and cues for levels, quests, gold and damage.

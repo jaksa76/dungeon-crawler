@@ -5,6 +5,7 @@
 // event's samples is picked at random and played at a slightly varied pitch. Until they have loaded, or if one fails, the
 // synthesised effect plays instead. A level's `sound.track` is a recorded piece of music (an mp3 URL) that loops while
 // the hero is there and replaces the synthesised notes (`sound.music`); the wind plays under both.
+// The jingles (a new level, a quest) and `ache` (damage over time) have no recordings: they are synthesised.
 
 // The synthesised effects. `hurt` and `gold` borrow `hit` and `pickup`.
 const EFFECTS = {
@@ -14,6 +15,14 @@ const EFFECTS = {
   pickup: { time: .15, volume: .09, pitch: 724 },
 };
 const SYNTH = { hurt: 'hit', gold: 'pickup' };
+// Short tunes: the notes (Hz) one after another, `step` seconds apart, each ringing for `time`.
+const JINGLES = {
+  levelUp: { notes: [523, 659, 784, 1047], step: .1, time: .45, volume: .3, shape: 'triangle' },
+  questStart: { notes: [392, 587], step: .16, time: .5, volume: .3, shape: 'triangle' },
+  questAdvance: { notes: [587, 698], step: .12, time: .32, volume: .24, shape: 'triangle' },
+  questComplete: { notes: [523, 659, 784, 659, 1047], step: .13, time: .55, volume: .3, shape: 'triangle' },
+  ache: { notes: [147, 110], step: .07, time: .16, volume: .13, shape: 'sine' },
+};
 const here = new URL('../assets/sound/', import.meta.url);
 const files = (name, count, pad = 0) => Array.from({ length: count }, (_, i) => new URL(`${name}-${String(pad ? i * 2 : i + 1).padStart(pad, '0')}.mp3`, here).href);
 // The engine's samples, by event: footsteps, a door, the hero's blow landing, a blow landing on the hero, picking up, gold.
@@ -22,6 +31,7 @@ export const SAMPLES = {
 };
 // How loud each event's samples play (they are loudness-matched; the music is quieter still).
 const SAMPLE_VOLUME = { step: .3, door: .55, hit: .6, hurt: .7, pickup: .45, gold: .5 };
+const HEARD = 20; // how many of the last effects status() remembers
 const TRACK_VOLUME = .55;
 
 export function createSound({ initiallyMuted = false, saveMuted = () => {}, samples = {} } = {}) {
@@ -32,6 +42,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
   const sampleUrls = { ...SAMPLES, ...samples }, buffers = new Map(); // event -> the decoded samples that loaded
   const tracks = new Map(); let playing = null; // url -> { element, gain, stop, failed }; the track that is on
   const lastPlayed = new Map(); // event -> when its sample last started: a take-all is one sound, not a pile of them
+  const heard = []; // the last effects played, for tests
 
   // Fetch and decode every sample once the context exists. Each event keeps the ones that loaded.
   function loadSamples() {
@@ -127,14 +138,20 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
   function effect(kind) {
     if (!scene || muted || !present || context?.state !== 'running') return;
     const now = context.currentTime, recorded = buffers.get(kind);
+    heard.push(kind); if (heard.length > HEARD) heard.shift();
     if (recorded?.length) {
       if (now - (lastPlayed.get(kind) ?? -1) < .06) return;
       lastPlayed.set(kind, now);
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = recorded[Math.floor(Math.random() * recorded.length)];
-      source.playbackRate.value = .94 + Math.random() * .12;
+      source.playbackRate.value = JINGLES[kind] ? 1 : .94 + Math.random() * .12; // a tune keeps its pitch
       gain.gain.value = SAMPLE_VOLUME[kind] ?? .5;
       source.connect(gain).connect(master); source.start(now);
+      return;
+    }
+    if (JINGLES[kind]) {
+      const { notes, step, time, volume, shape } = JINGLES[kind];
+      notes.forEach((pitch, i) => tone(now + i * step, { pitch, time, volume, shape }));
       return;
     }
     const synth = SYNTH[kind] ?? kind;
@@ -151,8 +168,8 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
 
   return {
     unlock, effect,
-    // For tests: how many samples of each event loaded, and the track that is on (and whether it is playing).
-    status: () => ({ samples: Object.fromEntries([...buffers].map(([k, v]) => [k, v.length])), track: playing,
+    // For tests: how many samples of each event loaded, the track that is on (and whether it is playing), and the last effects.
+    status: () => ({ played: [...heard], samples: Object.fromEntries([...buffers].map(([k, v]) => [k, v.length])), track: playing,
       playing: !!playing && !tracks.get(playing)?.element.paused, state: context?.state ?? null }),
     get muted() { return muted; },
     setMuted(value) {

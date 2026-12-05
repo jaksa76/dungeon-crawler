@@ -53,6 +53,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/satchel.js`, `character-screen.js`, `spell-screen.js`, `settings-screen.js`, `help-screen.js`, `shop-screen.js`, `world-map.js` | the screens |
 | `ui/story-screen.js` | a story moment: full-screen pages over everything (screens.md) |
 | `ui/fade.js` | the fades between screens (below) |
+| `ui/notices.js` | banners for a new level and for quests, and the HUD's cues for gold and damage (below) |
 | `ui/stage.js` | made first by `startGame`: the canvas with its screen, kit and input, a frame loop for the screens before the game, and the name field |
 | `ui/title-screen.js` | the main menu, the saves list, character creation, loading and error screens |
 | `core/game.js` | builds the game on the stage, owns the scene, runs the loop |
@@ -162,6 +163,22 @@ arrival opens under it. A change of layout drops the fade. Changes inside one sc
 
 The game loop fades whenever `menus.screenKey()` changes, so a new menu needs nothing; one that shows a second picture later (it
 was still loading) says so with `look()`, a string that changes with it. Level changes cut from the `level` event.
+
+## Feedback
+
+What happens is shown (and heard, [sound.md](sound.md)) so the player need not read the log:
+
+| Event | Seen |
+|---|---|
+| a new level; a quest started, advanced or completed | a banner at the top of the scene for 2 s; over a menu it takes the title's place on two lines, leaving the news line and Close |
+| gold gained | `+40` after the HUD's gold counter, which brightens; on a phone, over the hero's head. Gains close together add up |
+| damage, from anything | a red flash over the scene (fainter for poison or a burn), the number, the health bar rimmed red |
+
+Banners queue, so things that happen together are shown one after another. A banner and the gold cue wait while they could
+not be seen (a story moment, the defeat screen, a black fade, travelling, loading): the reward for a quest that ends in a
+story shows when the story closes. Loading a save drops what was waiting. A banner takes no press. The game wires the
+session's events (`level-up`, `quest`, `gold`, `damage-taken`) to `ui/notices.js` in `core/game.js`; `window.__game2d.notices`
+(`banner`, `gained`, `hurting`) is for tests.
 
 ## Tests
 

@@ -105,8 +105,14 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: Some browser tests acted as soon as `__game2d` existed or after a fixed delay; the input hold broke them. Waiting for `phase === 'playing'` would have been right from the start.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-36 - Audio-visual feedback for game events
+- [x] TODO-36 - Audio-visual feedback for game events
   - As a player, I want a sound and a visible cue when I level up, a quest starts, advances or completes, I gain gold and I take damage, so I notice them without reading the message log.
+  - Note: **Iteration note**
+  - Note: The plan put the over-menu banner across the whole title bar; review found it hid the menu's news line, and the first narrower version clipped the dialogue's first line. Only a screenshot with a message showing beside the banner would have caught it earlier.
+  - Note: The plan did not consider events raised during a load; review found a level's onEnter could announce a quest or gold while restoring a save from another level. The load test only reloaded on the same level.
+  - Note: "Quest reward gives gold and XP and levels up" was expected as a simultaneous case, but the game API has no way to grant XP: calling `game.hero.gain` from content would raise no `level-up` event.
+  - Note: The jingles could only be checked by measuring levels, not heard.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-37 - Music and sound effects volume
   - As a player, I want separate volume settings for music and sound effects, saved between sessions.
