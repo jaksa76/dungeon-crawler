@@ -25,7 +25,7 @@ import { startAutosave, defaultAutosave } from './autosave.js';
 import { createTitleScreen } from '../ui/title-screen.js';
 import { drawText } from '../ui/bitmapfont.js';
 import { font5x8 as FONT } from '../ui/font-5x8.js';
-import { createSound } from '../ui/sound.js';
+import { createSound, BUSES } from '../ui/sound.js';
 import { createNotices } from '../ui/notices.js';
 import { ART_DEPTH } from '../render/far-slots.js';
 
@@ -85,12 +85,14 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const policy = { ...defaultAutosave, ...autosave };
   let store = storage;
   if (store === undefined) { try { store = window.localStorage; } catch { store = null; } }
-  const soundKey = `${saveKey}.muted`;
-  let initiallyMuted = false;
-  try { initiallyMuted = store?.getItem(soundKey) === 'true'; } catch { /* Sound still works without storage. */ }
-  const sound = Object.values(levels).some(level => level.sound) ? createSound({ initiallyMuted, samples: sounds, saveMuted(muted) {
-    try { store?.setItem(soundKey, String(muted)); } catch { /* The setting still applies to this playthrough. */ }
-  } }) : null;
+  // The sound settings (mute and the two volumes) belong to the browser, not to a save.
+  const soundKey = `${saveKey}.muted`, volumeKey = bus => `${saveKey}.volume.${bus}`;
+  const stored = key => { try { return store?.getItem(key) ?? null; } catch { return null; /* Sound still works without storage. */ } };
+  const keep = (key, value) => { try { store?.setItem(key, String(value)); } catch { /* The setting still applies to this playthrough. */ } };
+  const sound = Object.values(levels).some(level => level.sound) ? createSound({ samples: sounds,
+    initiallyMuted: stored(soundKey) === 'true', saveMuted: muted => keep(soundKey, muted),
+    initialVolumes: Object.fromEntries(BUSES.map(bus => [bus, stored(volumeKey(bus))])), saveVolume: (bus, level) => keep(volumeKey(bus), level),
+  }) : null;
   if (sound) {
     const unlock = () => sound.unlock();
     window.addEventListener('pointerdown', unlock);

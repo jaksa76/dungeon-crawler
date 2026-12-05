@@ -114,7 +114,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The jingles could only be checked by measuring levels, not heard.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-37 - Music and sound effects volume
+- [x] TODO-37 - Music and sound effects volume
   - As a player, I want separate volume settings for music and sound effects, saved between sessions.
 
 - [ ] TODO-38 - Key rebinding screen
@@ -164,3 +164,13 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Usable from tests, from bots and in the browser (e.g. a dev-only URL parameter or menu that loads a scenario). Replaces the hand-built setups in games/ravensmoor/scenarios.js where they overlap.
 - [ ] TODO-58 - Fix the wrong test paths in the docs
   - They name tests/<name>.test.mjs but the files are in tests/engine/ or tests/ravensmoor/: docs/engine/interaction.md, docs/engine/inventory.md, docs/engine/icons.md, docs/ravensmoor/snake.md and docs/ravensmoor/undercrypt.md.
+- [ ] TODO-59 - Fix the poison damage message ("The poisoned hurts you for 1.")
+  - tickEffects (engine/core/session.js) puts the effect's name, an adjective such as Poisoned, after "The"; the matching "The poisoned fades." has the same fault.
+- [ ] TODO-60 - Keep the hero's floating damage numbers clear of the message log
+  - They start at 80% of the scene's height (engine/core/game.js), where the log is drawn over them, so a number can be hidden or collide with the text.
+- [ ] TODO-61 - Play sound effects on a level that has no sound property
+  - effect() in engine/ui/sound.js returns when the current level has no `sound`, so steps, blows, gold and the quest and level-up jingles are all silent there.
+- [ ] TODO-62 - Make the defeat screen fit what killed the hero
+  - It always says "The creature overcame you in the dark" (engine/ui/menus.js), also after death by poison; the session's death event already carries the source.
+- [ ] TODO-63 - Announce a level gained when content gives experience
+  - Content calling game.hero.gain levels the hero up without a level-up event (only kills raise it, engine/core/session.js), so there is no message, banner or jingle.

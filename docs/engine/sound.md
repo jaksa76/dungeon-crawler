@@ -3,6 +3,20 @@
 `engine/ui/sound.js`, on Web Audio. Nothing plays until the player presses a key or touches the screen, and nothing plays
 in the headless session (bots and tests). Settings → Sound turns it all off; the choice is saved in the browser.
 
+## Volume
+
+Settings has **Music** and **Effects**, each 0 to 100% in steps of 10, with a button either side. Each is a bus under the
+master gain in `sound.js`, whose gain is the square of the level (so the steps sound even; 100% is the full, mixed volume):
+
+| Bus | What goes through it |
+|---|---|
+| music | the level's `track`, or its synthesised `music` notes |
+| effects | everything else: recorded and synthesised effects, the jingles (also a campaign's recordings of them), the wind, creatures |
+
+A new sound has to be connected to one of the two, not to the master gain. A press on an Effects button plays `pickup` at
+the new level (silent on a level without `sound`, which plays no effects at all). The levels are saved in the browser per game, next to the mute (`<saveKey>.volume.music`,
+`<saveKey>.volume.effects`, `<saveKey>.muted`), not in a save slot; nothing stored means 100%. Muting does not change them.
+
 ## Effects
 
 Recorded samples (mp3), one event each:
@@ -54,5 +68,6 @@ headers: keep tracks with the game.
 ## Tests
 
 `tests/browser/sound.browser.mjs` checks that the samples load after the first key press, that each level's track plays,
-and that muting pauses it. `__game2d.sound.status()` says what loaded, what is playing and which effects were last played
-(`played`). `tests/browser/feedback.browser.mjs` checks the sounds and cues for levels, quests, gold and damage.
+and that muting pauses it; `tests/browser/volume.browser.mjs` the volume settings and that they survive a reload, and
+`tests/engine/sound.test.mjs` which bus each sound goes through. `__game2d.sound.status()` says what loaded, what is playing and which effects were last played
+(`played`), and the buses' gains (`gains`). `tests/browser/feedback.browser.mjs` checks the sounds and cues for levels, quests, gold and damage.

@@ -6,6 +6,8 @@
 // synthesised effect plays instead. A level's `sound.track` is a recorded piece of music (an mp3 URL) that loops while
 // the hero is there and replaces the synthesised notes (`sound.music`); the wind plays under both.
 // The jingles (a new level, a quest) and `ache` (damage over time) have no recordings: they are synthesised.
+// Everything goes through one of two buses with a level the player sets: `music` (the track, or the synthesised notes) and
+// `effects` (everything else: effects, jingles, wind, creatures). Muting silences both and keeps their levels.
 
 // The synthesised effects. `hurt` and `gold` borrow `hit` and `pickup`.
 const EFFECTS = {
@@ -34,10 +36,20 @@ const SAMPLE_VOLUME = { step: .3, door: .55, hit: .6, hurt: .7, pickup: .45, gol
 const HEARD = 20; // how many of the last effects status() remembers
 const TRACK_VOLUME = .55;
 
-export function createSound({ initiallyMuted = false, saveMuted = () => {}, samples = {} } = {}) {
+export const BUSES = ['music', 'effects'];
+export const VOLUME_STEP = 10;
+// A bus's level, 0 to 100 in steps, from what was stored or asked for. Nothing stored (or nonsense) is full volume.
+export function volumeLevel(value) {
+  const n = value === null || value === undefined || value === '' ? NaN : Number(value);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n / VOLUME_STEP) * VOLUME_STEP)) : 100;
+}
+const busGain = level => (level / 100) ** 2; // squared: the steps sound even
+
+export function createSound({ initiallyMuted = false, saveMuted = () => {}, initialVolumes = {}, saveVolume = () => {}, samples = {} } = {}) {
   const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!Audio) return null;
   let context, master, wind, windFilter, windVolume, noise, scene;
+  const buses = {}, volumes = Object.fromEntries(BUSES.map(bus => [bus, volumeLevel(initialVolumes[bus])]));
   let muted = initiallyMuted, present = true, nextNote = 0, note = 0, nextCreature = 0;
   const sampleUrls = { ...SAMPLES, ...samples }, buffers = new Map(); // event -> the decoded samples that loaded
   const tracks = new Map(); let playing = null; // url -> { element, gain, stop, failed }; the track that is on
@@ -73,7 +85,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
     if (!t) {
       const element = new globalThis.Audio(want); element.loop = true; element.preload = 'auto';
       const gain = context.createGain(); gain.gain.value = 0;
-      context.createMediaElementSource(element).connect(gain).connect(master);
+      context.createMediaElementSource(element).connect(gain).connect(buses.music);
       t = { element, gain, stop: null, failed: false }; tracks.set(want, t);
       element.addEventListener('error', () => { t.failed = true; }); // the level falls back to its synthesised notes
     }
@@ -98,6 +110,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
       if (!context) {
         context = new Audio();
         master = context.createGain(); master.gain.value = present ? .52 : 0; master.connect(context.destination);
+        for (const bus of BUSES) { buses[bus] = context.createGain(); buses[bus].gain.value = busGain(volumes[bus]); buses[bus].connect(master); }
         const length = context.sampleRate * 2;
         noise = context.createBuffer(1, length, context.sampleRate);
         const samples = noise.getChannelData(0);
@@ -105,7 +118,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
         wind = context.createBufferSource(); wind.buffer = noise; wind.loop = true;
         windFilter = context.createBiquadFilter(); windFilter.type = 'lowpass';
         windVolume = context.createGain(); windVolume.gain.value = 0;
-        wind.connect(windFilter).connect(windVolume).connect(master); wind.start();
+        wind.connect(windFilter).connect(windVolume).connect(buses.effects); wind.start();
         tuneLevel();
         loadSamples();
       }
@@ -114,7 +127,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
     } catch { muted = true; } // A device can decline audio while the game continues.
   }
 
-  function envelope(now, time, volume, pan = 0, attack = .025) {
+  function envelope(now, time, volume, pan = 0, attack = .025, bus = 'effects') {
     const gain = context.createGain();
     const peak = Math.max(.0002, volume);
     gain.gain.setValueAtTime(.0001, now);
@@ -122,16 +135,16 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
     gain.gain.exponentialRampToValueAtTime(.0001, now + time);
     if (pan && context.createStereoPanner) {
       const stereo = context.createStereoPanner(); stereo.pan.value = pan;
-      gain.connect(stereo).connect(master);
-    } else gain.connect(master);
+      gain.connect(stereo).connect(buses[bus]);
+    } else gain.connect(buses[bus]);
     return gain;
   }
 
-  function tone(now, { pitch, time, volume, pan, shape = 'sine', drift = 1, attack }) {
+  function tone(now, { pitch, time, volume, pan, shape = 'sine', drift = 1, attack, bus }) {
     const oscillator = context.createOscillator(); oscillator.type = shape;
     oscillator.frequency.setValueAtTime(pitch, now);
     oscillator.frequency.exponentialRampToValueAtTime(pitch * drift, now + time);
-    oscillator.connect(envelope(now, time, volume, pan, attack));
+    oscillator.connect(envelope(now, time, volume, pan, attack, bus));
     oscillator.start(now); oscillator.stop(now + time);
   }
 
@@ -146,7 +159,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
       source.buffer = recorded[Math.floor(Math.random() * recorded.length)];
       source.playbackRate.value = JINGLES[kind] ? 1 : .94 + Math.random() * .12; // a tune keeps its pitch
       gain.gain.value = SAMPLE_VOLUME[kind] ?? .5;
-      source.connect(gain).connect(master); source.start(now);
+      source.connect(gain).connect(buses.effects); source.start(now);
       return;
     }
     if (JINGLES[kind]) {
@@ -168,9 +181,18 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
 
   return {
     unlock, effect,
-    // For tests: how many samples of each event loaded, the track that is on (and whether it is playing), and the last effects.
+    // For tests: how many samples of each event loaded, the track that is on (and whether it is playing), the last effects,
+    // and the buses' gains once the sound has started.
     status: () => ({ played: [...heard], samples: Object.fromEntries([...buffers].map(([k, v]) => [k, v.length])), track: playing,
-      playing: !!playing && !tracks.get(playing)?.element.paused, state: context?.state ?? null }),
+      playing: !!playing && !tracks.get(playing)?.element.paused, state: context?.state ?? null,
+      gains: context ? Object.fromEntries(BUSES.map(bus => [bus, buses[bus].gain.value])) : null }),
+    volume: bus => volumes[bus],
+    setVolume(bus, level) {
+      if (!BUSES.includes(bus)) return;
+      volumes[bus] = volumeLevel(level);
+      saveVolume(bus, volumes[bus]);
+      buses[bus]?.gain.setTargetAtTime(busGain(volumes[bus]), context.currentTime, .03);
+    },
     get muted() { return muted; },
     setMuted(value) {
       muted = value;
@@ -191,7 +213,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, samp
       if ((!scene.track || tracks.get(scene.track)?.failed) && scene.music?.length && now >= nextNote) { // the synthesised notes, when the level has no track (or it failed)
         const midi = scene.music[note++ % scene.music.length];
         nextNote = now + (scene.interval ?? 2.4);
-        if (midi != null) tone(now, { pitch: 440 * 2 ** ((midi - 69) / 12), time: 3, volume: .03, shape: 'triangle', attack: .22 });
+        if (midi != null) tone(now, { pitch: 440 * 2 ** ((midi - 69) / 12), time: 3, volume: .03, shape: 'triangle', attack: .22, bus: 'music' });
       }
       if (paused || now < nextCreature) return;
       nextCreature = now + .52;
