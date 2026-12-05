@@ -3,7 +3,7 @@
 // same things sit in two 40x180 rails on either side of the scene, and the d-pad is a pair of drag widgets: a stick that
 // steps and strafes, and a pill that turns (or, with Swipe to move, a strafe button in each rail and swipes for the rest).
 //
-//   const hud = createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf, wallet, magic, bigControls, swipeControls })
+//   const hud = createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf, wallet, magic, bigControls, swipeControls, slotKey })
 //   hud.draw(state, layout)   // state: { tileX, tileZ, yaw } (the minimap's, which slides); layout: LAYOUTS.desktop | .mobile
 //   hud.rects(layout)         // where everything is, in canvas pixels (for tests)
 
@@ -64,7 +64,7 @@ export function hudRects(layout, slotCount = 8, { big = false, swipe = false } =
   };
 }
 
-export function createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf = () => THEME.white, wallet = null, magic = false, bigControls = () => false, swipeControls = () => false, notices = null }) {
+export function createHud({ kit, icons, portrait, hero, world, quick, menus, command, say, colourOf = () => THEME.white, wallet = null, magic = false, bigControls = () => false, swipeControls = () => false, slotKey = i => String(i + 1), notices = null }) {
   const g = kit.g;
   // The six menu buttons, in order. Without spells the second shows the help instead.
   const buttons = [
@@ -227,7 +227,7 @@ export function createHud({ kit, icons, portrait, hero, world, quick, menus, com
       });
       const view = quick.view();
       rects.slots.forEach((r, i) => { drawSlot(r, i, view[i] ?? null); slotRegion(r, i, view[i] ?? null); });
-      if (rects.numbers) rects.slots.forEach((r, i) => kit.text(String(i + 1), r.x + r.w / 2, r.y + r.h + 2, THEME.dim, { align: 'center' }));
+      if (rects.numbers) rects.slots.forEach((r, i) => kit.text(slotKey(i), r.x + r.w / 2, r.y + r.h + 2, THEME.dim, { align: 'center' }));
       drawMinimap(rects.minimap, state);
       if (rects.strafeLeft) { drawStrafe(rects.strafeLeft, 'strafeLeft'); drawStrafe(rects.strafeRight, 'strafeRight'); }
       else if (layout.name === 'mobile') drawSticks(rects);

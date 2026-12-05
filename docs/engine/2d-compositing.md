@@ -25,7 +25,7 @@ python -m http.server 8000      then open http://localhost:8000/games/ravensmoor
 ```
 
 **W/S** or **↑/↓** move, **A/D** strafe, **Q/E** or **←/→** turn, **O** shows the slot
-outlines. The log over the view names what you stand before or see ahead, and the
+outlines (the default keys; Settings → Keys changes them). The log over the view names what you stand before or see ahead, and the
 minimap marks named NPCs and props. There is no build step, and the only network use
 is the web fonts.
 

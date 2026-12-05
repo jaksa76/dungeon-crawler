@@ -22,6 +22,10 @@ belongs in the campaign. The engine never names a campaign's level or place: the
 Imports go one way: the engine never imports from `games/`, `experiments/` or `tools/`, and a campaign imports the
 engine only through `engine/index.js`. `tests/engine/boundaries.test.mjs` checks both.
 
+A campaign's text that names a key writes the action, not the key, because the player can change it: a level's journal
+says `press {key:attack}` or `({key:quick1})` (action ids are in `engine/core/keybindings.js`). Only journal text is
+filled in this way.
+
 ## A campaign
 
 ```js

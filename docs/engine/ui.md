@@ -50,7 +50,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/swipe.js` | a finger dragged across the scene moves the hero (phone only), with the first part of the move shown while the finger is down |
 | `ui/hud.js` | the bar and the rails: head, bars, six menu buttons, the quick bar, the minimap, the two drag widgets |
 | `ui/menus.js` | the frame round every menu (window, title bar, Close, news line), the small screens, the defeat screen |
-| `ui/satchel.js`, `character-screen.js`, `spell-screen.js`, `settings-screen.js`, `help-screen.js`, `shop-screen.js`, `world-map.js` | the screens |
+| `ui/satchel.js`, `character-screen.js`, `spell-screen.js`, `settings-screen.js`, `keys-screen.js`, `help-screen.js`, `shop-screen.js`, `world-map.js` | the screens |
 | `ui/story-screen.js` | a story moment: full-screen pages over everything (screens.md) |
 | `ui/fade.js` | the fades between screens (below) |
 | `ui/notices.js` | banners for a new level and for quests, and the HUD's cues for gold and damage (below) |
@@ -90,7 +90,7 @@ A screen is `{ kind, title, draw(), opened?(), closed?() }`; `draw` runs every f
 
 **Desktop bar** (y 180–240): the hero's head (tap: character screen), health, mana and experience bars with numbers,
 `LV n` under the head, gold, six menu buttons (character, spells or help, journal, satchel, full screen, settings), the eight
-quick slots with their key numbers under them, the minimap. They line up (`hudRects` in `ui/hud.js`): head, bars, buttons and
+quick slots with their keys (1 to 8 by default) under them, the minimap. They line up (`hudRects` in `ui/hud.js`): head, bars, buttons and
 minimap start on one line 6 pixels below the bar's top, the four groups are 4 pixels apart with 5 at each end, the buttons are
 centred on the quick bar, and the quick bar ends where the experience bar does; gold and the key numbers share a line.
 
@@ -111,7 +111,7 @@ rail (left and right; a press steps, holding repeats like the stick). Forward, b
 
 Taps in the scene attack a creature or use an object (`rules/interaction.js`), as with the mouse. **There are no
 Attack, Cast or Use buttons**: attacking and using are taps in the scene, and a spell is cast from a
-quick slot (the first spell learned lands in the first free slot) or with **C**.
+quick slot (the first spell learned lands in the first free slot) or with its key (**C** by default).
 
 ## Before the game
 
@@ -125,7 +125,7 @@ A phone held upright gets the rotate overlay here too.
 
 ## Menus
 
-Opened by the HUD buttons, the keys (**I** satchel, **P** character, **B** spells, **J** journal, **L** message log, **H** help,
+Opened by the HUD buttons, the keys (the defaults, which [Settings → Keys](screens.md#keys) changes: **I** satchel, **P** character, **B** spells, **J** journal, **L** message log, **H** help,
 **F** full screen, **Esc** closes) or the game (a chest, a shop, a person, the world map, an ending without a picture; one with a picture is a story moment,
 screens.md). One is open at a time;
 the game pauses while it is. The panel's title bar has a line of news (what was just said, for four seconds) and **Close**.
@@ -136,7 +136,7 @@ the game pauses while it is. The panel's title bar has a line of news (what was 
 | Character | the figure, level and experience, the attribute points (Apply and Reset), stats with the change a point would make, resistances |
 | Spells | a list and the chosen spell: Cast, Make ready, Quick bar; drag the icon to a quick slot |
 | Journal, message log, help | scrolling text |
-| Settings, saves | save, load (two presses to overwrite), help, sound on/off, music and effects volume ([sound.md](sound.md#volume)), full screen, swipe to move and big controls (phone), reload, slot outlines, main menu (two presses; saves first) |
+| Settings, saves | save, load (two presses to overwrite), help, sound on/off, music and effects volume ([sound.md](sound.md#volume)), full screen, [keys](screens.md#keys) (desktop), swipe to move and big controls (phone), reload, slot outlines, main menu (two presses; saves first) |
 | Shop, container | a scrolling list of rows with Buy / Sell / Take, and Take all; a container closes when its last item is taken |
 | Dialogue | the text, then one button per choice |
 | World map | the campaign's map across the whole panel, under the title bar, with a marker per known place; tap one to travel |

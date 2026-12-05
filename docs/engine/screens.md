@@ -1,4 +1,4 @@
-# Character, help, save and load screens
+# Character, help, keys, save and load screens
 
 The menu screens that open over the scene (the same 320 x 180 panel as the satchel and the journal, drawn on the game's one canvas: see [ui.md](ui.md)). `engine/ui/menus.js` is the frame round them; the content of each screen is in its own module.
 
@@ -23,8 +23,40 @@ without the other. A future class or skill tree belongs here. The satchel shows 
 ## Help
 
 **H** (or F1), or Settings → Help. `engine/ui/help-screen.js` lists how to move, use, fight, cast, level up, save, and every
-key. Magic is described only when the game has spells. A campaign adds or replaces sections with `help` in its campaign
+key, as the player has bound them. Magic is described only when the game has spells. A campaign adds or replaces sections with `help` in its campaign
 (`help: [{ title: 'The raven', text: 'Caw.' }]`; a section with the engine's title replaces it).
+
+## Keys
+
+Settings → **Keys**, on the desktop layout only. `engine/ui/keys-screen.js` lists every game action under headings
+(moving, doing, screens, the quick bar), each with two keys. Press a key slot, then the new key: **Escape** leaves it as
+it was, **Delete** or **Backspace** takes the key off. A key already in use is swapped, so its old owner gets what the
+slot had (or nothing), and the screen says so. An action may be left without a key (shown as `--`; in a sentence, "an unset
+key"); the mouse still does everything.
+**Reset to defaults** takes two presses. A game without spells has no cast or spells action: their keys are free there, and what was
+saved for them is kept for games that have them.
+
+`engine/core/keybindings.js` holds the actions and their defaults. Adding an action takes:
+
+- an entry in `ACTIONS` (id, label, heading, default keys; a default must not be another action's), and in `MAGIC` if
+  only a game with spells has it. The Keys screen and `{key:<id>}` pick it up from there;
+- its branch in the `keydown` handler in `core/game.js`;
+- where the player should read of it: the help screen's text and "All the keys" list (`ui/help-screen.js`) and the
+  page's key line (`line()`) each name their actions themselves.
+
+How keys behave:
+
+- **Keys are `KeyboardEvent.code`s**, the physical key, so the defaults sit in the same place on AZERTY or Dvorak. Names
+  follow the layout where the browser tells (`navigator.keyboard.getLayoutMap()`); elsewhere a key shows its US name
+  until it has been pressed. Digits always show as digits.
+- **Not bindable:** Escape, Tab, Backspace, Delete, F5, F11, F12, Ctrl, Alt, Meta, Caps Lock and anything not on its
+  list. The game ignores a press with Ctrl, Alt or Meta held, so browser shortcuts stay the browser's.
+- **Fixed, not listed:** Escape closes a menu and skips a story; Enter, Space and the right arrow turn a story's pages;
+  the screens before the game use Up, Down, Enter, Space and Escape; Enter ends the hero's name.
+- **Saved** in the browser (`localStorage.keyBindings`) for every game, not in a save slot; only the actions that differ
+  from the defaults.
+- **What names a key follows:** the help screen, the numbers under the desktop quick slots, the line of keys under the
+  game (a page passes an element as `keyHelp`), and `{key:<action>}` in a level's journal text.
 
 ## Save and Load
 

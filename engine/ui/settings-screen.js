@@ -1,13 +1,13 @@
 // Settings, and the save and load screens it leads to, drawn in the 320x180 panel.
 //
-//   createSettingsScreens({ kit, saves, sound, debug, say, toast, go, fullscreen, reload, close, mainMenu, controls })
+//   createSettingsScreens({ kit, saves, sound, debug, say, toast, go, fullscreen, reload, close, mainMenu, controls, canRebind })
 //     -> { settings, saves(mode) }  screens ({ kind, title, draw() })
 //
 // sound: ui/sound.js, for Sound: on/off and the music and effects volumes, or null to hide them.
 // saves: { max, current(), list() -> [{ slot, savedAt, label }], save(slot) -> bool, load(slot) -> Promise<bool> }, or null to hide
-// Save and Load. `go`: { settings(), help(), saves(mode) } opens another screen. `close()` closes the menu. `mainMenu()`
+// Save and Load. `go`: { settings(), help(), saves(mode), keys() } opens another screen. `close()` closes the menu. `mainMenu()`
 // leaves the game for the main menu (it saves first when the game is saving), or returns { ok: false, message } to stay;
-// null hides the button. It takes two presses. `controls`: { big(), setBig(on), swipe(), setSwipe(on), shown() } for Big controls and Swipe to
+// null hides the button. It takes two presses. `canRebind()`: show Keys (go.keys()), on a desktop. `controls`: { big(), setBig(on), swipe(), setSwipe(on), shown() } for Big controls and Swipe to
 // move (phone only; Big controls is hidden while swiping), or null.
 
 import { THEME, fitText } from './canvas.js';
@@ -15,7 +15,7 @@ import { VOLUME_STEP } from './sound.js';
 
 const stamp = time => { const d = new Date(time); return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; };
 
-export function createSettingsScreens({ kit, saves = null, sound = null, debug = null, say = () => {}, toast = () => {}, go, fullscreen, reload, close, mainMenu = null, controls = null }) {
+export function createSettingsScreens({ kit, saves = null, sound = null, debug = null, say = () => {}, toast = () => {}, go, fullscreen, reload, close, mainMenu = null, controls = null, canRebind = () => false }) {
   let reloading = false, confirm = null; // confirm: { id, until } while "Overwrite?" waits for a second press
 
   const leaving = () => confirm?.id === 'main-menu' && confirm.until > kit.state.now;
@@ -38,6 +38,7 @@ export function createSettingsScreens({ kit, saves = null, sound = null, debug =
         sound && [`Sound: ${sound.muted ? 'off' : 'on'}`, () => sound.setMuted(!sound.muted)],
         sound && Object.assign(volume('music', 'Music'), { newRow: true }), sound && volume('effects', 'Effects'), // side by side
         ['Full screen', () => fullscreen()],
+        canRebind() && ['Keys', () => go.keys()],
         controls?.shown() && [`Swipe to move: ${controls.swipe() ? 'on' : 'off'}`, () => controls.setSwipe(!controls.swipe())],
         controls?.shown() && !controls.swipe() && [`Big controls: ${controls.big() ? 'on' : 'off'}`, () => controls.setBig(!controls.big())],
         [reloading ? 'Refreshing game files...' : 'Reload without cache', async () => { if (reloading) return; reloading = true; await reload(); }],

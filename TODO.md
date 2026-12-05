@@ -117,8 +117,13 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-37 - Music and sound effects volume
   - As a player, I want separate volume settings for music and sound effects, saved between sessions.
 
-- [ ] TODO-38 - Key rebinding screen
+- [x] TODO-38 - Key rebinding screen
   - As a player on desktop, I want a screen where I can see and change the key for every action, saved between sessions, with a reset to defaults.
+  - Note: **Iteration note**
+  - Note: "Every action" was open to reading; taken as game actions only. Escape and the menu, story and title screen keys stay fixed.
+  - Note: The plan treated a binding as always present and every row as independent; review found broken text for unbound actions, a "no key" mark that read as the Minus key, hidden magic rows still owning keys, and a page key line that mislabelled keys after one was cleared. Walking each place that names a key through the empty and partly empty states while planning would have caught these.
+  - Note: The first inventory of key names missed the hand-written key line in experiments/pixel-slice; searching all pages, not only engine/ and games/, would have found it.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-39 - Credits screen
   - As a player, I want a credits screen reached from the main menu and after the ending. The campaign supplies its own credits; the engine adds its own.

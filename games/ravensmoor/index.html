@@ -21,9 +21,7 @@
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div class="help keys">
-    <b>W/S</b> or <b>↑/↓</b> move · <b>A/D</b> strafe · <b>Q/E</b> or <b>←/→</b> turn · <b>Space</b> use · <b>F</b> full screen · <b>I</b> inventory · <b>P</b> character · <b>C</b> cast · <b>H</b> help · <b>J</b> journal · <b>L</b> message log · <b>O</b> slot outlines
-  </div>
+  <div class="help keys" id="keys"></div>
   <div class="help" id="status">Loading…</div>
   <script type="module">
     import { startGame } from '../../engine/index.js';
@@ -32,6 +30,7 @@
       ...campaign,
       canvas: document.getElementById('game'),
       status: document.getElementById('status'),
+      keyHelp: document.getElementById('keys'),
     }).catch((e) => { document.getElementById('status').textContent = 'Error: ' + e.message; console.error(e); });
   </script>
 </body>

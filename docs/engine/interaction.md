@@ -7,7 +7,7 @@ one needs its key). A click names the door, so it uses the door even when Space 
 pile underfoot. Doors farther off or to the side are not clickable, and neither is a hidden door nobody has found yet.
 An open door has no face to point at: Space closes it.
 
-Press **Space** to act on whatever you
+Press **Space** (the default, see [keys](screens.md#keys)) to act on whatever you
 are facing (on a phone, tap the thing itself: there is no Use button). Nothing blocks a tile, so "facing" follows the rule used by the
 "You see…" messages:
 

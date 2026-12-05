@@ -12,6 +12,7 @@ import { createSpellScreen } from './spell-screen.js';
 import { createHelpScreen } from './help-screen.js';
 import { createSettingsScreens } from './settings-screen.js';
 import { createShopScreen } from './shop-screen.js';
+import { createKeysScreen } from './keys-screen.js';
 import { createWorldMap } from './world-map.js';
 import { createStory } from './story-screen.js';
 import { loadImage } from '../render/compositor.js';
@@ -24,7 +25,9 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
   // Magic (null when the game has no spells): { spells(), cast(id), setReady(id), ready(), effectName(id) }.
   magic = null,
   // The quick bar adapter: { view(), has(ref), toggle(ref, name), ... } (see core/game.js).
-  quick = null, help = [], debug = null, reload = async () => {}, onFullscreen = () => {}, mainMenu = null, controls = null }) {
+  quick = null, help = [], debug = null, reload = async () => {}, onFullscreen = () => {}, mainMenu = null, controls = null,
+  // The key bindings (core/keybindings.js), and whether to offer changing them (the desktop layout).
+  bindings, canRebind = () => false }) {
   let current = null, onClose = null, news = '', newsUntil = 0;
   const toast = text => { news = text; newsUntil = performance.now() + 4000; };
   const finish = () => { const done = onClose; onClose = null; done?.(); };
@@ -41,10 +44,11 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
     effectName: id => magic?.effectName?.(id) ?? id, openCharacter: () => open(character) });
   const character = createCharacterScreen({ kit, sprite, hero, damageTypes, onSpend, toast });
   const spells = magic ? createSpellScreen({ kit, icons, hero, magic, quick, damageTypes, say, toast }) : null;
-  const go = { settings: () => open(settings), help: () => open(helpScreen), saves: mode => open(saveScreens[mode]) };
-  const { settings, saves: savesFor } = createSettingsScreens({ kit, saves, sound, debug, say, toast, go, fullscreen: () => toggleFullscreen(), reload, close, mainMenu, controls });
+  const go = { settings: () => open(settings), help: () => open(helpScreen), saves: mode => open(saveScreens[mode]), keys: () => open(keysScreen) };
+  const { settings, saves: savesFor } = createSettingsScreens({ kit, saves, sound, debug, say, toast, go, fullscreen: () => toggleFullscreen(), reload, close, mainMenu, controls, canRebind });
   const saveScreens = saves ? { save: savesFor('save'), load: savesFor('load') } : {};
-  const helpScreen = createHelpScreen({ kit, magic: !!magic, extra: help, back: () => open(settings) });
+  const helpScreen = createHelpScreen({ kit, magic: !!magic, extra: help, bindings, back: () => open(settings) });
+  const keysScreen = createKeysScreen({ kit, bindings, back: () => open(settings) });
 
   // ---- small screens
   const text = (title, body, kind = 'text') => open({ kind, title, draw() { kit.scroll('text', 5, 20, 310, 155, w => kit.paragraph(body, 4, 3, w - 8, THEME.text) + 8); } });
@@ -171,6 +175,9 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
     get kind() { return current?.kind ?? null; },
     isOpen: () => !!current || !!story, isLogOpen: () => current?.kind === 'log', close, toast, gameOver,
     showStory, get story() { return story; },
+    // True while the Keys screen waits for a key: the next press is its own (captureKey), and does nothing else.
+    get capturing() { return current === keysScreen && keysScreen.waiting && !story && !over; },
+    captureKey: ev => keysScreen.key(ev),
     // Names what is over the scene: '' for nothing, else what kind of screen and, where it has more than one picture, which.
     // The game fades whenever it changes. A screen says which with `look()`.
     screenKey: () => (over ? 'over' : story ? `story:${stories}:${story.look()}` : current ? `${current.kind}:${current.look?.() ?? ''}` : ''),

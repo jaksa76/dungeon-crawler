@@ -20,12 +20,14 @@ import { PEEK, RELEASE_MS, motionFor, easeOut, drawTransition } from './transiti
 import { createSaveStore, peek } from './persistence.js';
 import { reloadFresh } from './reload.js';
 import { createSession, DIR_KEYS, DIRS } from './session.js';
+import { QUICK_SLOTS } from '../rules/quickbar.js';
 import { createRng } from './rng.js';
 import { startAutosave, defaultAutosave } from './autosave.js';
 import { createTitleScreen } from '../ui/title-screen.js';
 import { drawText } from '../ui/bitmapfont.js';
 import { font5x8 as FONT } from '../ui/font-5x8.js';
 import { createSound, BUSES } from '../ui/sound.js';
+import { createKeyBindings } from './keybindings.js';
 import { createNotices } from '../ui/notices.js';
 import { ART_DEPTH } from '../render/far-slots.js';
 
@@ -51,7 +53,7 @@ export async function startGame(options) {
 }
 
 async function runGame({ levels, start, worldMap, content = [], startingItems = [], respawn = { level: start },
-  status, inventorySize = 48, inventoryColumns = 8,
+  status, keyHelp = null, inventorySize = 48, inventoryColumns = 8,
   heroAttributes = { strength: 6, vitality: 6, intellect: 4, agility: 5 },
   // What the hero fights with bare-handed: { name, damage: [min, max], speed, damageType } (rules/combat.js FISTS).
   unarmed = FISTS,
@@ -69,6 +71,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   title = 'Dungeon', saveKey = 'dungeon-crawler', storage, maxSlots = 3, autosave = {}, persist = [],
   // Character creation on a new game: the player names the hero and adds `points` to the attributes. `false` skips it.
   // `menu` dresses the main menu: { logo, background } image URLs (without a logo the title is written out).
+  // `keyHelp`: an element of the page that the engine fills with a line of the keys (core/keybindings.js).
   characterCreation = { points: 4 } }, screen, stage) {
   // Keep the complete asset list for a fresh reload; the browser's default
   // timing buffer holds only 250 entries, fewer than a full scene's images.
@@ -100,6 +103,16 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     document.addEventListener('visibilitychange', () => sound.setPresent(!document.hidden));
   }
   const saves = createSaveStore(store, saveKey);
+  // The player's keys (the Keys screen changes them), and the page's line that lists them.
+  const bindings = createKeyBindings({ storage: store, slots: QUICK_SLOTS, magic: Object.keys(books.spells).length > 0 });
+  const showKeys = () => keyHelp?.replaceChildren(...bindings.line().flatMap(({ keys, label }, i) => [
+    ...(i ? [' · '] : []),
+    ...keys.flatMap((key, n) => { const b = document.createElement('b'); b.textContent = key; return n ? [' or ', b] : [b]; }),
+    ` ${label}`,
+  ]));
+  bindings.onChange(showKeys);
+  showKeys();
+  navigator.keyboard?.getLayoutMap?.().then(layout => bindings.setLayout(layout)).catch(() => {}); // Chromium: what is printed on the keys
   const persistent = !params.has('level');
   let slot = params.get('slot') ?? 'slot-1', saved = null, creation = null;
   const newHero = () => (characterCreation
@@ -277,7 +290,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const mapView = { // what the HUD shows of the level: its name, journal, known tiles and named things
     get quests() { return session.quests.journal(); },
     get name() { return level.shortName ?? level.name; },
-    get journal() { return level.journal ?? 'Explore the surrounding streets and passages.'; },
+    get journal() { return bindings.fill(level.journal ?? 'Explore the surrounding streets and passages.'); },
     typeAt: (x, z) => { if (!exploration.isKnown(x, z)) return null; const c = cell(x, z); return c === null ? null : (c.wall ? { wall: true } : { floor: true }); },
     get billboards() { return world.all(levelId).filter(e => e.name && e.category !== 'monster' && exploration.isKnown(e.x, e.z)).map(entity => ({ entity })); },
   };
@@ -323,14 +336,16 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     debug: { get: () => opts.outlines, set: value => { opts.outlines = value; show(); } },
     reload: reloadFresh, onFullscreen: () => screen2d.lockLandscape(), mainMenu: leaveForMainMenu,
     controls: { big: () => bigControls, setBig: on => { bigControls = on; saveBigControls(on); },
-      swipe: () => swipeControls, setSwipe: on => { swipeControls = on; saveSwipeControls(on); }, shown: () => screen2d.name === 'mobile' } });
+      swipe: () => swipeControls, setSwipe: on => { swipeControls = on; saveSwipeControls(on); }, shown: () => screen2d.name === 'mobile' },
+    bindings, canRebind: () => screen2d.name === 'desktop' });
   // What the player should notice without reading the log (ui/notices.js): a banner's jingle plays as it appears.
   const notices = createNotices({ onShow: notice => sound?.effect(notice.sound) });
   const hud = createHud({ notices, kit, icons, portrait: portraitImage, hero, world: mapView, quick: quickBar, menus, command: cmd => act(cmd), say, colourOf, bigControls: () => bigControls, swipeControls: () => swipeControls,
+    slotKey: i => bindings.short(`quick${i + 1}`),
     wallet: Object.values(itemDefs).some(item => item.currency) ? session.wallet : null, magic: hasMagic });
   const gameOver = menus.gameOver;
 
-  window.__game2d = { ui: { get fade() { return fade.kind; }, get layout() { return screen2d.name; }, get spec() { return screen2d.spec; }, get scale() { return screen2d.scale; }, rects: () => hud.rects(screen2d.spec, quickBar.size), regions: () => kit.regions(), menus, canvas,
+  window.__game2d = { bindings, ui: { get fade() { return fade.kind; }, get layout() { return screen2d.name; }, get spec() { return screen2d.spec; }, get scale() { return screen2d.scale; }, rects: () => hud.rects(screen2d.spec, quickBar.size), regions: () => kit.regions(), menus, canvas,
       // A point on the canvas, in logical pixels, as a point on the page.
       client: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + x * r.width / canvas.width, y: r.top + y * r.height / canvas.height }; } },
     view, images, level, levelId, p, world: mapView, things: world, game: api, monsters, hero, inventory, equipment, flags, persistence, save, loadState: loadGame, session, sound,
@@ -677,10 +692,6 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     if (result.blocked) settleDrag();
   }
 
-  const keymap = {
-    KeyW: 'forward', ArrowUp: 'forward', KeyS: 'back', ArrowDown: 'back', KeyA: 'strafeLeft', KeyD: 'strafeRight',
-    KeyQ: 'left', ArrowLeft: 'left', KeyE: 'right', ArrowRight: 'right',
-  };
   sceneInput = createSceneInput(canvas, {
     // A pointer position (client pixels) in the scene's own coordinates, or null when it is not over the scene.
     hit: (clientX, clientY) => {
@@ -698,37 +709,49 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   // A finger dragged across the scene moves the hero; a stick in a rail does the same, or a strafe button with Swipe to move (ui/hud.js).
   const swipe = createSwipe(canvas, { toLogical: screen2d.toLogical, view: () => screen2d.spec.view, kit, enabled: () => screen2d.name === 'mobile' && !screen2d.rotate && !fade.dark,
     onCommand: act, onSwipe });
+  // The keys. What each does is the player's choice (core/keybindings.js); Escape, and the keys that turn a story's
+  // pages, are fixed.
+  const MOVES = new Set(['forward', 'back', 'strafeLeft', 'strafeRight', 'left', 'right']);
+  const STORY_NEXT = ['Enter', 'NumpadEnter', 'Space', 'ArrowRight'];
   window.addEventListener('keydown', (ev) => {
-    if (keymap[ev.code]) {
+    const chord = ev.ctrlKey || ev.metaKey || ev.altKey; // the browser's own shortcuts
+    // The Keys screen is waiting for this one. A modifier by itself reaches it too, to be told it cannot be used.
+    if (menus.capturing && (!chord || /^(Control|Alt|Meta|OS)/.test(ev.code))) { ev.preventDefault(); menus.captureKey(ev); return; }
+    if (chord) return;
+    bindings.learn(ev);
+    const action = bindings.actionFor(ev.code), moving = MOVES.has(action);
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+    if (moving) {
       heldKeys.add(ev.code);
       if (blockedKeys.has(ev.code)) { ev.preventDefault(); return; }
     }
-    if (fade.dark) { // nothing the player cannot see yet takes a key; the browser's own shortcuts still work
-      if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (keymap[ev.code] || ev.code === 'Space' || ev.code === 'F1')) ev.preventDefault();
+    if (fade.dark) { // nothing the player cannot see yet takes a key
+      if (action || ev.code === 'Space') ev.preventDefault();
       return;
     }
-    if (ev.code === 'KeyF' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); void menus.menu.fullscreen(); return; }
-    if (menus.story && !menus.gameOver.active) { // a story moment takes the keys: turn the page, or Escape for the rest
+    const inStory = menus.story && !menus.gameOver.active;
+    if (action === 'fullscreen' && !(inStory && STORY_NEXT.includes(ev.code)) && !ev.repeat && !typing) { ev.preventDefault(); void menus.menu.fullscreen(); return; }
+    if (inStory) { // a story moment takes the keys: turn the page, or Escape for the rest
       ev.preventDefault();
       if (ev.repeat) return; // a held key must not reach the menu under it once the story has gone
-      if (['Enter', 'NumpadEnter', 'Space', 'ArrowRight'].includes(ev.code)) menus.story.next();
+      if (STORY_NEXT.includes(ev.code)) menus.story.next();
       else if (ev.code === 'Escape') menus.story.skip();
       return;
     }
-    if (menus.isOpen() && (ev.code === 'Escape' || (ev.code === 'KeyL' && menus.isLogOpen()))) { ev.preventDefault(); if (!ev.repeat) menus.close(); return; } // a held key (one that just skipped a story) closes nothing
-    if (ev.code === 'KeyJ' && !ev.repeat && !isDead() && !transitioning && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); menus.menu.journal(); return; } // the journal, like I for the satchel
-    if (ev.code === 'KeyI' && !ev.repeat && !isDead() && !transitioning && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); menus.menu.inventory(); return; } // opens, or closes when already open
-    if (isDead() || transitioning || loading || menus.isOpen() || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
-    if (keymap[ev.code]) { ev.preventDefault(); act(keymap[ev.code]); return; }
-    if (ev.code === 'KeyP' && !ev.repeat && !isDead() && !transitioning && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); menus.menu.character(); return; } // the character screen
-    if ((ev.code === 'KeyH' || ev.code === 'F1') && !ev.repeat && !isDead() && !transitioning && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); menus.menu.help(); return; } // help
-    if (ev.code === 'KeyC' && !ev.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); act('cast'); return; } // the ready spell
-    if (ev.code === 'KeyB' && !ev.repeat && !isDead() && !transitioning && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && Object.keys(books.spells).length) { ev.preventDefault(); menus.menu.spells(); return; } // the spell book
-    if (ev.code === 'KeyX' || ev.code === 'Enter') { ev.preventDefault(); if (!ev.repeat) act('attack'); return; }
-    if (/^Digit[1-9]$/.test(ev.code) && +ev.code.slice(5) <= quickBar.size) { ev.preventDefault(); if (!ev.repeat) quickBar.activate(+ev.code.slice(5) - 1); return; } // the quick bar
-    if (ev.code === 'Space') { ev.preventDefault(); if (!ev.repeat) act('interact'); return; }
-    if (ev.code === 'KeyL') { ev.preventDefault(); menus.openLog(); return; }
-    if (ev.code === 'KeyO') { opts.outlines = !opts.outlines; say(`Slot outlines: ${opts.outlines ? 'on' : 'off'}`); show(); }
+    if (menus.isOpen() && (ev.code === 'Escape' || (action === 'log' && menus.isLogOpen()))) { ev.preventDefault(); if (!ev.repeat) menus.close(); return; } // a held key (one that just skipped a story) closes nothing
+    // The journal and the satchel open, or close when already open, whatever else is up.
+    if ((action === 'journal' || action === 'inventory') && !ev.repeat && !isDead() && !transitioning && !typing) { ev.preventDefault(); menus.menu[action](); return; }
+    if (isDead() || transitioning || loading || menus.isOpen() || typing || !action) return;
+    ev.preventDefault();
+    if (moving) { act(action); return; }
+    if (action === 'log') { menus.openLog(); return; }
+    if (action === 'outlines') { opts.outlines = !opts.outlines; say(`Slot outlines: ${opts.outlines ? 'on' : 'off'}`); show(); return; }
+    if (action === 'cast') { if (!ev.repeat) act('cast'); return; } // the ready spell
+    if (ev.repeat) return;
+    if (action === 'attack' || action === 'interact') act(action);
+    else if (action === 'character' || action === 'help') menus.menu[action]();
+    else if (action === 'spells') { if (hasMagic) menus.menu.spells(); }
+    else if (action.startsWith('quick')) quickBar.activate(+action.slice(5) - 1);
   });
   window.addEventListener('keyup', ev => { heldKeys.delete(ev.code); blockedKeys.delete(ev.code); });
   window.addEventListener('blur', () => { heldKeys.clear(); blockedKeys.clear(); sceneInput.cancel(); input.cancel(); swipe.cancel(); });

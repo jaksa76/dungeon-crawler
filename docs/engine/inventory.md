@@ -30,7 +30,7 @@ drag. Rows are what is scarce: 8 by 6 gives 20-pixel cells (an icon is 16). A ta
 
 ## The satchel screen
 
-Press **I** (or tap the bag icon) to open it; press **I** again, or **Escape**, to close.
+Press **I** (or tap the bag icon) to open it; press **I** again, or **Escape**, to close. (**I** is the default: see [keys](screens.md#keys).)
 
 - **Left:** a tall niche with the hero's full figure and the equipment slots on it.
 - **Right:** the pack as a grid. Tap a stack to select it. Drag a stack onto another slot

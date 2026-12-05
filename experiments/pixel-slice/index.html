@@ -16,7 +16,7 @@
 <body>
   <canvas id="game"></canvas>
   <div class="help">
-    <span id="res">pixel slice</span> · <b>W/S</b> or <b>↑/↓</b> move · <b>A/D</b> strafe · <b>Q/E</b> or <b>←/→</b> turn · <b>O</b> slot outlines
+    <span id="res">pixel slice</span> · <span id="keys"></span>
   </div>
   <div class="help" id="status">Loading…</div>
   <script type="module">
@@ -30,6 +30,7 @@
       content: [content, pixelContent], levels: { village: quarterPx }, start: 'village',
       canvas: document.getElementById('game'),
       status: document.getElementById('status'),
+      keyHelp: document.getElementById('keys'),
     }).catch((e) => { document.getElementById('status').textContent = 'Error: ' + e.message; console.error(e); });
   </script>
 </body>

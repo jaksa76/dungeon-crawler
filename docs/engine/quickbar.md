@@ -34,7 +34,8 @@ A new game starts with the bar filled from the starting items (health potions fi
 potions of Ravensmoor) and the starting spells. A save from before the bar existed gets the same from the pack and the
 known spells.
 
-Keys 1–8 press a slot (on the desktop, while no menu is open). A tap, a click, or Enter/Space on a focused slot button
+Keys 1–8 press a slot (on the desktop, while no menu is open;
+[Settings → Keys](screens.md#keys) changes them). A tap, a click, or Enter/Space on a focused slot button
 does the same.
 
 ## In the code
