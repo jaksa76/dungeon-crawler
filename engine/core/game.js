@@ -207,6 +207,9 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const SHOWN = view.V.pixel ?? 1;
   let transitioning = false, loading = false;
   const isDead = () => session.dead;
+  // Changing level, loading, or the screen still dark from either (ui/fade.js): the player's input is ignored.
+  const { fade } = stage;
+  const busy = () => transitioning || loading || fade.dark;
 
   // The scene is composed in its own W x H coordinates but drawn into a surface of INTERNAL times that size (320x180 for the
   // default 640x360 view, and for a view built at 320x180) and copied onto the game's one canvas, at 1:1 (or enlarged without smoothing for a pixel view, which
@@ -254,7 +257,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     if (persistent && !save()) return { ok: false, message: 'Your progress could not be saved, so the game stays open.' };
     const url = new URL(location.href);
     for (const key of ['new', 'slot', 'level']) url.searchParams.delete(key);
-    location.assign(url.href);
+    fade.out(() => location.assign(url.href));
     return { ok: true };
   }
   // Saving by hand (the settings panel) into any slot, and loading one while playing.
@@ -283,7 +286,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     clear: i => session.quickClear(i),
     swap: (a, b) => session.quickSwap(a, b),
     activate(i) {
-      if (isDead() || transitioning || loading || menus.isOpen() || document.hidden) return null;
+      if (isDead() || busy() || menus.isOpen() || document.hidden) return null;
       const result = session.quickActivate(i, id => castSpell(id));
       if (!result.ok && result.reason === 'empty') say('An empty slot. Drag an item or a spell here.');
       return result;
@@ -321,12 +324,12 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     wallet: Object.values(itemDefs).some(item => item.currency) ? session.wallet : null, magic: hasMagic });
   const gameOver = menus.gameOver;
 
-  window.__game2d = { ui: { get layout() { return screen2d.name; }, get spec() { return screen2d.spec; }, get scale() { return screen2d.scale; }, rects: () => hud.rects(screen2d.spec, quickBar.size), regions: () => kit.regions(), menus, canvas,
+  window.__game2d = { ui: { get fade() { return fade.kind; }, get layout() { return screen2d.name; }, get spec() { return screen2d.spec; }, get scale() { return screen2d.scale; }, rects: () => hud.rects(screen2d.spec, quickBar.size), regions: () => kit.regions(), menus, canvas,
       // A point on the canvas, in logical pixels, as a point on the page.
       client: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + x * r.width / canvas.width, y: r.top + y * r.height / canvas.height }; } },
     view, images, level, levelId, p, world: mapView, things: world, game: api, monsters, hero, inventory, equipment, flags, persistence, save, loadState: loadGame, session, sound,
     get targets() { return comp.targets(); },
-    get phase() { return isDead() ? 'game-over' : (transitioning || loading) ? 'loading' : 'playing'; } };
+    get phase() { return isDead() ? 'game-over' : (transitioning || loading) ? 'loading' : fade.dark ? 'transition' : 'playing'; } };
   document.addEventListener('visibilitychange', () => session.delayMonsters(monsters.stepMs));
 
   // Log: messages over the bottom-left of the view, fading out.
@@ -424,7 +427,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   }
 
   function onSwipe(phase, cmd, amount) {
-    if (phase !== 'move' || menus.isOpen() || transitioning || loading || isDead()) { settleDrag(); return; }
+    if (phase !== 'move' || menus.isOpen() || busy() || isDead()) { settleDrag(); return; }
     anim = null; release = null; // the picture in `next` is the settled one; start from it
     if (!drag || drag.cmd !== cmd) drag = { cmd, motion: motionFor(cmd), peek: peekFor(cmd), amount };
     else drag.amount = amount;
@@ -506,6 +509,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   // The player is on another level: draw it.
   let arriving = null;
   session.on('level', () => {
+    // At once, while the canvas still shows where the player was. A save being loaded holds that until it is all back.
+    if (loading) fade.hold(); else fade.cut('black');
     active = arriving ?? active; arriving = null; levelId = session.levelId;
     ({ level, props, view, images, cell, comp, exploration, monsters } = active);
     sound?.setLevel(level.sound);
@@ -532,15 +537,22 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     loading = true;
     sceneInput?.cancel(); input.cancel(); swipe.cancel();
     anim = drag = release = null;
+    // The old picture stays until the save is all back: from now on this level, from the 'level' event on another.
+    if (target === levelId) fade.hold();
+    let loaded = false;
     try {
       const { issues } = await session.load(snapshot, { respawn });
       for (const issue of issues) console.warn(`save: ${issue.section}: ${issue.message}`);
       if (issues.some(issue => issue.section === 'engine.player' && issue.problem === 'failed')) return false;
       peeks.clear(); peekKey = ''; log.length = 0;
       show(); look();
+      loaded = true;
       return true;
     } catch (error) { say(error.message); return false; }
-    finally { loading = false; }
+    finally {
+      loading = false;
+      if (loaded || fade.kind === 'hold') fade.cut('black');
+    }
   }
 
   // Death (the session says when): the defeat screen, then the hero wakes, healed, at the respawn point (by default the
@@ -565,7 +577,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   let hurtFlash = 0;
   const float = (text, color, x = cw / 2, y = ch * .42) => floaters.push({ text, color, x, y, t0: performance.now() });
   function attack(targetId = null) {
-    if (isDead() || transitioning || loading || menus.isOpen() || document.hidden) return false;
+    if (isDead() || busy() || menus.isOpen() || document.hidden) return false;
     const result = session.attack(targetId);
     if (result.waiting) return true;
     if (!result.ok) return false;
@@ -578,7 +590,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   }
   // Cast the ready spell (or `id`): the session does it; floating numbers show what it did, in the colour of its magic.
   function castSpell(id = undefined) {
-    if (isDead() || transitioning || loading || document.hidden) return null;
+    if (isDead() || busy() || document.hidden) return null;
     const result = session.cast(id), colour = books.damageTypes[books.spells[result.spell ?? id ?? session.readySpell]?.magicType]?.colour ?? '#ffe08a';
     if (!result.ok) return result;
     for (const t of result.targets) {
@@ -627,7 +639,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   }
 
   function act(cmd) {
-    if (menus.isOpen() || transitioning || loading || isDead() || screen2d.rotate) return;
+    if (menus.isOpen() || busy() || isDead() || screen2d.rotate) return;
     if (cmd === 'attack') { attack(); return; }
     if (cmd === 'cast') { castSpell(); return; }
     if (cmd === 'interact') { session.interact(); return; }
@@ -651,18 +663,22 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       return comp.hitAt((q.x - v.x) * W / VIEW_W, (q.y - v.y) * H / VIEW_H);
     },
     getTarget: id => comp.target(id),
-    blocked: () => isDead() || transitioning || loading || menus.isOpen() || document.hidden || screen2d.rotate || !!(anim || drag || release),
+    blocked: () => isDead() || busy() || menus.isOpen() || document.hidden || screen2d.rotate || !!(anim || drag || release),
     attack, interact: target => interactTarget(target, { say, game: api }),
     changed: () => render(next), cancelGesture: () => swipe.cancel(),
     cursor: (shape, title) => { stage.cursor.scene = { shape, title }; stage.cursor.apply(); },
   });
   // A finger dragged across the scene moves the hero; a stick in a rail does the same, or a strafe button with Swipe to move (ui/hud.js).
-  const swipe = createSwipe(canvas, { toLogical: screen2d.toLogical, view: () => screen2d.spec.view, kit, enabled: () => screen2d.name === 'mobile' && !screen2d.rotate,
+  const swipe = createSwipe(canvas, { toLogical: screen2d.toLogical, view: () => screen2d.spec.view, kit, enabled: () => screen2d.name === 'mobile' && !screen2d.rotate && !fade.dark,
     onCommand: act, onSwipe });
   window.addEventListener('keydown', (ev) => {
     if (keymap[ev.code]) {
       heldKeys.add(ev.code);
       if (blockedKeys.has(ev.code)) { ev.preventDefault(); return; }
+    }
+    if (fade.dark) { // nothing the player cannot see yet takes a key; the browser's own shortcuts still work
+      if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (keymap[ev.code] || ev.code === 'Space' || ev.code === 'F1')) ev.preventDefault();
+      return;
     }
     if (ev.code === 'KeyF' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); void menus.menu.fullscreen(); return; }
     if (menus.story && !menus.gameOver.active) { // a story moment takes the keys: turn the page, or Escape for the rest
@@ -721,11 +737,22 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     }
   }
 
+  // A fade whenever what is over the scene changes: a menu, a story page, the defeat screen (menus.screenKey).
+  let screenShown = '';
+  const bigScreen = key => key === 'over' || key.startsWith('story:');
+  function fadeScreens() {
+    const key = menus.screenKey();
+    if (key === screenShown) return;
+    fade.cut(bigScreen(key) || bigScreen(screenShown) ? 'slow' : 'cross'); // the canvas still holds the last frame
+    screenShown = key;
+  }
+
   function loop(now) {
     requestAnimationFrame(loop);
-    if (screen2d.rotate) { updateMonsters(now); return; } // held upright: the overlay says rotate, the game waits
+    if (screen2d.rotate) { fade.clear(); updateMonsters(now); return; } // held upright: the overlay says rotate, the game waits
     const layout = screen2d.spec, view = layout.view;
     updateMonsters(now);
+    fadeScreens();
     sceneInput.update(now);
     if (drag) {
       drawTransition(g, next, drag.peek, drag.motion, drag.amount * PEEK);
@@ -750,7 +777,9 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     hud.draw(mapAt(now), layout);
     menus.draw(view, now);
     input.drawDrag();
+    fade.draw(main);
   }
+  fade.cut('black'); // from the menus before the game (or an empty page) into the level
   screen.close(); // the menus before the game give the canvas up to the game
   requestAnimationFrame(loop);
   return { persistence, flags, save, getState: label => persistence.snapshot({ label }), loadState: loadGame };

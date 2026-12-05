@@ -16,6 +16,7 @@ export function createShopScreen({ kit, icons, shop, items }) {
   if (shop.image) loadImage(shop.image).then(img => { picture = img; });
   return {
     kind: 'shop', title: shop.title,
+    look: () => (picture ? 'picture' : ''),
     draw() {
       const { gold, stock, pack } = shop.view(), P = SHOP_IMAGE;
       const left = shop.image ? P.x + P.w + 5 : 10, right = 315; // the wares: beside the picture, or the whole panel

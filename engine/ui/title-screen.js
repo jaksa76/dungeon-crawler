@@ -48,8 +48,10 @@ export function createTitleScreen({ stage, title, logo = null, background = null
   let onKey = null, field = null, hero = null;
   const images = { logo: null, background: null };
   // Pictures the campaign gave: drawn once they have loaded; the menu does not wait for them.
-  if (logo) loadImage(new URL(logo, location.href).href).then(img => { images.logo = img; });
-  if (background) loadImage(new URL(background, location.href).href).then(img => { images.background = img; });
+  // One that arrives while a screen is up fades in rather than popping.
+  const arrived = name => img => { if (img && stage.showing) stage.fade.cut('cross'); images[name] = img; };
+  if (logo) loadImage(new URL(logo, location.href).href).then(arrived('logo'));
+  if (background) loadImage(new URL(background, location.href).href).then(arrived('background'));
   loadImage(SPRITE_URL.href).then(img => { hero = img; });
 
   const keys = handler => {

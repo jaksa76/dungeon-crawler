@@ -23,6 +23,7 @@ export function createWorldMap({ kit, map, travel, closeMenu }) {
   };
   return {
     kind: 'world-map', title: 'World map',
+    look: () => (image ? 'map' : failed ? 'failed' : 'loading'),
     // Drawn before the title bar and the Close button, so they sit on the map.
     backdrop() {
       if (!image) return;

@@ -10,8 +10,7 @@ const open = async (viewport, mobile) => {
   const page = await (await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile })).newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`${base}/games/ravensmoor/?level=village`);
-  await page.waitForFunction(() => window.__game2d);
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => window.__game2d?.phase === 'playing'); // the fade into the level is over
   return page;
 };
 const bar = page => page.evaluate(() => __game2d.session.quickView().map(v => v && v.id));

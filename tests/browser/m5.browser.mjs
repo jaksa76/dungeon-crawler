@@ -9,7 +9,7 @@ async function fixture(mobile = false) {
   const page = await browser.newPage(mobile ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : { viewport: { width: 1100, height: 850 } });
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${base}/games/ravensmoor/?level=dungeon`);
-  await page.waitForFunction(() => window.__game2d?.targets);
+  await page.waitForFunction(() => window.__game2d?.phase === 'playing'); // the fade into the level is over
   await page.evaluate(() => {
     const g = window.__game2d;
     g.monsters.actors.splice(2);
@@ -67,7 +67,7 @@ try {
   const village = await browser.newPage({ viewport: { width: 1100, height: 850 } });
   village.on('pageerror', error => errors.push(error.message));
   await village.goto(`${base}/games/ravensmoor/?level=village`);
-  await village.waitForFunction(() => window.__game2d?.targets);
+  await village.waitForFunction(() => window.__game2d?.phase === 'playing');
   await village.evaluate(() => Object.assign(__game2d.p, { x: 3, z: 2, dir: 0 }));
   await village.keyboard.press('ArrowRight'); await village.waitForTimeout(350);
   await village.keyboard.press('ArrowLeft'); await village.waitForTimeout(350);

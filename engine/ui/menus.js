@@ -1,7 +1,7 @@
 // The menus, drawn on the game's one canvas in the 320x180 panel over the scene (the HUD stays in view): the satchel, the
 // character screen, the spells, the journal and message log, settings with saving and loading, help, shops, containers,
 // dialogue, the world map and the end of the game. One menu is open at a time. Each is a screen: { kind, title, draw() }
-// that draws itself every frame with the canvas kit (ui/canvas.js); this file is the frame around them (the window, the
+// that draws itself every frame with the canvas kit (ui/canvas.js) and may have a `look()` (see screenKey); this file is the frame around them (the window, the
 // title bar, the Close button, a line of news in the bar) and the few small screens that need no file of their own.
 // See docs/engine/ui.md.
 
@@ -143,10 +143,11 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
 
   // ---- a story moment (ui/story-screen.js): full screen, over everything, until the player has read it. A story asked for
   // while one is showing waits its turn.
-  let story = null;
+  let story = null, stories = 0;
   const waiting = [];
   function showStory(pages, done = () => {}) {
     if (story) { waiting.push([pages, done]); return; }
+    stories++;
     story = createStory({ kit, story: pages, done: () => { story = null; done(); if (!story && waiting.length) showStory(...waiting.shift()); } });
   }
   // ---- the defeat screen: it covers the scene until the way back has opened. The button can skip the short pause; nothing
@@ -170,6 +171,9 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
     get kind() { return current?.kind ?? null; },
     isOpen: () => !!current || !!story, isLogOpen: () => current?.kind === 'log', close, toast, gameOver,
     showStory, get story() { return story; },
+    // Names what is over the scene: '' for nothing, else what kind of screen and, where it has more than one picture, which.
+    // The game fades whenever it changes. A screen says which with `look()`.
+    screenKey: () => (over ? 'over' : story ? `story:${stories}:${story.look()}` : current ? `${current.kind}:${current.look?.() ?? ''}` : ''),
     open: text, openJournal, openLog, openContainer, showDialogue,
     openWorldMap: (map, travel) => open(createWorldMap({ kit, map, travel, closeMenu: close })),
     openShop: shop => open(createShopScreen({ kit, icons, shop, items: itemDefs }), shop.close),

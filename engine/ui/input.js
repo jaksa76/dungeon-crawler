@@ -10,6 +10,8 @@
 //   scroll    press, move on a scroll region (and no drag payload): the content follows the finger; the wheel scrolls too
 //
 // Each pointer is its own gesture, so two thumbs can work two sticks at once. Points are logical canvas pixels.
+// While `enabled()` is false (the screen is dark, ui/fade.js) a press begun earlier does not tap, hold or drop; a widget
+// that took the pointer over is still told when it lifts.
 
 const HOLD_MS = 500, THRESHOLD = 3;
 
@@ -33,7 +35,7 @@ export function createInput(canvas, kit, { toLogical, enabled = () => true, curs
       kit.state.pressed = region.key;
     } else {
       if (region.tap || region.hold || region.drag) kit.state.pressed = region.key;
-      if (region.hold) gesture.timer = setTimeout(() => { if (!gesture.moved && gestures.get(gesture.id) === gesture) { gesture.held = true; clearPressed(); region.hold(gesture.pt); } }, HOLD_MS);
+      if (region.hold) gesture.timer = setTimeout(() => { if (enabled() && !gesture.moved && gestures.get(gesture.id) === gesture) { gesture.held = true; clearPressed(); region.hold(gesture.pt); } }, HOLD_MS);
     }
     gestures.set(ev.pointerId, gesture);
   }
@@ -70,12 +72,12 @@ export function createInput(canvas, kit, { toLogical, enabled = () => true, curs
     if (gesture.capture) { gesture.capture.up?.(pt, cancelled); return; }
     if (gesture.payload) {
       drag = null;
-      if (cancelled) return;
+      if (cancelled || !enabled()) return;
       const target = kit.at(pt.x, pt.y, r => r.drop && (!r.accepts || r.accepts(gesture.payload)));
       if (target) target.drop(gesture.payload); else gesture.payload.dropAway?.(pt);
       return;
     }
-    if (!cancelled && !gesture.moved && !gesture.held) gesture.region.tap?.(pt);
+    if (!cancelled && enabled() && !gesture.moved && !gesture.held) gesture.region.tap?.(pt);
   }
 
   function hover(pt, ev) {

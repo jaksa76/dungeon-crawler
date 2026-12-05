@@ -97,8 +97,13 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - As a player, I want the container window to close automatically when I take its last item, so I can return to exploring.
   - This applies to both Take and Take All. If any items remain, the window stays open. Empty containers can still be opened.
 
-- [ ] TODO-35 - Level transitions
+- [x] TODO-35 - Level transitions
   - As a player, I want a short fade (or similar) when I change level, open the world map or switch screens, so the game never jumps from one scene to the next.
+  - Note: **Iteration note**
+  - Note: "Switch screens" was open to reading; taken as every menu panel, story page, the defeat screen and the title screens, not only level changes and the world map.
+  - Note: The plan gated input only where a press starts, and held the old picture only for loads from another level; review found a press begun before a fade still acted, and a same-level load could show restored state over the old scene.
+  - Note: Some browser tests acted as soon as `__game2d` existed or after a fixed delay; the input hold broke them. Waiting for `phase === 'playing'` would have been right from the start.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-36 - Audio-visual feedback for game events
   - As a player, I want a sound and a visible cue when I level up, a quest starts, advances or completes, I gain gold and I take damage, so I notice them without reading the message log.

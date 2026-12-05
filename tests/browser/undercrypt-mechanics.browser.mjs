@@ -18,7 +18,7 @@ try {
   });
   await page.goto(`${base}/games/ravensmoor/?level=dungeon`);
   await Promise.race([
-    page.waitForFunction(() => window.__game2d),
+    page.waitForFunction(() => window.__game2d?.phase === 'playing'),
     page.waitForEvent('pageerror').then(error => { throw error; }),
   ]).catch(error => { throw new Error(`${error.message}\n${errors.join('\n')}`, { cause: error }); });
   await page.keyboard.press('ArrowRight');

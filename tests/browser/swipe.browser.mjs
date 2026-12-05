@@ -10,8 +10,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`${base}/games/ravensmoor/?level=village`);
-  await page.waitForFunction(() => window.__game2d);
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => window.__game2d?.phase === 'playing'); // the fade into the level is over
   const cdp = await context.newCDPSession(page);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   const pose = () => page.evaluate(() => ({ x: __game2d.p.x, z: __game2d.p.z, dir: __game2d.p.dir }));

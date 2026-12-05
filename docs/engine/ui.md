@@ -52,6 +52,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/menus.js` | the frame round every menu (window, title bar, Close, news line), the small screens, the defeat screen |
 | `ui/satchel.js`, `character-screen.js`, `spell-screen.js`, `settings-screen.js`, `help-screen.js`, `shop-screen.js`, `world-map.js` | the screens |
 | `ui/story-screen.js` | a story moment: full-screen pages over everything (screens.md) |
+| `ui/fade.js` | the fades between screens (below) |
 | `ui/stage.js` | made first by `startGame`: the canvas with its screen, kit and input, a frame loop for the screens before the game, and the name field |
 | `ui/title-screen.js` | the main menu, the saves list, character creation, loading and error screens |
 | `core/game.js` | builds the game on the stage, owns the scene, runs the loop |
@@ -143,9 +144,29 @@ the game pauses while it is. The panel's title bar has a line of news (what was 
 The detailed icon style (`?icons=hd`) still loads, but there is no longer a setting for it: at 16 pixels a painted icon is
 only a blur.
 
+## Fades
+
+The game never jumps from one picture to the next. A fade is presentation only: whatever changes, changes at once (saving and the
+rules do not wait), and `ui/fade.js` keeps a copy of the canvas as it was and draws it over the new picture while it goes away.
+
+| Fade | When | Look | Input |
+|---|---|---|---|
+| black, 360 ms | another level (an exit, the world map, `game.travel`), a loaded save, waking after death, entering the game | down to black, up on the new picture | held |
+| cross, 150 ms | a menu opening, closing or giving way to another; the world map's or a shop's picture arriving; the screens before the game | the old picture dissolves | live |
+| slow, 350 ms | a story moment opening, turning or closing; the defeat screen | the same | live |
+| out, 180 ms | Settings → Main menu, after saving | down to black, then the page leaves | held |
+
+While input is held, keys, taps, swipes, the sticks and the scene do nothing, and a press begun just before does not tap or drop.
+A save being loaded keeps the old picture until everything is restored, then fades through black. A cross fade never replaces a black one, so what opens on
+arrival opens under it. A change of layout drops the fade. Changes inside one screen (dialogue nodes, shop tabs) do not fade.
+
+The game loop fades whenever `menus.screenKey()` changes, so a new menu needs nothing; one that shows a second picture later (it
+was still loading) says so with `look()`, a string that changes with it. Level changes cut from the `level` event.
+
 ## Tests
 
 `window.__stage` (from the start: `kit.regions()`, `screen`, `canvas`) and `window.__game2d.ui` (once the game has started) has `layout`, `scale`, `spec`, `rects()` (the HUD's rectangles), `regions()` (every region of the last
-frame, with its `title`), `client(x, y)` (a canvas pixel as a page point) and `menus` (`kind`, `isOpen()`). The browser tests
+frame, with its `title`), `client(x, y)` (a canvas pixel as a page point), `fade` (the fade running, or null) and `menus` (`kind`, `isOpen()`). `window.__game2d.phase` is `'playing'`, `'loading'`,
+`'transition'` (the screen is dark and input is held: wait for `'playing'` before pressing anything) or `'game-over'`. The browser tests
 in `tests/browser/` use them to click and drag on the canvas; `tests/engine/ui.test.mjs` covers the layout choice, the scale,
 the HUD rectangles, text wrapping and the regions without a browser.

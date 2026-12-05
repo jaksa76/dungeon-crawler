@@ -46,5 +46,6 @@ export function createStory({ kit, story, done = () => {} }) {
     kit.text(pages.length > 1 ? `${at + 1}/${pages.length}  ${hint}` : hint, W - PAD, H - PAD - kit.font.h + 1, THEME.dim, { align: 'right' });
     kit.hit(0, 0, W, H, { key: 'story:page', title: hint, tap: next });
   }
-  return { draw, next, skip: finish, get page() { return at; }, get pages() { return pages.length; } };
+  // `look()` changes when the picture does (a page or part turned, a picture arrived): the game fades between them.
+  return { draw, next, skip: finish, look: () => `${at}:${part}:${images[at] ? 'picture' : ''}`, get page() { return at; }, get pages() { return pages.length; } };
 }
