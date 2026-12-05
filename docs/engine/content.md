@@ -85,6 +85,19 @@ Ravensmoor's torch gets a different description but keeps the engine's icon and 
 engine's art unless it names an `art` of its own; the pixel slice (`experiments/pixel-slice/`) uses this to swap in its
 own low-resolution art for every building, prop and NPC of the Old Quarter.
 
+### Predefined NPCs
+
+The engine supplies `guard`, `villager`, `hooded`, `blacksmith`, `herbalist`, `peddler` and `healer`.
+Place one in a level's `entities` with its NPC id, floor coordinates and the side of the tile it stands against.
+The placement can supply its own name and dialogue or shop behavior.
+
+```js
+{ npc: 'herbalist', name: 'Mara', x: 2, z: 1, side: 'N', behavior: { type: 'talk', dialogue: maraDialogue } }
+```
+
+The blacksmith, herbalist, peddler and healer share the source sheet at `art/engine/painted/townsfolk.png`.
+Run `node tools/townsfolk-art.mjs` to rebake their scene sprites and dialogue portraits from the sheet.
+
 ### Custom items and their icons
 
 A campaign's items use the same format as the engine's (`engine/content/items.js`). Their `icon` names a picture

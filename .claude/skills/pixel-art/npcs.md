@@ -25,4 +25,6 @@ on the player's own tile is cut off by the panel's bottom edge, keep it cut off 
 
 ## Lessons learned
 
-- (none recorded with Codex yet: add the first session's here)
+- 2026-12-05 · A single sheet of full-body townsfolk gave each character the same outfit in every slot and in
+  dialogue. `tools/townsfolk-art.mjs` crops the faces directly from that sheet and keys out dark purple fringe
+  as well as bright magenta. Check the 64 × 64 portraits for fringe around hair before rebaking.

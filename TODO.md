@@ -137,7 +137,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: Before generating new art, look for CC0 pixel art on OpenGameArt.org and similar sites (e.g. itch.io CC0 packs, Kenney) that fits the style and resolution; record each file's source and licence in the credits.
   - Note: Plan for review in plans/TODO-30.md.
 
-- [ ] TODO-29 - More NPCs
+- [x] TODO-29 - More NPCs
   - As a game designer, I want more predefined NPCs to choose from.
 
 ## Engine polish
