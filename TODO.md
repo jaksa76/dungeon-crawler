@@ -125,7 +125,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The first inventory of key names missed the hand-written key line in experiments/pixel-slice; searching all pages, not only engine/ and games/, would have found it.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-39 - Credits screen
+- [>] TODO-39 - Credits screen
   - As a player, I want a credits screen reached from the main menu and after the ending. The campaign supplies its own credits; the engine adds its own.
 
 ## Environments

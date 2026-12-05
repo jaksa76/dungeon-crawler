@@ -55,7 +55,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/fade.js` | the fades between screens (below) |
 | `ui/notices.js` | banners for a new level and for quests, and the HUD's cues for gold and damage (below) |
 | `ui/stage.js` | made first by `startGame`: the canvas with its screen, kit and input, a frame loop for the screens before the game, and the name field |
-| `ui/title-screen.js` | the main menu, the saves list, character creation, loading and error screens |
+| `ui/title-screen.js` | the main menu, the saves list, character creation, credits, loading and error screens |
 | `core/game.js` | builds the game on the stage, owns the scene, runs the loop |
 
 ### The canvas kit
@@ -116,9 +116,9 @@ quick slot (the first spell learned lands in the first free slot) or with its ke
 ## Before the game
 
 The screens before the game are drawn in a 320 × 180 area in the middle of the canvas (so the same ones fit the 320 × 240 and the
-400 × 180 layouts) on a dark background, or the campaign's `menu.background` picture if it gave one. The main menu is three
-buttons and the title (the campaign's `menu.logo`, or the name in letters three times the font). Up and down choose, Enter
-presses, Escape goes back, and everything can be tapped. The saves list has a Delete button on every row, and Delete and Replace
+400 × 180 layouts) on a dark background, or the campaign's `menu.background` picture if it gave one. The main menu is four
+buttons (Continue, New game, Load game, [Credits](screens.md#credits)) and the title (the campaign's `menu.logo`, or the name in
+letters three times the font). Up and down choose, Enter presses, Escape goes back, and everything can be tapped. The saves list has a Delete button on every row, and Delete and Replace
 ask twice. Character creation has a name field (tap it, or just type: the name starts selected, so the first key replaces it;
 a phone's keyboard comes up on a tap, and the canvas keeps its size while it is open), the attribute points and the stats they give.
 A phone held upright gets the rotate overlay here too.
@@ -135,7 +135,7 @@ the game pauses while it is. The panel's title bar has a line of news (what was 
 | Satchel | the figure with nine slots, an 8 × 6 pack, a two-line description that scrolls, Use / Equip / Take off / Drop / Quick bar buttons. Drag a stack to move it, onto the figure to wear it, onto a quick slot to put it on the bar |
 | Character | the figure, level and experience, the attribute points (Apply and Reset), stats with the change a point would make, resistances |
 | Spells | a list and the chosen spell: Cast, Make ready, Quick bar; drag the icon to a quick slot |
-| Journal, message log, help | scrolling text |
+| Journal, message log, help, credits | scrolling text (the credits open after the ending) |
 | Settings, saves | save, load (two presses to overwrite), help, sound on/off, music and effects volume ([sound.md](sound.md#volume)), full screen, [keys](screens.md#keys) (desktop), swipe to move and big controls (phone), reload, slot outlines, main menu (two presses; saves first) |
 | Shop, container | a scrolling list of rows with Buy / Sell / Take, and Take all; a container closes when its last item is taken |
 | Dialogue | the text, then one button per choice |

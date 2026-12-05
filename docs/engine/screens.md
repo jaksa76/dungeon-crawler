@@ -1,4 +1,4 @@
-# Character, help, keys, save and load screens
+# Character, help, keys, save, load and credits screens
 
 The menu screens that open over the scene (the same 320 x 180 panel as the satchel and the journal, drawn on the game's one canvas: see [ui.md](ui.md)). `engine/ui/menus.js` is the frame round them; the content of each screen is in its own module.
 
@@ -52,7 +52,7 @@ How keys behave:
 - **Not bindable:** Escape, Tab, Backspace, Delete, F5, F11, F12, Ctrl, Alt, Meta, Caps Lock and anything not on its
   list. The game ignores a press with Ctrl, Alt or Meta held, so browser shortcuts stay the browser's.
 - **Fixed, not listed:** Escape closes a menu and skips a story; Enter, Space and the right arrow turn a story's pages;
-  the screens before the game use Up, Down, Enter, Space and Escape; Enter ends the hero's name.
+  the screens before the game use Up, Down, Enter, Space and Escape; Up and Down scroll the credits; Enter ends the hero's name.
 - **Saved** in the browser (`localStorage.keyBindings`) for every game, not in a save slot; only the actions that differ
   from the defaults.
 - **What names a key follows:** the help screen, the numbers under the desktop quick slots, the line of keys under the
@@ -70,6 +70,22 @@ returns to the one chosen. Both have *Back to settings*. They are hidden when th
 Settings → **Main menu** leaves the game for the main menu. The first press asks ("Save and leave?", or "Leave unsaved?" when the
 game is not saving); a second press within three seconds saves, fades to black and opens the page again without `?new`, `?slot` or `?level`, so
 it starts at the main menu, where *Continue* resumes. In a saving game this writes directly to the current slot. During a level transition, the menu asks the player to wait until arrival. Save failures appear in the menu’s title-bar message and leave the game open.
+
+## Credits
+
+Reached from the main menu (**Credits**, always enabled) and after the ending. A campaign gives its own as
+`credits: [{ title, text }]` (a newline in `text` starts a line); they come first, under the game's title, then the
+engine's (`engineCredits`), which a campaign cannot replace. A campaign without any shows the engine's alone.
+
+- **Main menu:** a scrolling page with **Back**. Drag or use the wheel, or Up and Down; Escape, Enter and Space go back.
+- **After the ending:** when the player closes or skips the ending's story page (or closes its text screen), the credits
+  open over the scene like any other menu; Up and Down (or drag, or the wheel) scroll, **Close** or Escape returns to
+  play. They wait until nothing else is up, so a menu opened over the ending, or a conversation that carries on after
+  it, comes first (`menus.creditsAfterEnding`). Loading a save drops them.
+
+Credit only what the repository records. A new asset from somewhere else goes into the `CREDITS.md` beside it and into
+the credits: the engine's in `engine/ui/credits.js`, a campaign's in its campaign (tests check the sound and music
+authors). `engine/ui/credits.js`; `tests/browser/credits.browser.mjs`.
 
 ## Story moments
 

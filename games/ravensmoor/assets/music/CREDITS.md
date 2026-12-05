@@ -1,7 +1,7 @@
 # Music: sources and licences
 
 All CC0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/). Re-encoded to 96 kbit/s mp3 and
-loudness-matched with ffmpeg (`loudnorm`); otherwise unchanged.
+loudness-matched with ffmpeg (`loudnorm`); otherwise unchanged. The credits screen names them (`credits` in `campaign.js`).
 
 | File | Track | Author | Source |
 |---|---|---|---|

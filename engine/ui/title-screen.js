@@ -2,18 +2,20 @@
 // canvas (ui/stage.js), on the same pixel grid as the game, in a 320 x 180 area in the middle of it (so the same screens fit the
 // 320 x 240 desktop canvas and the 400 x 180 phone one). See docs/engine/ui.md.
 //
-//   const screen = createTitleScreen({ stage, title, logo?, background? })
-//   await screen.main({ latest })        -> 'continue' | 'new' | 'load'   (latest: the newest save, or null)
+//   const screen = createTitleScreen({ stage, title, logo?, background?, creditList? })
+//   await screen.main({ latest })        -> 'continue' | 'new' | 'load' | 'credits'   (latest: the newest save, or null)
+//   await screen.credits()               -> when the player goes back
 //   await screen.saves({ slots, remove, replace? }) -> slot id, or null for Back
 //   await screen.character({ base, points, derive, name }) -> { name, spent }, or null for Back
 //   screen.loading() / screen.fail(message) / screen.close()
 //
 // `logo` and `background` are image URLs a campaign can give; without a logo the title is set in the pixel font. Keys: up and
-// down choose, Enter does, Escape goes back; everything can also be tapped. Nothing is drawn until a screen is shown, so close()
-// is safe to call either way.
+// down choose (on the credits they scroll), Enter does, Escape goes back; everything can also be tapped.
+// Nothing is drawn until a screen is shown, so close() is safe to call either way.
 
 import { THEME } from './canvas.js';
 import { loadImage } from '../render/compositor.js';
+import { creditEntries, drawCredits } from './credits.js';
 
 const SPRITE_URL = new URL('../assets/ui/hero-sprite.png', import.meta.url);
 const GOLD = '#e8c688', INK = '#ebd6ad', MUTED = '#a8916f';
@@ -43,7 +45,7 @@ function describe(save) {
   return { name, detail: [rest.join(' · '), when(save.savedAt)].filter(Boolean).join(' · ') };
 }
 
-export function createTitleScreen({ stage, title, logo = null, background = null }) {
+export function createTitleScreen({ stage, title, logo = null, background = null, creditList = creditEntries({ title }) }) {
   const { kit, canvas, ctx: g, screen } = stage;
   let onKey = null, field = null, hero = null;
   const images = { logo: null, background: null };
@@ -109,7 +111,8 @@ export function createTitleScreen({ stage, title, logo = null, background = null
       key(ev) {
         if (ev.key === 'ArrowDown') { move(1); return true; }
         if (ev.key === 'ArrowUp') { move(-1); return true; }
-        if (ev.key === 'Enter' || ev.key === ' ') { press(at); return true; }
+        // A held key (one that just left the credits) presses nothing.
+        if (ev.key === 'Enter' || ev.key === ' ') { if (!ev.repeat) press(at); return true; }
         return false;
       },
     };
@@ -123,18 +126,38 @@ export function createTitleScreen({ stage, title, logo = null, background = null
   return {
     main({ latest = null } = {}) {
       return new Promise(resolve => {
-        const choices = [['Continue', 'continue', !!latest], ['New game', 'new', true], ['Load game', 'load', !!latest]];
-        const pick = chooser(3, i => choices[i][2], i => resolve(choices[i][1]));
+        const choices = [['Continue', 'continue', !!latest], ['New game', 'new', true], ['Load game', 'load', !!latest], ['Credits', 'credits', true]];
+        const pick = chooser(choices.length, i => choices[i][2], i => resolve(choices[i][1]));
         pick.set(latest ? 0 : 1); pick.ensure();
         const sub = latest ? (({ name, detail }) => `${name} - ${detail}`)(describe(latest)) : '';
         run(() => {
           heading(22);
           choices.forEach(([label, answer, enabled], i) => {
-            const y = 80 + i * 28;
-            kit.button(70, y, 180, 24, i === 0 && sub ? '' : label, { disabled: !enabled, selected: pick.at === i && enabled, key: `main:${answer}`, title: label, tap: () => resolve(answer) });
-            if (i === 0 && sub) { kit.text(label, 160, y + 4, THEME.text, { align: 'center' }); kit.text(kit.fitText(sub, 170), 160, y + 13, THEME.dim, { align: 'center' }); }
+            const y = 79 + i * 25; // under the tallest logo, and the last still inside the 180
+            kit.button(70, y, 180, 22, i === 0 && sub ? '' : label, { disabled: !enabled, selected: pick.at === i && enabled, key: `main:${answer}`, title: label, tap: () => resolve(answer) });
+            if (i === 0 && sub) { kit.text(label, 160, y + 3, THEME.text, { align: 'center' }); kit.text(kit.fitText(sub, 170), 160, y + 12, THEME.dim, { align: 'center' }); }
           });
         }, { keyboard: ev => pick.key(ev) });
+      });
+    },
+
+    // The campaign's credits and the engine's (ui/credits.js), scrolling.
+    credits() {
+      return new Promise(resolve => {
+        const done = () => resolve();
+        const scroll = by => { const s = kit.scrollState('title-credits'); if (s) s.y += by; }; // kept in range as it is drawn
+        kit.resetScroll('title-credits');
+        run(() => {
+          panel('Credits');
+          kit.scroll('title-credits', 8, 26, 304, 124, width => drawCredits(kit, creditList, width));
+          kit.button(8, 156, 70, 18, 'Back', { tap: done });
+        }, { back: done, keyboard: ev => {
+          if (ev.key === 'ArrowDown') scroll(20);
+          else if (ev.key === 'ArrowUp') scroll(-20);
+          else if (ev.key === 'Enter' || ev.key === ' ') { if (!ev.repeat) done(); } // a held key opened this screen
+          else return false;
+          return true;
+        } });
       });
     },
 

@@ -213,3 +213,14 @@ test('every recorded sound exists: the engine’s samples and each level’s mus
   for (const url of urls) assert.ok(fs.existsSync(new URL(url)), url);
   assert.equal(Object.values(campaign.levels).filter(l => l.sound?.track).length, 3, 'every Ravensmoor level has a track');
 });
+
+test('every author of the campaign\'s music is credited', () => {
+  const file = fs.readFileSync(new URL('../../games/ravensmoor/assets/music/CREDITS.md', import.meta.url), 'utf8');
+  const rows = file.split('\n').filter(line => line.startsWith('| ') && line.includes('http'));
+  assert.ok(rows.length, 'the table was read');
+  const text = campaign.credits.map(c => c.text).join('\n');
+  for (const row of rows) {
+    const [, , track, author] = row.split('|').map(cell => cell.trim());
+    assert.ok(text.includes(track.replace(' (loop)', '')) && text.includes(author), `${track} by ${author}`);
+  }
+});

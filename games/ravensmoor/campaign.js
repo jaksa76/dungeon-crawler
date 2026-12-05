@@ -12,6 +12,11 @@ export const campaign = {
   title: 'Ravensmoor',
   saveKey: 'ravensmoor',
   content, quests, worldMap,
+  // The campaign's credits (the engine adds its own). The music's sources: assets/music/CREDITS.md.
+  credits: [
+    { title: 'Music (CC0)', text: '"Medieval: Exploration" and "Medieval: Market Day" by RandomMind\n"Dungeon Ambience" by yd\nFrom OpenGameArt.org' },
+    { title: 'Pictures', text: 'The title, world map and ending pictures were painted with Codex\'s image tool.' },
+  ],
   // The main menu's background: 400 x 240 pixel art, so it covers the desktop (320 x 240) and phone (400 x 180) canvases crisp.
   menu: { background: new URL('./assets/title-background.png', import.meta.url).href },
   levels: { village, dungeon: undercrypt, market, forest },

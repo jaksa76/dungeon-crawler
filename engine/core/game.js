@@ -29,6 +29,7 @@ import { font5x8 as FONT } from '../ui/font-5x8.js';
 import { createSound, BUSES } from '../ui/sound.js';
 import { createKeyBindings } from './keybindings.js';
 import { createNotices } from '../ui/notices.js';
+import { creditEntries } from '../ui/credits.js';
 import { ART_DEPTH } from '../render/far-slots.js';
 
 // Grid crawler drawn by 2D compositing: every step and turn shows a new
@@ -47,8 +48,10 @@ export async function startGame(options) {
   // The canvas, its scale and its pointer come first: the menus before the game and the game itself draw on the same one.
   const stage = createStage(options.canvas);
   window.__stage = stage; // for tests: the regions of whatever is on the canvas before the game starts
-  const screen = createTitleScreen({ stage, title: options.title ?? 'Dungeon', ...options.menu });
-  try { const game = await runGame(options, screen, stage); screen.close(); return game; }
+  // The game's own credits (`credits`: [{ title, text }]), then the engine's (ui/credits.js): the main menu and the game show them.
+  const title = options.title ?? 'Dungeon', creditList = creditEntries({ title, credits: options.credits });
+  const screen = createTitleScreen({ stage, title, creditList, ...options.menu });
+  try { const game = await runGame(options, screen, stage, creditList); screen.close(); return game; }
   catch (error) { screen.fail(error.message); throw error; }
 }
 
@@ -72,7 +75,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   // Character creation on a new game: the player names the hero and adds `points` to the attributes. `false` skips it.
   // `menu` dresses the main menu: { logo, background } image URLs (without a logo the title is written out).
   // `keyHelp`: an element of the page that the engine fills with a line of the keys (core/keybindings.js).
-  characterCreation = { points: 4 } }, screen, stage) {
+  characterCreation = { points: 4 } }, screen, stage, creditList) {
   // Keep the complete asset list for a fresh reload; the browser's default
   // timing buffer holds only 250 entries, fewer than a full scene's images.
   performance.setResourceTimingBufferSize(4096);
@@ -127,6 +130,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     for (;;) {
       const slots = saves.list();
       const choice = await screen.main({ latest: slots[0] ?? null });
+      if (choice === 'credits') { await screen.credits(); continue; }
       if (choice === 'continue') { slot = slots[0].slot; saved = saves.load(slot); break; }
       if (choice === 'load') {
         const picked = await screen.saves({ slots, remove: id => saves.clear(id) });
@@ -162,8 +166,12 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       },
       openShop: shop => menus.openShop(shop),
       showDialogue: line => menus.showDialogue(line, () => session.dialogue.close()),
-      // An ending with a picture is a story page; without one, a text screen.
-      showEnding: ending => { if (ending.image) menus.showStory({ pages: [ending] }); else menus.open(ending.title, ending.text, 'ending'); save(); },
+      // An ending with a picture is a story page; without one, a text screen. The credits follow it (menus.settle).
+      showEnding: ending => {
+        if (ending.image) menus.showStory({ pages: [ending] }); else menus.open(ending.title, ending.text, 'ending');
+        menus.creditsAfterEnding();
+        save();
+      },
       showStory: (story, done) => { settleDrag(); menus.showStory(story, done); },
       canTarget: target => !!comp.target(target.id),
     } });
@@ -326,7 +334,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const colourOf = type => books.damageTypes[type]?.colour ?? '#ffffff';
   const hasMagic = Object.keys(books.spells).length > 0;
   const menus = createMenus({ kit, icons, sprite: portraitImage, world: mapView, hero, messages, inventory, equipment, inventoryColumns, itemDefs, say, drop, onUse: useItem, saves: saveMenu, quick: quickBar,
-    onEquip: session.equip, onUnequip: session.unequip, wouldChange: session.wouldChange, onSpend: session.spend, help, sound,
+    onEquip: session.equip, onUnequip: session.unequip, wouldChange: session.wouldChange, onSpend: session.spend, help, creditList, sound,
     wallet: Object.values(itemDefs).some(item => item.currency) ? session.wallet : null, onTake: session.take, onTakeAll: session.takeAll,
     magic: hasMagic ? {
       spells: () => session.spells().map(s => ({ ...s, text: s.cooldown ? `Recovers in ${+(s.cooldown / 1000).toFixed(1)} s.` : '' })),
@@ -581,6 +589,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       for (const issue of issues) console.warn(`save: ${issue.section}: ${issue.message}`);
       if (issues.some(issue => issue.section === 'engine.player' && issue.problem === 'failed')) return false;
       peeks.clear(); peekKey = ''; log.length = 0;
+      menus.dropCredits(); // an ending's, from the game being left
       show(); look();
       loaded = true;
       return true;
@@ -739,6 +748,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       return;
     }
     if (menus.isOpen() && (ev.code === 'Escape' || (action === 'log' && menus.isLogOpen()))) { ev.preventDefault(); if (!ev.repeat) menus.close(); return; } // a held key (one that just skipped a story) closes nothing
+    // The credits scroll with the arrows, fixed like the screens before the game (whatever the arrows are bound to).
+    if ((ev.code === 'ArrowUp' || ev.code === 'ArrowDown') && menus.scrollBy(ev.code === 'ArrowUp' ? -20 : 20)) { ev.preventDefault(); return; }
     // The journal and the satchel open, or close when already open, whatever else is up.
     if ((action === 'journal' || action === 'inventory') && !ev.repeat && !isDead() && !transitioning && !typing) { ev.preventDefault(); menus.menu[action](); return; }
     if (isDead() || transitioning || loading || menus.isOpen() || typing || !action) return;
@@ -800,6 +811,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     requestAnimationFrame(loop);
     if (screen2d.rotate) { fade.clear(); updateMonsters(now); return; } // held upright: the overlay says rotate, the game waits
     const layout = screen2d.spec, view = layout.view;
+    if (!transitioning && !loading && !isDead()) menus.settle();
     updateMonsters(now);
     fadeScreens();
     sceneInput.update(now);

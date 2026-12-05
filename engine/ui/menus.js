@@ -1,6 +1,6 @@
 // The menus, drawn on the game's one canvas in the 320x180 panel over the scene (the HUD stays in view): the satchel, the
 // character screen, the spells, the journal and message log, settings with saving and loading, help, shops, containers,
-// dialogue, the world map and the end of the game. One menu is open at a time. Each is a screen: { kind, title, draw() }
+// dialogue, the world map, the end of the game and the credits. One menu is open at a time. Each is a screen: { kind, title, draw() }
 // that draws itself every frame with the canvas kit (ui/canvas.js) and may have a `look()` (see screenKey); this file is the frame around them (the window, the
 // title bar, the Close button, a line of news in the bar) and the few small screens that need no file of their own.
 // See docs/engine/ui.md.
@@ -15,6 +15,7 @@ import { createShopScreen } from './shop-screen.js';
 import { createKeysScreen } from './keys-screen.js';
 import { createWorldMap } from './world-map.js';
 import { createStory } from './story-screen.js';
+import { createCreditsScreen, creditEntries } from './credits.js';
 import { loadImage } from '../render/compositor.js';
 
 export function createMenus({ kit, icons, sprite, world, hero, messages = [], inventory, equipment, inventoryColumns = 8, itemDefs = {}, say = () => {}, drop = () => {}, onUse = () => null, saves = null,
@@ -25,7 +26,7 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
   // Magic (null when the game has no spells): { spells(), cast(id), setReady(id), ready(), effectName(id) }.
   magic = null,
   // The quick bar adapter: { view(), has(ref), toggle(ref, name), ... } (see core/game.js).
-  quick = null, help = [], debug = null, reload = async () => {}, onFullscreen = () => {}, mainMenu = null, controls = null,
+  quick = null, help = [], creditList = creditEntries(), debug = null, reload = async () => {}, onFullscreen = () => {}, mainMenu = null, controls = null,
   // The key bindings (core/keybindings.js), and whether to offer changing them (the desktop layout).
   bindings, canRebind = () => false }) {
   let current = null, onClose = null, news = '', newsUntil = 0;
@@ -49,6 +50,7 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
   const saveScreens = saves ? { save: savesFor('save'), load: savesFor('load') } : {};
   const helpScreen = createHelpScreen({ kit, magic: !!magic, extra: help, bindings, back: () => open(settings) });
   const keysScreen = createKeysScreen({ kit, bindings, back: () => open(settings) });
+  const creditsScreen = createCreditsScreen({ kit, entries: creditList });
 
   // ---- small screens
   const text = (title, body, kind = 'text') => open({ kind, title, draw() { kit.scroll('text', 5, 20, 310, 155, w => kit.paragraph(body, 4, 3, w - 8, THEME.text) + 8); } });
@@ -171,7 +173,17 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
     close() { over = null; },
   };
 
+  // The credits are owed after an ending, and open once nothing else is up: whatever replaces the ending or follows it (a
+  // menu key, the next line of a conversation) cannot lose them.
+  let creditsDue = false;
+
   return {
+    creditsAfterEnding() { creditsDue = true; },
+    dropCredits() { creditsDue = false; },
+    // Called every frame by the game.
+    settle() { if (creditsDue && !current && !story && !over) { creditsDue = false; open(creditsScreen); } },
+    // Up and down on a screen that scrolls by keys. Returns whether the open one does.
+    scrollBy(pixels) { if (!current?.scrollBy) return false; current.scrollBy(pixels); return true; },
     get kind() { return current?.kind ?? null; },
     isOpen: () => !!current || !!story, isLogOpen: () => current?.kind === 'log', close, toast, gameOver,
     showStory, get story() { return story; },

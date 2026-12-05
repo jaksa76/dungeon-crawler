@@ -1,7 +1,7 @@
 # Sound effects: sources and licences
 
 All CC0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/). Converted to mono mp3 and
-loudness-matched with ffmpeg (`loudnorm`); otherwise unchanged.
+loudness-matched with ffmpeg (`loudnorm`); otherwise unchanged. The credits screen names them (`engine/ui/credits.js`).
 
 | Files | From | Author | Source |
 |---|---|---|---|

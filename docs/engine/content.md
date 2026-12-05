@@ -42,6 +42,7 @@ export const campaign = {
   loot: { dropChance: 0.6 },                         // the loot budget rules (optional: progression.md)
   menu: { background: new URL('./assets/title-background.png', import.meta.url).href }, // main menu art: { logo?, background? } (optional: ui.md)
   sounds: { step: [...mp3 URLs] },                   // recorded effects per event, replacing the engine's (optional: sound.md)
+  credits: [{ title: 'Music', text: '...' }],        // the campaign's own credits (optional: screens.md)
 };
 ```
 

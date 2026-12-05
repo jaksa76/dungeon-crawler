@@ -128,7 +128,7 @@ objective text or functions of `game`, `completed` text and an optional `reward(
 quests. Starting, moving to another stage and completing are announced to the player (a banner and a jingle,
 [ui.md](ui.md#feedback)) and are the session's `quest` event; gold from `game.gainGold` is the `gold` event.
 Use `game.showEnding({ title, text, image? })` to display a chapter ending and signal completion to bots; with an
-`image` it is shown as a story page.
+`image` it is shown as a story page. The credits follow it ([screens.md](screens.md#credits)).
 
 A **story moment** is `game.showStory({ title?, pages: [{ image?, title?, text }] }, done?)`: full-screen pictures with text
 the player reads and advances (screens.md). Call it from anything that has the game: a trigger's `effect`, a dialogue

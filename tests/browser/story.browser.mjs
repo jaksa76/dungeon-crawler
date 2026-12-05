@@ -43,6 +43,8 @@ try {
     if (process.env.SCREENSHOT_DIR) await page.locator('canvas').screenshot({ path: `${process.env.SCREENSHOT_DIR}/story-${name}.png` });
     await page.keyboard.press('Enter'); await page.waitForTimeout(200);
     assert.equal(await story(), null, `${name}: the last page closes`);
+    assert.equal(await page.evaluate(() => __game2d.ui.menus.kind), 'credits', `${name}: the credits follow the ending`);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     await page.keyboard.press('KeyW'); await page.waitForTimeout(400);
     assert.notDeepEqual(await page.evaluate(() => [__game2d.p.x, __game2d.p.z, __game2d.p.dir]), pose, `${name}: play resumes`);
     await page.context().close();
