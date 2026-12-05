@@ -291,8 +291,8 @@ export function createView(options = {}) {
         for (let a = maxL; a >= 0; a--) for (const sgn of a ? [-1, 1] : [1]) {
           const l = a * sgn, t = wallAt(l, d);
           if (t && !isWall(l, d - 1)) {
-            const slot = wallSlot.get(`front:${a}:${d}`);
-            if (slot) list.push({ slot, type: t, l, d, mirror: sgn < 0 });
+            const slot = wallSlot.get(`front:${a}:${d}`), door = cellAt(l, d)?.door; // a shut door is a wall with a `door`
+            if (slot) list.push({ slot, type: t, l, d, mirror: sgn < 0, ...(door && { door }) });
           }
         }
       }

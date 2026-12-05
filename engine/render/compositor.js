@@ -1,5 +1,5 @@
 import { FRAME_LAYOUT, FRAME_COLUMNS, FRAME_PADDING, FRAME_WIDTH_SCALE, DIRECTIONS } from './monster-animation.js';
-import { createSceneTargets } from './scene-targets.js';
+import { createSceneTargets, doorTarget } from './scene-targets.js';
 import { ART_DEPTH, farWallImages } from './far-slots.js';
 // Draws a view from slot images: backdrop, floor, then wall faces and props far
 // to near. Missing images are drawn as flat polygons so gaps in the art are obvious.
@@ -197,7 +197,7 @@ export function createCompositor(view, images) {
         } else { polygon(g, r.poly, FALLBACK.prop); if (picking) targets.block(r.poly); }
       } else if (found) {
         drawFlipped(g, shade(found.img, it.d + .35, atmosphere), r.x, r.y, r.w, r.h, found.flip);
-        if (picking) targets.stamp(found.img, null, r, null, found.flip);
+        if (picking) targets.stamp(found.img, null, r, doorTarget(it), found.flip);
       } else {
         polygon(g, r.poly, FALLBACK[kind]); if (picking) targets.block(r.poly);
       }

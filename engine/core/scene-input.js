@@ -8,7 +8,7 @@ export function createSceneInput(canvas, { hit, getTarget, blocked, attack, inte
     const target = blocked() ? null : press?.held ? getTarget(press.held) : selection ? getTarget(selection) : point ? hit(point.x, point.y) : null;
     const id = target?.id ?? null;
     if (hover !== id) { hover = id; changed(); }
-    cursor(target?.kind === 'actor' ? 'crosshair' : target ? 'pointer' : '', target ? target.kind === 'actor' ? `Attack ${target.actor.name}` : `Use ${target.entity.name ?? 'object'}` : '');
+    cursor(target?.kind === 'actor' ? 'crosshair' : target ? 'pointer' : '', target ? target.kind === 'actor' ? `Attack ${target.actor.name}` : `Use ${target.entity.name ?? (target.kind === 'door' ? 'the door' : 'object')}` : '');
   };
   function startAttack() {
     if (!press || blocked()) return;

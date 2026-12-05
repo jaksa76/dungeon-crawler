@@ -86,9 +86,12 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 
 ## Engine polish
 
-- [ ] TODO-52 - Clicking the southern warded gate does not open it
+- [x] TODO-52 - Clicking the southern warded gate does not open it
   - In the Undercrypt, take the Iron key from the Warden’s lockbox and stand directly in front of the locked southern warded gate. Clicking the gate fails to open it. Pressing Space from the same position unlocks and opens it.
   - Clicking the gate with the key in the inventory should unlock and open it just as pressing Space does.
+  - Note: **Iteration note**
+  - Note: The plan covered named doors only. Review found that the secret door, which has no name, hovered as "Use object" once found; the tests only checked it before discovery. Checking every door kind in both states while planning would have caught it.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-53 - Close a container after taking its last item
   - As a player, I want the container window to close automatically when I take its last item, so I can return to exploring.

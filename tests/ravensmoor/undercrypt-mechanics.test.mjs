@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimulation } from '../../engine/index.js';
+import { createView } from '../../engine/render/view.js';
+import { doorTarget } from '../../engine/render/scene-targets.js';
+import { interactTarget } from '../../engine/rules/interaction.js';
 import { campaign } from '../../games/ravensmoor/campaign.js';
 
 const start = (at, scenario = {}) => createSimulation({ campaign, scenario: { level: 'dungeon', at, clear: true, ...scenario } });
@@ -73,4 +76,30 @@ test('a live Seal Warden guards the Raven Seal reliquary', async () => {
   assert.deepEqual(sim.interact().container.stacks, [{ id: 'raven-seal', qty: 1 }]);
   assert.equal(sim.take(0).ok, true);
   assert.equal(sim.inventory.count('raven-seal'), 1);
+});
+
+// Clicking or tapping goes through the target of the drawn face (TODO-52).
+test('pointing at the warded gate opens it with the iron key, as Use does', async () => {
+  const sim = await start({ x: 15, z: 15, dir: 2 });
+  const targets = () => createView().compose(sim.session.relCell).map(doorTarget).filter(Boolean);
+  const click = () => interactTarget(targets()[0], { say: sim.session.say, game: sim.session.api });
+  const gate = sim.session.api.find('dungeon', 'seal-gate');
+  assert.deepEqual(targets().map(t => t.entity), [gate]);
+  click();
+  assert.equal(sim.messages.at(-1), 'It is locked.');
+  assert.equal(gate.isOpen(), false);
+  sim.inventory.add('key');
+  click();
+  assert.equal(gate.isOpen(), true);
+  assert.deepEqual(targets(), [], 'an open door has no face to point at');
+});
+
+test('only a found, shut door straight ahead and in reach can be pointed at', async () => {
+  const targets = sim => createView().compose(sim.session.relCell).map(doorTarget).filter(Boolean);
+  assert.deepEqual(targets(await start({ x: 2, z: 17, dir: 1 })), [], 'the cache grate two tiles away');
+  const hidden = await start({ x: 3, z: 15, dir: 2 });
+  assert.deepEqual(targets(hidden), [], 'a secret door stays a wall');
+  hidden.interact();
+  hidden.interact();
+  assert.equal(targets(hidden).length, 1, 'once found and shut again, it is a door');
 });

@@ -2,6 +2,11 @@
 
 Click or tap an object to use that exact object. Walls and transparent pixels do not select objects behind them. Reach follows the table below. Click/tap a creature to attack instead (hold to repeat).
 
+A shut door straight ahead, one tile away, is an object too: clicking or tapping its face opens it as Space does (a locked
+one needs its key). A click names the door, so it uses the door even when Space would pick something else first, such as a loot
+pile underfoot. Doors farther off or to the side are not clickable, and neither is a hidden door nobody has found yet.
+An open door has no face to point at: Space closes it.
+
 Press **Space** to act on whatever you
 are facing (on a phone, tap the thing itself: there is no Use button). Nothing blocks a tile, so "facing" follows the rule used by the
 "You see…" messages:
@@ -11,6 +16,7 @@ are facing (on a phone, tap the thing itself: there is no Use button). Nothing b
 | Against the far side of your own tile | used |
 | Against the near side of the tile ahead | used |
 | Against the far side of the tile ahead | "Step closer to use …" |
+| A shut door ahead, nothing else in reach | the door is used: it opens, or says it is locked |
 | A passage door ahead, nothing else in reach | the door's message |
 | Nothing | "There is nothing to use here." |
 

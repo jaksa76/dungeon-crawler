@@ -7,6 +7,14 @@ import { font5x8 as FONT } from '../ui/font-5x8.js';
 // scaled or fractionally placed image at its edges would otherwise mix two IDs into a third object's ID. IDs are also
 // spread over the colour space and matched exactly, so any blended pixel that remains reads as nothing.
 const CODE_STEP = 0x9E3779; // odd, so codes are distinct for every index below 2^24
+
+// What pointing at a wall face names: the shut door it shows, when that is the face Use reaches (straight ahead, one
+// tile away). A hidden door that has not been found is only a wall: pointing at it must not give it away.
+export function doorTarget({ slot, l, d, door }) {
+  if (!door || slot.kind !== 'front' || l !== 0 || d !== 1 || (door.hidden && !door.state.revealed)) return null;
+  return { kind: 'door', id: `door:${door.x},${door.z}`, entity: door };
+}
+
 export function createSceneTargets(W, H) {
   const canvas = document.createElement('canvas'), overlay = document.createElement('canvas');
   let g, pixels, regions = [], visible = new Set(), sx = 1, sy = 1;
