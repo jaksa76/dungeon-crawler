@@ -40,7 +40,10 @@ export function createWorld({ levels, books }) {
     else {
       proto = Object.create(entry);
       if (typeof entry.interact !== 'function' && entry.behavior) proto.interact = behaviourFrom(entry.behavior);
-      if (category === 'door') Object.assign(proto, { art: books.buildings[entry.building].art, assets: books.buildings[entry.building].assets });
+      if (category === 'door') {
+        const { art, assets, wallArtScale } = books.buildings[entry.building];
+        Object.assign(proto, { art, assets, wallArtScale });
+      }
     }
     Object.assign(proto, { category, kind });
     prototypes.set(cacheKey, proto);

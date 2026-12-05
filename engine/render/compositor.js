@@ -1,6 +1,6 @@
 import { FRAME_LAYOUT, FRAME_COLUMNS, FRAME_PADDING, FRAME_WIDTH_SCALE, DIRECTIONS } from './monster-animation.js';
 import { createSceneTargets } from './scene-targets.js';
-import { ART_DEPTH, farWallImages } from './far-slots.js';
+import { ART_DEPTH, farWallImages, wallRasterRect } from './far-slots.js';
 // Draws a view from slot images: backdrop, floor, then wall faces and props far
 // to near. Missing images are drawn as flat polygons so gaps in the art are obvious.
 
@@ -17,10 +17,17 @@ export function loadImage(url) {
 //   environment:  floor.png, backdrop-<N|E|S|W>.png (when `backdrop` is true) or one URL for all directions
 //   walls, props: <slot id>.png, one per slot of the view
 //   actors:       <front|back|left|right>-d<depth>.png, and animation-d<depth>.png when `animated`
+// Scale belongs to the loaded image so the same compositor can draw legacy and native walls.
+const wallScales = new WeakMap();
+
 export async function loadSlotImages(view, { environment, walls = [], props = [], actors = [] }) {
   const images = new Map();
   const jobs = [];
-  const want = (key, folder, file) => jobs.push(loadImage(new URL(file, folder).href).then((img) => img && images.set(key, img)));
+  const want = (key, folder, file, scale) => jobs.push(loadImage(new URL(file, folder).href).then(img => {
+    if (!img) return;
+    images.set(key, img);
+    if (scale > 1) wallScales.set(img, scale);
+  }));
   if (typeof environment?.backdrop === 'string') {
     jobs.push(loadImage(environment.backdrop).then(img => {
       if (img) for (const dir of 'NESW') images.set(`backdrop:${dir}`, img);
@@ -31,7 +38,7 @@ export async function loadSlotImages(view, { environment, walls = [], props = []
   if (environment) want('floor', environment.assets, 'floor.png');
   // Art is painted for rows up to ART_DEPTH; farther wall faces are made from it below, farther props and creatures
   // borrow the deepest painted image (lookup).
-  for (const w of walls) for (const s of view.wallSlots) if (s.d <= ART_DEPTH) want(`walls:${w.art}:${s.id}`, w.assets, `${s.id}.png`);
+  for (const w of walls) for (const s of view.wallSlots) if (s.d <= ART_DEPTH) want(`walls:${w.art}:${s.id}`, w.assets, `${s.id}.png`, w.wallArtScale);
   for (const p of props) for (const s of view.propSlots(p.w, p.h, p.sideW).list) {
     if (!s.borrows && s.d <= ART_DEPTH) want(`props:${p.art}:${s.id}`, p.assets, `${s.id}.png`);
   }
@@ -41,8 +48,11 @@ export async function loadSlotImages(view, { environment, walls = [], props = []
   }
   await Promise.all(jobs);
   if (view.V.maxDepth > ART_DEPTH) for (const w of walls) {
-    const far = farWallImages(view, slot => images.get(`walls:${w.art}:${slot.id}`));
-    for (const [id, img] of Object.entries(far)) images.set(`walls:${w.art}:${id}`, img);
+    const far = farWallImages(view, slot => images.get(`walls:${w.art}:${slot.id}`), w.wallArtScale);
+    for (const [id, img] of Object.entries(far)) {
+      images.set(`walls:${w.art}:${id}`, img);
+      if (w.wallArtScale > 1) wallScales.set(img, w.wallArtScale);
+    }
   }
   return images;
 }
@@ -189,8 +199,13 @@ export function createCompositor(view, images) {
           }, found.flip);
         } else { polygon(g, r.poly, FALLBACK.prop); if (picking) targets.block(r.poly); }
       } else if (found) {
-        drawFlipped(g, shade(found.img, it.d + .35, atmosphere), r.x, r.y, r.w, r.h, found.flip);
-        if (picking) targets.stamp(found.img, null, r, null, found.flip);
+        const scale = wallScales.get(found.img);
+        const rect = scale ? wallRasterRect(r, scale) : r;
+        g.save();
+        if (scale) g.imageSmoothingEnabled = false;
+        drawFlipped(g, shade(found.img, it.d + .35, atmosphere), rect.x, rect.y, rect.w, rect.h, found.flip);
+        g.restore();
+        if (picking) targets.stamp(found.img, null, rect, null, found.flip);
       } else {
         polygon(g, r.poly, FALLBACK[kind]); if (picking) targets.block(r.poly);
       }

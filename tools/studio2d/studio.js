@@ -14,7 +14,7 @@
 
 import * as THREE from 'three';
 import { createView } from '../../engine/render/view.js';
-import { ART_DEPTH } from '../../engine/render/far-slots.js';
+import { ART_DEPTH, wallRasterRect } from '../../engine/render/far-slots.js';
 import { loadSlotImages, createCompositor } from '../../engine/render/compositor.js';
 import { loadAssets } from '../../experiments/game-1/engine/assets.js';
 import { buildBackdrop } from '../../experiments/game-1/engine/backdrop.js';
@@ -151,11 +151,12 @@ async function bake(only = []) {
   const roofTex = assets['textures/roof-tiles'].texture;
   roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping;
 
-  function renderCrop(scene, rect, poly) {
+  function renderCrop(scene, rect, poly, scale = 1) {
     scene.fog = new THREE.Fog(FOG.color, FOG.near, FOG.far);
     renderer.render(scene, camera);
-    const c = canvas2d(rect.w, rect.h), g = c.getContext('2d');
+    const c = canvas2d(rect.w / scale, rect.h / scale), g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
+    g.scale(1 / scale, 1 / scale);
     if (poly) clipTo(g, poly, rect.x, rect.y);
     g.drawImage(renderer.domElement, rect.x * SS, rect.y * SS, rect.w * SS, rect.h * SS, 0, 0, rect.w, rect.h);
     return c;
@@ -163,7 +164,7 @@ async function bake(only = []) {
 
   // walls: facade (+ a roof slope behind fronts), masked to the slot card
   const { wallH, ridgeH } = view.V;
-  for (const art of want('walls') ? wallArts : []) {
+  for (const { art, wallArtScale = 1 } of want('walls') ? walls : []) {
     const fac = assets[SOURCE.walls[art]];
     const facH = Math.min(wallH, fac.aspect); // the texture is one tile wide
     for (const slot of view.wallSlots) {
@@ -182,7 +183,7 @@ async function bake(only = []) {
         // Seen from the street, the facade's left edge is the far end.
         scene.add(quad([[x, 0, s1], [x, 0, s0], [x, facH, s0], [x, facH, s1]], [[0, 0], [1, 0], [1, 1], [0, 1]], basic(fac.texture, 0.8)));
       }
-      out[`walls/${art}/${slot.id}.png`] = emit(renderCrop(scene, slot, slot.poly));
+      out[`walls/${art}/${slot.id}.png`] = emit(renderCrop(scene, wallRasterRect(slot, wallArtScale), slot.poly, wallArtScale));
     }
   }
 
@@ -365,31 +366,50 @@ async function sliceWhole(name, dataURL, tolerance) {
 
 // Cut a painted sheet (data URL) into slot images. Background: the flat key colour
 // (or real transparency) becomes alpha. Left-side slots are flipped to canonical.
+// The generated sheet can blend magenta with the wall at its silhouette. Remove
+// saturated key pixels before clipping and keep weaker edge colours in the wall palette.
+function keyNativeWall(g) {
+  const pixels = g.getImageData(0, 0, g.canvas.width, g.canvas.height), d = pixels.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const excess = Math.min(d[i], d[i + 2]) - d[i + 1];
+    if (excess > 55) d[i + 3] = 0;
+    else if (excess > 30) d[i + 2] = Math.min(d[i + 2], d[i + 1] + 30);
+  }
+  g.putImageData(pixels, 0, 0);
+}
+
 async function slice(sheetName, dataURL, { tolerance = 90 } = {}) {
   if (PX) return slicePx(sheetName, dataURL, tolerance);
   if (sheetName === 'floor' || sheetName === 'backdrop') return sliceWhole(sheetName, dataURL, tolerance);
   const sheet = plan.sheets.find((s) => s.name === sheetName);
   if (!sheet) throw new Error(`unknown sheet "${sheetName}"; known: ${plan.sheets.map((s) => s.name).join(', ')}`);
+  const { art, kind } = sheet.scenes[0];
+  const scale = (kind === 'walls' && walls.find(wall => wall.art === art)?.wallArtScale) || 1;
+  const native = scale > 1;
   const img = await loadData(dataURL);
   // Paintings come back at whatever size the model produced: map sheet coords onto it.
   const kx = img.width / sheetSpec.w, ky = img.height / sheetSpec.h;
   const out = {};
   sheet.scenes.forEach((scene, i) => {
     const r = sceneRect(i, view, sheetSpec);
-    const c = canvas2d(W, H), g = c.getContext('2d', { willReadFrequently: true });
+    const c = canvas2d(W / scale, H / scale), g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high';
-    g.drawImage(img, r.x * kx, r.y * ky, r.w * kx, r.h * ky, 0, 0, W, H);
-    keyOut(g, tolerance);
+    g.imageSmoothingEnabled = !native;
+    g.drawImage(img, r.x * kx, r.y * ky, r.w * kx, r.h * ky, 0, 0, c.width, c.height);
+    if (native) keyNativeWall(g); else keyOut(g, tolerance);
     const items = view.compose(sceneCellAt(scene));
     for (const h of scene.harvest) {
       const it = items.find((x) => x.slot.id === h.id && x.l === h.l);
       const p = view.placed(it);
-      const b = it.slot.kind === 'prop' ? p.full : p;
-      const bw = Math.max(1, Math.round(b.w)), bh = Math.max(1, Math.round(b.h));
+      const b = native ? wallRasterRect(p, scale) : it.slot.kind === 'prop' ? p.full : p;
+      const bw = Math.max(1, Math.round(b.w / scale)), bh = Math.max(1, Math.round(b.h / scale));
       const o = canvas2d(bw, bh), og = o.getContext('2d');
       if (it.mirror) { og.translate(bw, 0); og.scale(-1, 1); }
-      if (it.slot.kind !== 'prop') clipTo(og, p.poly, b.x, b.y);
-      og.drawImage(c, b.x, b.y, b.w, b.h, 0, 0, bw, bh);
+      if (it.slot.kind !== 'prop') {
+        const polygon = p.poly.map(([x, y]) => [x / scale, y / scale]);
+        clipTo(og, polygon, b.x / scale, b.y / scale);
+      }
+      og.drawImage(c, b.x / scale, b.y / scale, b.w / scale, b.h / scale, 0, 0, bw, bh);
       out[`${scene.kind}/${scene.art}/${h.id}.png`] = png(o);
     }
   });

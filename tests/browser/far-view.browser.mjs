@@ -13,19 +13,28 @@ try {
   page.on('response', r => { if (r.status() === 404) missing.push(r.url()); });
   await page.goto(`${base}/games/ravensmoor/?level=market`);
   await page.waitForFunction(() => window.__game2d?.phase === 'playing', null, { timeout: 20000 });
-  const report = await page.evaluate(() => {
+  const report = await page.evaluate(async () => {
+    const { wallRasterRect } = await import('/engine/render/far-slots.js');
     const { view, images } = __game2d, arts = new Set([...images.keys()].filter(k => k.startsWith('walls:')).map(k => k.split(':')[1]));
     const deep = view.wallSlots.filter(s => s.d > 3);
     return { maxDepth: view.V.maxDepth, deep: deep.length, arts: [...arts],
       gaps: [...arts].flatMap(art => view.wallSlots.filter(s => !images.has(`walls:${art}:${s.id}`)).map(s => `${art}:${s.id}`)),
-      sizes: deep.slice(0, 3).map(s => { const img = images.get(`walls:${[...arts][0]}:${s.id}`); return [s.w, s.h, img.width, img.height]; }) };
+      sizes: [...arts].flatMap(art => view.wallSlots.map(slot => {
+        const image = images.get(`walls:${art}:${slot.id}`);
+        const scale = art === 'house-a' ? 2 : 1;
+        const raster = wallRasterRect(slot, scale);
+        return { art, id: slot.id, expected: [raster.w / scale, raster.h / scale], actual: image && [image.width, image.height] };
+      })) };
   });
   assert.equal(report.maxDepth, 6);
   assert.ok(report.deep > 10, 'there are wall slots beyond the painted rows');
   assert.ok(report.arts.length >= 3, 'the market has several house designs');
   assert.deepEqual(report.gaps, [], 'every wall slot of every design has an image');
-  for (const [w, h, iw, ih] of report.sizes) assert.deepEqual([iw, ih], [w, h], 'a made image is the size of its slot');
+  for (const { art, id, actual, expected } of report.sizes) assert.deepEqual(actual, expected, `${art} ${id} matches its raster`);
   assert.deepEqual(missing.filter(u => /-d[4-9]-/.test(u)), [], 'nothing is fetched for the rows beyond the paint');
+  await page.goto(`${base}/games/ravensmoor/?level=village`);
+  await page.waitForFunction(() => window.__game2d?.phase === 'playing', null, { timeout: 20000 });
+  assert.equal(await page.evaluate(() => __game2d.images.get('walls:house-a:front-d1-l0')?.width), 216);
   // The Undercrypt keeps its three rows.
   await page.goto(`${base}/games/ravensmoor/?level=dungeon`);
   await page.waitForFunction(() => window.__game2d?.phase === 'playing', null, { timeout: 20000 });

@@ -67,6 +67,8 @@ export function mergeContent(...books) {
     const old = merged[kind][id];
     const base = old && !('art' in entry) && !('image' in entry) ? old[BASE] : entry[BASE];
     const next = { ...old, ...entry };
+    // A replacement wall image owns its raster scale.
+    if (kind === 'buildings' && 'art' in entry && !('wallArtScale' in entry)) delete next.wallArtScale;
     // A campaign that adds to a creature's `resist` keeps the engine's entries (its magic); `immune` lists add up.
     if (old?.resist && entry.resist) next.resist = { ...old.resist, ...entry.resist };
     if (old?.immune && entry.immune) next.immune = [...new Set([...old.immune, ...entry.immune])];
