@@ -110,10 +110,11 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
   }
 
   // A chest, a hidden stash or a pile on the floor: stacks to take one at a time, or all at once. `box` is { title, text, stacks };
-  // taking removes from box.stacks.
+  // taking removes from box.stacks. Taking the last one closes the window.
   function openContainer(box, note = '') {
     const label = ({ id, qty }) => `${itemDefs[id].name}${qty > 1 ? ` x${qty}` : ''}`;
     let message = note;
+    const closeIfEmptied = () => { if (!box.stacks.length) close(); };
     open({ kind: 'container', title: box.title, draw() {
       let top = 22;
       if (box.text) { top += kit.paragraph(box.text, 10, top, 300, THEME.dim, { max: 2 }) + 2; }
@@ -124,6 +125,7 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
           kit.button(1, y, width - 1, 20, '', { key: `take:${i}`, title: label(stack), tap: () => {
             const n = onTake(i), taken = label({ id: stack.id, qty: n });
             message = !n ? 'Your pack is full.' : `You take ${taken}.${box.stacks.includes(stack) ? ' Your pack is full.' : ''}`; say(message);
+            closeIfEmptied();
           } });
           kit.icon(icons, itemDefs[stack.id].icon, 4, y + 2, 16);
           kit.text(fitText(label(stack), 200), 24, y + 6, THEME.text); kit.text('Take', width - 6, y + 6, THEME.select, { align: 'right' });
@@ -133,6 +135,7 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
       if (box.stacks.length) kit.button(5, 158, 70, 17, 'Take all', { tap: () => {
         const taken = onTakeAll();
         message = !taken.length ? 'Your pack is full.' : `You take ${taken.map(label).join(', ')}.${box.stacks.length ? ' Your pack is full.' : ''}`; say(message);
+        closeIfEmptied();
       } });
       if (message) kit.text(fitText(message, 230), 80, 162, THEME.select);
     } });

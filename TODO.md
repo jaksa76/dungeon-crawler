@@ -93,7 +93,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The plan covered named doors only. Review found that the secret door, which has no name, hovered as "Use object" once found; the tests only checked it before discovery. Checking every door kind in both states while planning would have caught it.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-53 - Close a container after taking its last item
+- [x] TODO-53 - Close a container after taking its last item
   - As a player, I want the container window to close automatically when I take its last item, so I can return to exploring.
   - This applies to both Take and Take All. If any items remain, the window stays open. Empty containers can still be opened.
 
@@ -151,3 +151,5 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - As a campaign designer, I want to start a test or a play session from a checkpoint (TODO-49) with a few changes (level, gold, items, flags, position), so I can test a specific situation without replaying everything before it.
   - Generated states are checked against consistency rules a real state always obeys: quest stage matches its flags, a unique item is not in two places, a defeated boss's loot is not still in its container. The campaign supplies the rules.
   - Usable from tests, from bots and in the browser (e.g. a dev-only URL parameter or menu that loads a scenario). Replaces the hand-built setups in games/ravensmoor/scenarios.js where they overlap.
+- [ ] TODO-58 - Fix the wrong test paths in the docs
+  - They name tests/<name>.test.mjs but the files are in tests/engine/ or tests/ravensmoor/: docs/engine/interaction.md, docs/engine/inventory.md, docs/engine/icons.md, docs/ravensmoor/snake.md and docs/ravensmoor/undercrypt.md.

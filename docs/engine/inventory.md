@@ -79,7 +79,8 @@ container is opened (`engine/rules/loot.js`) and then kept, so it does not chang
 close it and come back. Two barrels from the same prop roll separately.
 
 The panel lists each stack with a **Take** row, plus **Take all**. If the pack is full,
-whatever does not fit stays in the container.
+whatever does not fit stays in the container and the panel stays open. Taking the last item
+(either way) closes the panel; an empty container still opens, and says "Nothing left."
 
 In the village: the chest holds the rusty sword and starting supplies; the well hides a crystal and the Raven amulet;
 one barrel rolls a potion; the crate holds a rusty mail shirt; the second barrel is empty. In the Undercrypt the old
@@ -141,10 +142,11 @@ file to appear. Nothing but the image is kept from the run.
 
 `node --test tests/inventory.test.mjs` covers stacking, overflow, drag moves, take
 and take all, loot rolls, behaviour wiring, and that every village container names real
-items. `tests/browser/quickbar.browser.mjs` drags a stack from the satchel onto the quick bar. In a browser:
+items. `tests/browser/quickbar.browser.mjs` drags a stack from the satchel onto the quick bar, and
+`tests/browser/container-close.browser.mjs` covers the panel closing on the last item. In a browser:
 open the chest and take everything, press I, drag a stack, select a potion and use it
 (set `__game2d.hero.hp` lower first to see it heal), drop one, use on the floor to pick it
-up, and check the chest now reads "Nothing left."
+up, and open the chest again to check it reads "Nothing left."
 
 ## The portrait
 
