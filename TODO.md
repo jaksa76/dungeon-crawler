@@ -125,8 +125,13 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The first inventory of key names missed the hand-written key line in experiments/pixel-slice; searching all pages, not only engine/ and games/, would have found it.
   - Note: _Posted by microfactory implement-next._
 
-- [>] TODO-39 - Credits screen
+- [x] TODO-39 - Credits screen
   - As a player, I want a credits screen reached from the main menu and after the ending. The campaign supplies its own credits; the engine adds its own.
+  - Note: **Iteration note**
+  - Note: The plan opened the credits from the ending's close callback; review found a text ending lost them when a menu key or a conversation's next line replaced it. Listing what can replace a screen, not only what closes it, would have caught it while planning.
+  - Note: The plan did not consider a held key on the way back: Enter leaving the credits repeated onto the main menu's default button.
+  - Note: The first calm area given for the title background (20-98% down) was wrong; working it through both canvas crops gives 20-86%.
+  - Note: _Posted by microfactory implement-next._
 
 ## Environments
 
