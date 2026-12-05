@@ -132,9 +132,10 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: Not a missing file: piles (creature loot and dropped items) were never drawn at all (inventory.md said so). They are now a sack billboard in the middle of the tile, drawn through the creature path (hp 0, not pickable) with one 48 x 30 sprite.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-30 - Regenerate art at the correct resolution
+- [?] TODO-30 - Regenerate art at the correct resolution
   - As a player, I want facades, icons and other art made at the canvas resolution so they stay crisp instead of being scaled.
   - Note: Before generating new art, look for CC0 pixel art on OpenGameArt.org and similar sites (e.g. itch.io CC0 packs, Kenney) that fits the style and resolution; record each file's source and licence in the credits.
+  - Note: Plan for review in plans/TODO-30.md.
 
 - [ ] TODO-29 - More NPCs
   - As a game designer, I want more predefined NPCs to choose from.
