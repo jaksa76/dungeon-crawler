@@ -30,6 +30,13 @@ test('a dungeon environment brings its darkness and fog of war, and a level may 
   assert.equal(resolve({ environment: 'dungeon', exploration: { radius: 1 } }).level.exploration.radius, 1);
 });
 
+test('forest fog allows a sky while ordinary dungeon fog hides backdrops', () => {
+  const forest = resolve({ environment: 'forest' });
+  assert.equal(forest.level.atmosphere.showBackdrop, true);
+  assert.match(forest.environment.backdrop, /forest\/backdrop\.png$/);
+  assert.equal(resolve({ environment: 'dungeon', backdrop: forest.environment.backdrop }).environment.backdrop, false);
+});
+
 test('creatures, doors and things are placements, checked when the level is resolved', () => {
   const { level } = resolve({ monsters: [{ monster: 'rat', id: 'rat-1', x: 1, z: 1, dir: 2 }], doors: [{ door: 'iron-door', id: 'gate', x: 1, z: 0 }],
     tiles: ['#.#', '#.#', '###'], start: { x: 1, z: 1, dir: 0 }, entities: [] });

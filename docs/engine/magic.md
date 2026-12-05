@@ -61,7 +61,7 @@ spell and **B** (or the star in the painted panel) opens the spell book, where e
 phone there is a *Cast* button beside *Attack* and a *Spells* menu button. Floating numbers show the damage in the colour
 of the magic; effects on the hero show top left of the view (and on the phone's rail) with their time left. Effects on
 the creature in the hero's sights show above its head the same way: the creature pointed at (hovered, or tapped on a
-phone), else the nearest one up to three tiles down the line ahead (`session.targeted(pointedId?)`).
+phone), else the nearest one up to three tiles down the line ahead (`session.targeted(pointedId?)`). When the hover nameplate is visible, the effect labels start below it using the compositor’s `plate()` position. Check the hovered and unhovered states when changing the labels or nameplate.
 
 Events: `learn`, `cast { spell, targets, mana }`, `effect { target, effect, tier, result }`, `effect-end`.
 

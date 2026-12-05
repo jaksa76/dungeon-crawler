@@ -33,4 +33,8 @@ Dungeon walls and floor are painted the same way to `art/engine/painted/walls-du
 
 ## Lessons learned
 
-- (none recorded with Codex yet: add the first session's here)
+- 2026-12-05 · Forest boundaries work as transparent tree and brush sprites rooted at separate points within each
+  solid tile. Fog lets additional rows show through the gaps. Bake with `tools/forest-art.mjs`, then check
+  the near trees for magenta fringe and the trail edge for visible ground between the roots.
+- 2026-12-05 · Measure the empty gutter in a generated tree and bush sheet before slicing. The trees on the
+  1536 × 1024 forest sheet extend below the midpoint. Cutting there put the tips of their roots above the bushes.

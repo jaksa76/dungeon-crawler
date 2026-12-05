@@ -9,7 +9,7 @@ ChatGPT image generation with the guide attached.
 1. Run `node tools/studio2d.mjs guides`, or use the committed
    `art/engine/guides/*.png`. The `*.key.png` files show what each outline is.
 2. Start a fresh conversation, attach `docs/concept-toonish.png`, and send the
-   **style preamble**.
+   **style preamble**. When running sheets in separate Codex sessions, include the preamble in each prompt.
 3. For each sheet, attach its guide (`<sheet>.png`, not the key) and send the
    sheet's prompt. Ask for **1536×1024**.
 4. Save the result anywhere and cut it into slot images:

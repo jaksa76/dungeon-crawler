@@ -24,7 +24,7 @@ are in `engine/assets/sound/` (all CC0; sources in `CREDITS.md` there). A campai
 sounds: { step: [new URL('./assets/sound/boot-1.mp3', import.meta.url).href, ...], door: [] }, // [] keeps the synthesised door
 ```
 
-Until the samples have loaded, or for an event without any, a synthesised sound plays instead.
+The game uses a successful `attack` for `hit` and a `damage-taken` event without an `effect` for `hurt`. Keep that distinction when adding feedback for spell hits or damage over time. Until the samples have loaded, or for an event without any, a synthesised sound plays instead.
 
 ## Music and wind
 

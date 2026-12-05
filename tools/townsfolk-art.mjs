@@ -1,20 +1,41 @@
-// Bake the engine's townsfolk sheet into scene slots and dialogue portraits.
-// Run with: node tools/townsfolk-art.mjs
+// Bake a townsfolk sheet into scene slots and dialogue portraits.
+// Run with: node tools/townsfolk-art.mjs [engine|ravensmoor|barbarian]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { npcs } from '../engine/content/npcs.js';
 import { ART_DEPTH } from '../engine/render/far-slots.js';
 import { createView } from '../engine/render/view.js';
+import { books } from './content.mjs';
 
-const sheet = PNG.sync.read(fs.readFileSync(new URL('../art/engine/painted/townsfolk.png', import.meta.url)));
-const output = new URL('../engine/assets/npcs/', import.meta.url);
+const sheets = {
+  engine: {
+    source: 'engine/painted/townsfolk.png',
+    characters: [
+      { id: 'blacksmith', headX: 210, headY: 86 },
+      { id: 'herbalist', headX: 581, headY: 107 },
+      { id: 'peddler', headX: 951, headY: 86 },
+      { id: 'healer', headX: 1346, headY: 102 },
+    ],
+  },
+  ravensmoor: {
+    source: 'ravensmoor/painted/townsfolk.png',
+    characters: [
+      { id: 'eleanor', headX: 221, headY: 43 },
+      { id: 'sera-vale', headX: 587, headY: 30 },
+      { id: 'anja-rook', headX: 947, headY: 44 },
+      { id: 'veska-bracken', headX: 1320, headY: 26 },
+    ],
+  },
+  barbarian: {
+    source: 'ravensmoor/painted/barbarian.png',
+    characters: [{ id: 'barbarian', headX: 505, headY: 4, headSize: 360 }],
+  },
+};
+
+const [name = 'engine'] = process.argv.slice(2);
+if (!Object.hasOwn(sheets, name)) throw new Error(`Usage: node tools/townsfolk-art.mjs [${Object.keys(sheets).join('|')}]`);
+const { source, characters } = sheets[name];
+const sheet = PNG.sync.read(fs.readFileSync(new URL(`../art/${source}`, import.meta.url)));
 const view = createView({ maxDepth: ART_DEPTH });
-const characters = [
-  { id: 'blacksmith', headX: 210, headY: 86 },
-  { id: 'herbalist', headX: 581, headY: 107 },
-  { id: 'peddler', headX: 951, headY: 86 },
-  { id: 'healer', headX: 1346, headY: 102 },
-];
 
 for (let i = 0; i < sheet.data.length; i += 4) {
   const r = sheet.data[i], g = sheet.data[i + 1], b = sheet.data[i + 2];
@@ -48,15 +69,15 @@ function writeCrop(url, crop, width, height, background = [0, 0, 0, 0]) {
   fs.writeFileSync(url, PNG.sync.write(image));
 }
 
-for (const [column, { id, headX, headY }] of characters.entries()) {
-  const folder = new URL(`${id}/`, output);
+for (const [column, { id, headX, headY, headSize = 224 }] of characters.entries()) {
+  const { assets, portrait, w, h, sideW } = books.npcs[id];
+  const folder = new URL(assets);
   fs.mkdirSync(folder, { recursive: true });
   const body = boundsOfColumn(column);
-  const { w, h, sideW } = npcs[id];
   for (const { id: slot, full, borrows } of view.propSlots(w, h, sideW).list) {
     if (borrows) continue;
     writeCrop(new URL(`${slot}.png`, folder), body, Math.round(full.w), Math.round(full.h));
   }
-  const portrait = { x: headX - 112, y: headY, w: 224, h: 224 };
-  writeCrop(new URL(npcs[id].portrait, folder), portrait, 64, 64, [26, 18, 24, 255]);
+  const face = { x: headX - headSize / 2, y: headY, w: headSize, h: headSize };
+  writeCrop(new URL(portrait), face, 64, 64, [26, 18, 24, 255]);
 }

@@ -85,7 +85,7 @@ const describe = monster => ({ id: monster.id, kind: monster.kind, name: monster
 const ANCHOR_BY_TURN = ['far', 'right', 'near', 'left'];
 export const anchorOf = (side, dir) => ANCHOR_BY_TURN[(DIR_KEYS.indexOf(side) - dir + 4) % 4];
 
-// A level's cells, as movement, the renderer, the map and the creatures see them: { wall, door? } | { entities?, door? }
+// A level's cells, as movement, the renderer, the map and the creatures see them: { wall, door?, blockMessage? } | { entities?, door? }
 // | {} | null. The map is fixed; what stands on it comes from the world, so doors and spawned things count at once.
 export function cellLookup(world, id, { level, tileTypes }) {
   const rows = level.tiles;
@@ -93,7 +93,8 @@ export function cellLookup(world, id, { level, tileTypes }) {
     if (z < 0 || z >= rows.length || x < 0 || x >= rows[0].length) return null;
     const t = tileTypes[rows[z][x]];
     if (!t) return null;
-    if (t.wall) return { wall: t.art };
+    if (t.wall) return { wall: t.art, blockMessage: t.blockMessage,
+      ...(t.billboards && { billboards: t.billboards, x, z }) };
     const things = world.at(id, x, z);
     const door = things.find(i => i.category === 'door') ?? null;
     if (door && !(door.isOpen?.() ?? door.state.open)) return { wall: door.art, door };
@@ -319,10 +320,10 @@ export function createSession({ levels: definitions, start, books, startingItems
     const st = plan(cmd);
     if (!st) {
       const [dx, dz] = DIRS[(p.dir + MOVES[cmd]) % 4];
-      const door = active.cell(p.x + dx, p.z + dz)?.door;
+      const cell = active.cell(p.x + dx, p.z + dz), door = cell?.door;
       const visibleDoor = door && (!door.hidden || door.state.revealed);
       const reason = active.monsters.occupied(p.x + dx, p.z + dz) ? 'creature' : visibleDoor ? (door.state.locked ? 'locked' : 'door') : 'wall';
-      say({ creature: 'A creature blocks your way.', locked: 'The door is locked.', door: 'The door is shut.', wall: 'You bump into a wall.' }[reason]);
+      say({ creature: 'A creature blocks your way.', locked: 'The door is locked.', door: 'The door is shut.', wall: cell?.blockMessage ?? 'You bump into a wall.' }[reason]);
       emit('blocked', { cmd, reason });
       return { blocked: reason };
     }

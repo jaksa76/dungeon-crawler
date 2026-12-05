@@ -17,9 +17,12 @@ and seven possible romantic interests. All romance candidates are adults.
 Relationship turns below are possibilities for later episodes, not a fixed
 sequence of betrayals, reconciliations or romances.
 
-The [campaign story](story.md) develops Aveline's central relationship with the
+The [campaign story](story.md) develops Eleanor's central relationship with the
 player. Proposed involvement of the other characters and villains is recorded
 separately in [main plot character involvement](plot-characters.md).
+
+Campaign levels can place `eleanor`, `sera-vale`, `anja-rook` and `veska-bracken` by NPC id. Their sprites
+and portraits are baked from `art/ravensmoor/painted/townsfolk.png` with `node tools/townsfolk-art.mjs ravensmoor`.
 
 ## Cast at a glance
 
@@ -41,7 +44,7 @@ separately in [main plot character involvement](plot-characters.md).
 | Kett | Broken Kilns and Old Quarry Warrens | Kobold negotiator and potential community ally | No |
 | Pella | Marta's house in Ravensmoor | Household spirit and affectionate, stubborn friend | No |
 | Vey of the Black Pool | Waters near Reedbank and Mosswell Caves | Water spirit, dangerous adversary and possible ally | No |
-| Aveline | A house in Ravensmoor after her rescue | Rescued woman, central relationship and concealed antagonist | Yes |
+| Eleanor | A house in Ravensmoor after her rescue | Rescued woman, central relationship and concealed antagonist | Yes |
 | Marshal Corven | Underground strongholds and military roads | Ancient commander and visible leader of returning forces | No |
 | Yseld the Last Gaoler | Sites connected to the ancient prison | Long-lived prison keeper and dangerous potential ally | No |
 
@@ -343,7 +346,7 @@ and responsibility for past harm from both sides where appropriate. The player
 may instead decide that preventing further attacks takes priority over any
 friendship. Vey's future conduct determines whether peace can last.
 
-### 17 Aveline
+### 17 Eleanor
 
 **Adult woman suspended in time for centuries; exact nature and age remain open.**
 The player reaches her by opening the lower dungeon levels and must struggle
@@ -358,7 +361,7 @@ the early attachment and the late revelation.
 **Ancient marshal from the lost kingdom; working name.** An important opponent
 associated with returning forces and the old military roads. He has ambitions
 and loyalties distinct from the player's immediate enemies in individual
-dungeons. His background, connection to Aveline and proposed campaign role
+dungeons. His background, connection to Eleanor and proposed campaign role
 are in [main plot character involvement](plot-characters.md#marshal-corven).
 
 ### 19 Yseld the Last Gaoler
@@ -395,7 +398,7 @@ and change their own relationships between episodes.
 Introduce a manageable group in the first episode, building from the existing
 Ravensmoor roles. Bring the wider cast in through travel, work and mutual
 acquaintances. The player should get to know several people well before being
-asked to remember all nineteen. Aveline's early attachment and home visits
+asked to remember all nineteen. Eleanor's early attachment and home visits
 are part of the opening story; wider involvement is developed in the separate
 plot document.
 
@@ -431,7 +434,7 @@ must remember previous treatment rather than resetting at each episode boundary.
 
 Tomas, Anja, Elian, Nessa, Runa and Oren are candidate romantic interests with
 different personalities, circumstances and reasons to grow close to the player.
-Aveline is an additional central romantic interest whose gratitude, growing
+Eleanor is an additional central romantic interest whose gratitude, growing
 love and deception develop across the campaign, as described in the story
 foundations. Her presence does not remove the other relationship possibilities.
 Each also needs a satisfying friendship path. Romantic involvement is optional,

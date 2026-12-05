@@ -27,11 +27,11 @@ export const alchemist = {
 };
 
 export const smithy = {
-  id: 'smithy', npc: 'villager', name: 'the Greybridge smith',
+  id: 'smithy', npc: 'blacksmith', name: 'the Greybridge smith',
   behavior: { type: 'shop' },
   merchant: {
     title: 'Greybridge smithy',
-    image: new URL('../assets/shops/smithy.png', import.meta.url).href, // the smith is drawn with the villager sprite: cut from it
+    image: new URL('../assets/shops/smithy.png', import.meta.url).href, // cut from the blacksmith's scene sprite
     text: 'Iron, some steel, one mithril blade.',
     stock: {
       'iron-sword': { qty: 2, price: 26 },

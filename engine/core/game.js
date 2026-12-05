@@ -19,7 +19,7 @@ import { deriveStats, FISTS } from '../rules/combat.js';
 import { PEEK, RELEASE_MS, motionFor, easeOut, drawTransition } from './transition.js';
 import { createSaveStore, peek } from './persistence.js';
 import { reloadFresh } from './reload.js';
-import { createSession, DIR_KEYS } from './session.js';
+import { createSession, DIR_KEYS, DIRS } from './session.js';
 import { createRng } from './rng.js';
 import { startAutosave, defaultAutosave } from './autosave.js';
 import { createTitleScreen } from '../ui/title-screen.js';
@@ -166,10 +166,10 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
         const pile = await pileArt;
         if (pile) for (let d = 0; d <= ART_DEPTH; d++) images.set(`monsters:loot-pile:front:d${d}`, pile); // one sprite, scaled by distance
         for (const thing of [...art.walls, ...art.props, ...art.actors]) loaded.add(thing.art);
-        // Required dungeon art must be complete before replacing the active scene.
-        if (def.level.atmosphere && (!images.has('floor') || art.walls.some(({ art }) =>
+        // Required art for fogged levels must be complete before replacing the active scene.
+        if (def.level.atmosphere && (!images.has('floor') || art.scenery.some(sprite => !images.has(sprite)) || art.walls.some(({ art }) =>
           view.wallSlots.some(slot => !images.has(`walls:${art}:${slot.id}`))))) {
-          throw new Error('The dungeon artwork could not be loaded. Please try again.');
+          throw new Error('The level artwork could not be loaded. Please try again.');
         }
         return { ...rules, view, images, loaded, comp: createCompositor(view, images) };
       })();
@@ -182,8 +182,10 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   function artOf(id) {
     const unique = list => [...new Map(list.map(thing => [thing.art, thing])).values()];
     const things = world.all(id);
+    const tiles = Object.values(definitions[id].tileTypes);
     return {
-      walls: unique([...Object.values(definitions[id].tileTypes).filter(t => t.wall), ...things.filter(i => i.category === 'door')]),
+      walls: unique([...tiles.filter(t => t.wall && !t.billboards), ...things.filter(i => i.category === 'door')]),
+      scenery: [...new Set(tiles.flatMap(t => t.billboards?.map(b => b.sprite) ?? []))],
       props: unique(things.filter(i => i.category === 'prop' || i.category === 'npc').map(flat)),
       actors: unique(things.filter(i => i.category === 'monster' && i.art)).map(i => ({ art: i.art, assets: i.assets, animated: !!i.animations })),
     };
@@ -357,6 +359,17 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const PILE = { art: 'loot-pile', w: 0.42, h: 0.42 * 30 / 48, direction: 'front', hp: 0, pickable: false, offsetDepth: 0.2 };
   const relCell = (l, d) => {
     const c = session.relCell(l, d);
+    if (c?.billboards) {
+      const [fx, fz] = DIRS[p.dir], [rx, rz] = DIRS[(p.dir + 1) % 4];
+      // The offsets are in world coordinates, so the tree stays put when the player turns.
+      const jitterX = (((c.x * 13 + c.z * 7) % 11) - 5) * 0.022;
+      const jitterZ = (((c.x * 5 + c.z * 17) % 13) - 6) * 0.018;
+      return { actors: c.billboards.map(({ x, z, ...billboard }) => ({
+        ...billboard, pickable: false, flip: (c.x + c.z) % 2 === 1,
+        offsetX: rx * (x + jitterX) + rz * (z + jitterZ),
+        offsetDepth: fx * (x + jitterX) + fz * (z + jitterZ),
+      })) };
+    }
     if (!c || c.wall) return c;
     const actors = arrangeActors(c.monsters.map(actor => ({ ...flat(actor), direction: actorDirection(actor.dir, p.dir),
       animation: monsters.animation(actor, performance.now()) })));

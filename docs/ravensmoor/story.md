@@ -33,7 +33,7 @@ for other characters and villains are kept separately in
 
 ## Working central premise
 
-**Aveline** is the working name of the rescued woman. The proposed hidden
+**Eleanor** is the woman the player rescues. The proposed hidden
 history combines the two identities discussed: she was the beloved princess
 of an ancient kingdom and later its feared ruler, commanding monster hordes.
 The kingdom no longer exists. Its military roads, buried sites and scattered
@@ -75,7 +75,7 @@ that the rescue is already playable.
 
 ### Meeting the prisoner
 
-The player reaches Aveline before being able to free her. A possible encounter
+The player reaches Eleanor before being able to free her. A possible encounter
 design lets the outer mechanism briefly create a pocket of passing time in
 which she can speak or move, followed by another suspension. The exact device
 is open, but repeated contact and a reason to return are important.
@@ -92,7 +92,7 @@ together, making the player her hero through experience rather than a label.
 
 ### Liberation and a home
 
-Episode One gives the rescue a satisfying local resolution. Aveline reaches
+Episode One gives the rescue a satisfying local resolution. Eleanor reaches
 the surface and moves into a house in Ravensmoor. Her presence there becomes
 a continuing relationship rather than an escort objective leading immediately
 to another dungeon.
@@ -102,7 +102,7 @@ old forces can become active and people maintaining the prison must respond.
 The precise trigger and the first visible consequence are still to be chosen.
 The episode can close on a sign of wider danger without disclosing her identity.
 
-## Aveline at home
+## Eleanor at home
 
 Her house is an emotional centre of the campaign. Visits provide hospitality,
 conversation and the pleasure of being welcomed back after danger. Meals and
@@ -127,7 +127,7 @@ romantic participation. Her feelings do not require the player to forgive her.
 
 The working campaign has the player opposing visible threats, exploring newly
 accessible places and recovering or disabling ancient objects. These adventures
-can genuinely help villages and still advance Aveline's concealed purpose.
+can genuinely help villages and still advance Eleanor's concealed purpose.
 
 She offers selective truths: an object really is dangerous, a commander really
 is attacking people, or a ruin really contains something useful. She omits how
@@ -154,8 +154,8 @@ an immediate effect on exploration, alliances or the next objective.
 | People and some beings now called monsters once lived alongside one another. | Inhabited ruins and testimony challenge assumptions about whom the player should fight. | The ruler's supposedly loyal subjects included communities forced into magical service. |
 | The kingdom's greatest victory also devastated its own lands. | Evidence of an ancient weapon or ritual creates something concrete to prevent being used again. | The princess's later rule and pursuit of victory contributed to the kingdom's destruction. |
 | Several local terrors come from the same historical source. | Stories from different villages begin to corroborate one another. | The crowned witch, voice beneath the hills and other remembered figures describe one ruler under different names. |
-| Enemies and subjects of the kingdom built the prison together. | Earlier accounts of a simple war between two sides become inadequate. | People Aveline calls traitors had reasons to act, including survival under her rule. |
-| The loved princess and feared ruler were the same woman. | In the penultimate episode, evidence and a decisive present action establish Aveline's identity. | The player understands both the rescue and the purpose of later adventures differently. |
+| Enemies and subjects of the kingdom built the prison together. | Earlier accounts of a simple war between two sides become inadequate. | People Eleanor calls traitors had reasons to act, including survival under her rule. |
+| The loved princess and feared ruler were the same woman. | In the penultimate episode, evidence and a decisive present action establish Eleanor's identity. | The player understands both the rescue and the purpose of later adventures differently. |
 
 The forgetting is provisionally a combination of deliberate concealment and
 ordinary historical loss. Survivors destroyed dangerous knowledge and hid
@@ -164,18 +164,18 @@ warnings as folklore. Elves and spirits retained partial accounts shaped by
 their experiences and loyalties. A universal memory-erasing spell is unnecessary.
 
 Contradictory evidence should reflect different witnesses, omissions and names,
-not arbitrary changes to the underlying truth. Aveline really was loved as a
+not arbitrary changes to the underlying truth. Eleanor really was loved as a
 princess. Those accounts do not invalidate accounts of what she later became.
 
 ## Campaign shape and revelation
 
 | Movement | Story purpose |
 | --- | --- |
-| Opening episode | The player earns access below, meets Aveline, struggles to free her and establishes a relationship. |
+| Opening episode | The player earns access below, meets Eleanor, struggles to free her and establishes a relationship. |
 | Early episodes | Her life in Ravensmoor develops while local adventures reveal parts of the lost kingdom. Her princess identity can emerge without revealing her later rule. |
-| Middle episodes | Returning forces and human ambitions create a widening conflict. Discoveries and Aveline's advice help the player act while also advancing her hidden purpose. |
+| Middle episodes | Returning forces and human ambitions create a widening conflict. Discoveries and Eleanor's advice help the player act while also advancing her hidden purpose. |
 | Penultimate episode | Her former identity and present manipulation become undeniable through decisive evidence or an act of command. The player confronts a betrayal within a real relationship. |
-| Final episode | The player acts against the immediate threat and decides how to respond to Aveline's ambitions, using knowledge and relationships developed earlier. |
+| Final episode | The player acts against the immediate threat and decides how to respond to Eleanor's ambitions, using knowledge and relationships developed earlier. |
 
 The total episode count is not fixed. Outline the broad campaign, fully develop
 the next episode and keep later execution flexible. Underlying historical facts
@@ -192,7 +192,7 @@ Characters who already know must have credible reasons and constraints around
 their actions and disclosures. The revelation cannot depend on everybody
 simply refusing to finish a sentence.
 
-Possible endings include Aveline relinquishing domination at a substantial
+Possible endings include Eleanor relinquishing domination at a substantial
 cost or insisting that the player stand beside her while she resumes it.
 Neither outcome is fixed yet. Love is consequential, but does not automatically
 erase ambition, undo harm or settle the player's decision.
@@ -200,7 +200,7 @@ erase ambition, undo harm or settle the player's decision.
 ## Decisions still to make
 
 - The kingdom's name, chronology and relationship to present ruins and folklore.
-- Aveline's precise nature, abilities and the limits of her monster command.
+- Eleanor's precise nature, abilities and the limits of her monster command.
 - Why imprisonment was chosen, how time suspension works, and why she could
   not escape without the player's intervention.
 - What liberation immediately changes, what remains restrained, and the

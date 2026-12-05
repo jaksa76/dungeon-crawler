@@ -51,7 +51,7 @@ Behaviour is code on the same objects: an item's `use`, an NPC's `interact`, a c
 ### World travel
 
 A campaign can provide `worldMap: { image, locations }`, with an image URL and a list of destinations. A 320 × 180
-image fills the map screen and is drawn crisp, pixel for pixel, under the title bar; any other size is fitted and smoothed.
+image fills the map screen and is drawn pixel for pixel. The title bar and Close button overlay the top 18 pixels, so keep important map details below that band. Other image sizes are fitted and smoothed.
 Ravensmoor's was painted by Codex as pixel art enlarged to blocks (the prompt and the painting are in
 `art/ravensmoor/painted/world-map.*`) and reduced to 320 × 180 with `node tools/pixelate.mjs <painting> <out> 320 180`.
 Each destination names an `id`, a `name`, its map position as `x` and `y` percentages from the top left,
@@ -84,6 +84,20 @@ The engine merges its own book with the campaign's (`mergeContent`). A new id ad
 Ravensmoor's torch gets a different description but keeps the engine's icon and stack size. An override keeps the
 engine's art unless it names an `art` of its own; the pixel slice (`experiments/pixel-slice/`) uses this to swap in its
 own low-resolution art for every building, prop and NPC of the Old Quarter.
+
+### Enchanted Forest
+
+Use `environment: 'forest'` for cool leaf litter, a starry sky, and dark green distance fog. Map solid tiles to
+`'forest-thicket'`, `'forest-trees'`, or `'forest-brush'` in the level's legend, and use `'floor'` for paths and clearings. The
+solid tiles block steps. Their trees and bushes are transparent sprites rooted inside the tile, so the
+ground and more distant trees show through the gaps. Layer solid forest tiles behind the trail edge
+for a deeper wood. Place `woodland-fern` and `glowcap-cluster` along the sides of walkable tiles as props.
+
+The forest sample in Ravensmoor opens with `?level=forest`. To rebake the forest from its paintings in
+`art/engine/painted/forest-*.png`, run `node tools/forest-art.mjs`. The baker projects the ground texture
+using the scene camera, keys the trees and bushes, and samples the understory props into their slots. It reuses
+the night sky from the first game experiment and blends it into the fog at the horizon. Set
+`atmosphere.showBackdrop: true` to draw a configured backdrop behind fogged scenery.
 
 ### Predefined NPCs
 

@@ -28,3 +28,13 @@ on the player's own tile is cut off by the panel's bottom edge, keep it cut off 
 - 2026-12-05 · A single sheet of full-body townsfolk gave each character the same outfit in every slot and in
   dialogue. `tools/townsfolk-art.mjs` crops the faces directly from that sheet and keys out dark purple fringe
   as well as bright magenta. Check the 64 × 64 portraits for fringe around hair before rebaking.
+- 2026-12-05 · After sizing the Greybridge townsfolk against the buildings, use about 0.61–0.67 tiles of height
+  for similarly sized adults. Measure width from the full-body sprite's aspect ratio and check the result
+  beside a doorway in the game.
+- 2026-12-05 · To revise one character on a shared sheet, copy only that character’s column from the new image
+  into the source sheet. Check that rebaking produces byte-identical sprites and portraits for the other columns.
+- 2026-12-05 · A single 1024 × 1536 sprite can use the same baker as a multi-character sheet. Measure the portrait
+  crop against the delivered art. The barbarian’s head landed near the top edge despite the prompt’s larger margin.
+- 2026-12-05 · To adapt a character from a scene reference, attach the current sprite for rendering style and
+  identify the character by position and a nearby landmark. The barbarian’s cape, circlet and folded arms carried
+  over from the woman under the blue banner while the sprite kept the original production canvas.

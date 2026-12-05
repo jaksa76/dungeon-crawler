@@ -119,7 +119,7 @@ closes the conversation before its effect runs. A line with no choices has only 
 A line shows the speaker's **portrait** (64 × 64 pixel art) beside its text: the dialogue tree's `portrait`, else the
 speaker's, from the NPC's content entry (the engine's guard, villager and hooded stranger have one) or its placement (the
 alchemist's stall gives its keeper's). It is a file in the speaker's art folder or a full URL; without one the text uses the
-whole panel.
+whole panel. A content entry’s relative portrait path resolves against the book that declared the portrait. A campaign that overrides an NPC’s scene art inherits the original portrait unless it supplies its own.
 
 Campaign `quests` are keyed by ID. Each definition has `title`, a `start` stage ID, `stages` mapping stage IDs to
 objective text or functions of `game`, `completed` text and an optional `reward(game)` callback. Use

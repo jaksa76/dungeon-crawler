@@ -17,6 +17,15 @@ upright it shows a **Rotate your device** overlay. How the canvas is sized and s
 - **Full screen** also asks Android Chrome to lock the screen to landscape. iPhone Safari has no full screen for pages; the overlay asks
   for the rotation there, and the player turns off their orientation lock if it is on.
 
+## Movement settings
+
+- **Big controls** enlarges the move stick and turn pill. Where they extend over the scene, only their visible shapes take
+  the press. When changing the layout, test taps on both the overhang and the bare scene beside it.
+- **Swipe to move** uses two strafe buttons and scene swipes for steps and turns. A second finger can tap a strafe button
+  while the first finger is swiping. The active swipe tracks the finger that started it.
+
+Both settings are saved in the browser. **Big controls** is hidden while **Swipe to move** is on.
+
 ## Sizes
 
 Everything is drawn on one pixel grid, shown at a whole number of device pixels per pixel: a Pixel 7a (2400 x 1080 device pixels) shows

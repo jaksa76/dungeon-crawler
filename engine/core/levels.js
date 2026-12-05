@@ -39,7 +39,8 @@ export function resolveLevel(id, def, content) {
     if (what === 'floor') { tileTypes[char] = { floor: true }; continue; }
     const building = content.buildings[what];
     if (!building) throw new Error(`${label}: legend "${char}" names an unknown building "${what}"`);
-    tileTypes[char] = { wall: true, art: building.art, assets: building.assets, building: what };
+    const billboards = building.billboards?.map(({ image, ...sprite }) => ({ ...sprite, sprite: new URL(image, building.assets).href }));
+    tileTypes[char] = { wall: true, art: building.art, assets: building.assets, building: what, blockMessage: building.blockMessage, billboards };
   }
   for (const row of def.tiles) for (const char of row) if (!tileTypes[char]) throw new Error(`${label}: map character "${char}" is not in the legend`);
   const floorAt = (x, z) => tileTypes[def.tiles[z]?.[x]]?.floor === true;
@@ -110,5 +111,6 @@ export function resolveLevel(id, def, content) {
     atmosphere: def.atmosphere ?? environment.atmosphere,
     exploration: def.exploration ?? environment.exploration,
   };
-  return { level, tileTypes, props, environment: { ...environment, backdrop: !level.atmosphere && (def.backdrop ?? !!environment.backdrop) } };
+  const showBackdrop = !level.atmosphere || level.atmosphere.showBackdrop;
+  return { level, tileTypes, props, environment: { ...environment, backdrop: !!showBackdrop && (def.backdrop ?? environment.backdrop ?? false) } };
 }

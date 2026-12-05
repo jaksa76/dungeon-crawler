@@ -17,7 +17,8 @@ export function loadImage(url) {
 //   environment:  floor.png, backdrop-<N|E|S|W>.png (when `backdrop` is true) or one URL for all directions
 //   walls, props: <slot id>.png, one per slot of the view
 //   actors:       <front|back|left|right>-d<depth>.png, and animation-d<depth>.png when `animated`
-export async function loadSlotImages(view, { environment, walls = [], props = [], actors = [] }) {
+//   scenery:      full URLs for transparent sprites reused at every depth
+export async function loadSlotImages(view, { environment, walls = [], props = [], actors = [], scenery = [] }) {
   const images = new Map();
   const jobs = [];
   const want = (key, folder, file) => jobs.push(loadImage(new URL(file, folder).href).then((img) => img && images.set(key, img)));
@@ -29,6 +30,7 @@ export async function loadSlotImages(view, { environment, walls = [], props = []
     for (const dir of 'NESW') want(`backdrop:${dir}`, environment.assets, `backdrop-${dir}.png`);
   }
   if (environment) want('floor', environment.assets, 'floor.png');
+  for (const sprite of scenery) jobs.push(loadImage(sprite).then(img => img && images.set(sprite, img)));
   // Art is painted for rows up to ART_DEPTH; farther wall faces are made from it below, farther props and creatures
   // borrow the deepest painted image (lookup).
   for (const w of walls) for (const s of view.wallSlots) if (s.d <= ART_DEPTH) want(`walls:${w.art}:${s.id}`, w.assets, `${s.id}.png`);
@@ -102,6 +104,10 @@ export function createCompositor(view, images) {
   // its own image borrows the nearest one in the same row (see view.propChain).
   function lookup(it) {
     if (it.slot.kind === 'actor') {
+      if (it.actor.sprite) {
+        const img = images.get(it.actor.sprite);
+        return img ? { img, flip: it.actor.flip } : null;
+      }
       const d = Math.min(it.d, ART_DEPTH); // beyond the painted rows: the deepest frame, drawn smaller
       const atlas = images.get(`animation:${it.actor.art}:d${d}`), sample = it.actor.animation;
       if (atlas && sample) {
@@ -139,7 +145,7 @@ export function createCompositor(view, images) {
     g.imageSmoothingEnabled = !(view.V.pixel || atmosphere);
     g.clearRect(0, 0, W, H);
     if (!bare) {
-      const bd = !atmosphere && images.get(`backdrop:${facing}`);
+      const bd = (!atmosphere || atmosphere.showBackdrop) && images.get(`backdrop:${facing}`);
       if (bd) g.drawImage(bd, 0, 0, W, H); else { g.fillStyle = atmosphere?.color ?? '#1a1430'; g.fillRect(0, 0, W, H); }
       const floor = images.get('floor');
       if (floor) drawFlipped(g, floor, 0, 0, W, H, flipFloor);
@@ -173,11 +179,12 @@ export function createCompositor(view, images) {
           rect.y -= ph; rect.h += ph * 2;
         }
         const opacity = it.actor.animation?.opacity ?? 1;
+        if (it.actor.sprite && shadows && !bare) shadow(g, { ...rect, x: rect.x + rect.w / 4, w: rect.w / 2 });
         g.save(); g.globalAlpha = opacity;
-        drawFlipped(g, shade(image, it.d + .35, fog), rect.x, rect.y, rect.w, rect.h, false, source);
+        drawFlipped(g, shade(image, it.actor.sprite ? it.slot.s : it.d + .35, fog), rect.x, rect.y, rect.w, rect.h, found?.flip ?? false, source);
         g.restore();
-        if (picking && it.actor.pickable !== false) targets.stamp(image, source, rect, it.actor.hp > 0 && !it.actor.dyingUntil
-          ? { kind: 'actor', id: it.actor.id, actor: it.actor } : null, false, opacity);
+        if (picking && (it.actor.sprite || it.actor.pickable !== false)) targets.stamp(image, source, rect, it.actor.hp > 0 && !it.actor.dyingUntil
+          ? { kind: 'actor', id: it.actor.id, actor: it.actor } : null, found?.flip ?? false, opacity);
       } else if (kind === 'prop') {
         if (shadows && !bare) shadow(g, r.full);
         if (found) {

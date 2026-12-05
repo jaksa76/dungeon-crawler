@@ -64,7 +64,7 @@ test('discovery stops at walls and keeps previously explored corridors', () => {
 test('every wall, floor and sky the campaign’s levels use has baked artwork', () => {
   for (const def of Object.values(levels)) {
     // Painted up to ART_DEPTH; rows beyond are made from those at load (engine/render/far-slots.js, tests/browser/far-view).
-    for (const tile of Object.values(def.tileTypes).filter(t => t.wall)) for (const slot of createView(def.level.view).wallSlots.filter(s => s.d <= ART_DEPTH)) {
+    for (const tile of Object.values(def.tileTypes).filter(t => t.wall && !t.billboards)) for (const slot of createView(def.level.view).wallSlots.filter(s => s.d <= ART_DEPTH)) {
       const data = fs.readFileSync(new URL(`${slot.id}.png`, tile.assets));
       assert.equal(data.toString('ascii', 1, 4), 'PNG');
       assert(data.readUInt32BE(16) > 0 && data.readUInt32BE(20) > 0);

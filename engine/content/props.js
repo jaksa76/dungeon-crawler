@@ -10,4 +10,6 @@ export const props = {
     loot: { entries: [{ item: 'torch' }, { item: 'scroll' }, { item: 'leather-cap' }] } } },
   chest: { w: 0.289, h: 0.26 },
   lamppost: { w: 0.62, h: 1.35, behavior: { type: 'examine', text: 'The lamp burns steadily, keeping the shadows at bay.' } },
+  'woodland-fern': { w: 0.59, h: 0.36, behavior: { type: 'examine', text: 'Rain beads on the fern’s fronds.' } },
+  'glowcap-cluster': { w: 0.40, h: 0.25, behavior: { type: 'examine', text: 'The caps shine pale green in the shade.' } },
 };

@@ -1,5 +1,6 @@
-// What a wall tile looks like: house fronts, shops, town walls, dungeon masonry. A level's legend maps a map character
-// to one of these ids. Art: engine/assets/walls/<id>/, one image per wall slot of the view.
+// What a wall tile looks like: house fronts, shops, masonry or forest thickets. A level's legend maps a map character
+// to one of these ids. Optional `blockMessage` is shown when a player steps into the tile.
+// Art in engine/assets/walls/<id>/ is either wall slots or upright billboards with size and tile offsets.
 export const buildings = {
   'house-a': { description: 'a timber-framed house' },
   'house-b': { description: 'a plastered house' },
@@ -9,4 +10,15 @@ export const buildings = {
   'stone-wall': { description: 'a town wall of rough stone' },
   'dungeon-stone': { description: 'dungeon masonry' },
   'dungeon-door': { description: 'an ironbound dungeon door' },
+  'forest-thicket': { description: 'dense forest thicket', blockMessage: 'Thorns block your way.', billboards: [
+    { image: 'tree.png', w: 1.8, h: 1.9, x: 0.16, z: 0.19 },
+    { image: 'brush.png', w: 1.02, h: 0.60, x: -0.12, z: -0.19 },
+  ] },
+  'forest-trees': { description: 'trees tangled in brambles', blockMessage: 'Brambles between the trees block your way.', billboards: [
+    { image: 'tree.png', w: 2.05, h: 1.9, x: -0.10, z: -0.06 },
+    { image: 'brush.png', w: 0.90, h: 0.56, x: 0.15, z: 0.24 },
+  ] },
+  'forest-brush': { art: 'forest-thicket', description: 'low brambles', blockMessage: 'Dense brush blocks your way.', billboards: [
+    { image: 'brush.png', w: 1.12, h: 0.64, x: 0, z: -0.08 },
+  ] },
 };
