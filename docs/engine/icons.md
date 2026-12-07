@@ -89,7 +89,7 @@ An item: set `icon: '<id>'` in its definition. Anywhere else: `icons.draw(g, id,
 
 ## Checks
 
-`node --test tests/inventory.test.mjs` checks that the ids are unique, that there are between 100 and
+`node --test tests/engine/inventory.test.mjs` checks that the ids are unique, that there are between 100 and
 200, that every one is in the atlas, that the 24 interface icons are native 16 × 16, and that every item and
 the panel use ids that exist.
 `node tools/check-pixels.mjs` checks that the whole canvas, icons included, is shown at a whole number of device pixels per pixel.

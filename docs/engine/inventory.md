@@ -60,7 +60,7 @@ full-length, front-facing, unarmed, plain clothes, as 48x96 pixel art enlarged t
 magenta. `node tools/hero-sprite.mjs painted.png` then samples the blocks back to a real 48x96 PNG with transparency.
 
 The hero starts with no equipment; the village chest holds a rusty sword and the crate by the villager a rusty mail shirt.
-`node --test tests/equipment.test.mjs` covers it.
+`node --test tests/engine/equipment.test.mjs` covers it.
 
 ## Containers and loot
 
@@ -140,7 +140,7 @@ file to appear. Nothing but the image is kept from the run.
 
 ## Checks
 
-`node --test tests/inventory.test.mjs` covers stacking, overflow, drag moves, take
+`node --test tests/engine/inventory.test.mjs` covers stacking, overflow, drag moves, take
 and take all, loot rolls, behaviour wiring, and that every village container names real
 items. `tests/browser/quickbar.browser.mjs` drags a stack from the satchel onto the quick bar, and
 `tests/browser/container-close.browser.mjs` covers the panel closing on the last item. In a browser:

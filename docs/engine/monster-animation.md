@@ -77,11 +77,11 @@ menus; `updateAnimations(now)` updates the scene version only at frame changes.
 
 ## Verification
 
-Run `node --test tests/*.test.mjs` for simulation and animation tests.
+Run `node --test tests/engine/*.test.mjs tests/ravensmoor/*.test.mjs` for simulation and animation tests.
 Start `python3 -m http.server 8000` at the repository root, then run
-`node tests/m5.browser.mjs` for desktop and mobile targeting, held
+`node tests/browser/m5.browser.mjs` for desktop and mobile targeting, held
 attacks, corpses, alpha holes, wall occlusion, exact-object behaviours and
 gesture regression checks. `TEST_URL` overrides the server URL.
-Run `node tests/monster-art.browser.mjs` (no server needed) to check
+Run `node tests/browser/monster-art.browser.mjs` (no server needed) to check
 every runtime pose for empty frames, distinct strides/attacks and collapsed
 corpse silhouettes at all four directions and distances.

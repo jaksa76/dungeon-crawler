@@ -122,8 +122,8 @@ causing defeat; only a committed step changes the player's position.
 
 ## Checks
 
-Run `node tests/monsters.test.mjs` and
-`node tests/dungeon.test.mjs`. Browser checks should cover idle roaming,
+Run `node --test tests/engine/monsters.test.mjs` and
+`node --test tests/ravensmoor/dungeon.test.mjs`. Browser checks should cover idle roaming,
 wall occlusion, distance darkness, stepping into a monster, the monster
 reaching a stationary player, cancelled versus committed swipes, both village
 respawn routes, and pausing in menus. Repeat at mobile portrait, mobile
@@ -144,7 +144,7 @@ Sprites are painted by Codex, one sheet per creature (four views on magenta, in 
 `art/ravensmoor/painted/monsters-snake.png` as style.png, then
 `node tools/monster-art.mjs slice <id> <work dir>/sheet-<id>.png <height in tiles>`, which writes the sixteen PNGs
 (far frames are the near one shrunk; runtime fog darkens them) and prints the `w` to use. Roster and looks:
-`art/engine/monsters/roster.json`. `node --test tests/bestiary.test.mjs` checks the CR ordering and the frames.
+`art/engine/monsters/roster.json`. `node --test tests/engine/bestiary.test.mjs` checks the CR ordering and the frames.
 
 All twelve species now also have authored combat key poses and four runtime
 animation atlases each, covering walking, attack, hurt and death in every

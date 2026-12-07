@@ -52,6 +52,6 @@ content scrolls; **Close**, **L** (for the log) or Escape closes it. Movement an
 
 ## Checks
 
-`node --test tests/interaction.test.mjs` covers reach, behaviour
+`node --test tests/engine/interaction.test.mjs` covers reach, behaviour
 precedence and validation. In a browser (`tests/browser/m5.browser.mjs`), check taps and holds on a creature and an object on desktop and on a phone held sideways,
 and that the message log scrolls.

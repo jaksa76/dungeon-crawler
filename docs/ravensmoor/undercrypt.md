@@ -79,7 +79,7 @@ tool requires Playwright and Chromium (`CHROMIUM_PATH` overrides the executable)
 
 ## Checks
 
-Run `node --test tests/dungeon.test.mjs` for maze connectivity, exits,
+Run `node --test tests/ravensmoor/dungeon.test.mjs` for maze connectivity, exits,
 map occlusion and required artwork. Serve the repository root and test both
 doorways in mobile portrait, mobile landscape and desktop. Check re-entry
 retains discovery, long corridors fade into darkness, blocked walls remain

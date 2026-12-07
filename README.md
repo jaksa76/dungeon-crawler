@@ -27,5 +27,8 @@ Bots play the game without a screen, for balancing: `node tools/play.mjs --bot f
 
 Everything on screen is drawn on one canvas on one pixel grid: 320×240 on a desktop, 400×180 on a phone held sideways (see [docs/engine/ui.md](docs/engine/ui.md); the art still to be rebaked for it is in [docs/art/rebake.md](docs/art/rebake.md)). New art is painted with Codex following the project skill [.claude/skills/pixel-art](.claude/skills/pixel-art/SKILL.md), which records what each art session learns.
 
-Tests: `node --test tests/engine/*.test.mjs tests/ravensmoor/*.test.mjs`. The browser tests need Playwright and a
-running server: `node tests/browser/m5.browser.mjs` (TEST_URL, CHROMIUM_PATH) and `node tests/browser/monster-art.browser.mjs`.
+Tests: `node --test tests/engine/*.test.mjs tests/ravensmoor/*.test.mjs`. The browser tests in `tests/browser/`
+(`*.browser.mjs`, one per screen or feature) drive the game in Chromium through Playwright, which is not a repository
+dependency: install it, and serve the repository root with any static server (for example `python3 -m http.server 8000`).
+Run one with `node tests/browser/<name>.browser.mjs`; `TEST_URL` sets the server address (default
+`http://127.0.0.1:8000`) and `CHROMIUM_PATH` the browser binary. `monster-art.browser.mjs` needs no server.
