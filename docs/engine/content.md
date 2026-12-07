@@ -79,13 +79,23 @@ spells, effects, enchantments })`,
 where `baseUrl` is the folder that holds its art (doors have none of their own: they show a building):
 
 ```
-<baseUrl>/monsters/<id>/       front|back|left|right-d0..d3.png, animation-d0..d3.png
+<baseUrl>/monsters/<id>/       front|back|left|right-d0..d3.png, and optionally animation-d0..d3.png
 <baseUrl>/npcs/<id>/           one image per prop slot of the view, and portrait.png (`portrait`)
 <baseUrl>/props/<id>/          one image per prop slot of the view
 <baseUrl>/walls/<id>/          one image per wall slot (a building)
 <baseUrl>/environments/<id>/   floor.png, and backdrop-<N|E|S|W>.png for an open sky
 <baseUrl>/icons/<image>         icon spritesheets
 ```
+
+### Art files
+
+`artSlots(kind, entry, view?)`, exported by `engine/index.js`, lists the files an entry's art folder holds:
+`[{ file, width, height, required }]`. `kind` is `'npc'`, `'prop'`, `'building'`, `'door'`, `'monster'` or `'environment'`;
+`entry` is the merged book's entry (its `w`, `h`, `sideW`, `billboards`, `animations`); `view` is the level's `view` options,
+because slot sizes follow the view. `width` and `height` are the pixels the painted image must have at the view's own size, and `native` the same at the game's native scale (the canvas is 320 pixels wide, so half for the default 640 x 360 view; art baked for it, like the forest's, lands 1:1, see [rebake.md](../art/rebake.md)); both are `null` where any
+size loads (monster frames, floors, skies, billboard sprites); `required` is false for a file the game does without (a
+monster's animation sheet). It lives in `engine/render/art-slots.js`, and `tests/engine/art-slots.test.mjs` holds it to what
+`loadSlotImages` requests. The campaign art check uses it ([campaign-checks.md](campaign-checks.md)).
 
 The engine merges its own book with the campaign's (`mergeContent`). A new id adds something: Ravensmoor's snake
 (`games/ravensmoor/content/monsters.js`) is a creature the engine does not have, with its art in

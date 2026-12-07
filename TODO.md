@@ -187,15 +187,15 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: **Iteration note** The checks are now `engine/dev/campaign-checks.js`, offered as `await campaignChecks()` from engine/index.js. The API is async because a static export would make every game page fetch the module; the Node-only file system is `engine/dev/node-files.js` and the art check takes it as `files`. New `checkCampaign(campaign)` groups the problems by check (`art` is omitted outside Node without `{ files }`).
 - [x] TODO-66 - Define the gold currency item in the engine
   - Gold in chests and drops needs an item with `currency: true`, which only Ravensmoor defines; every campaign with gold loot has to copy it.
-- [ ] TODO-67 - List the art slot files an NPC, prop or building needs
+- [x] TODO-67 - List the art slot files an NPC, prop or building needs
   - The art check can only see that a folder has PNGs. A function in the engine that names the slot images (and sizes) an entry needs would allow exact checks, and the engine's content test could use it too.
+  - Note: **Iteration note**: the first slot-size check flagged the forest props as half size, but that is a deliberate bake for the 320 x 180 canvas (tools/forest-art.mjs, docs/art/rebake.md); neither this story nor the docs said so. The check now accepts the slot size or the native scale (artSlots' `native`), and the docs say so.
 - [ ] TODO-68 - Give the forest level an entry point
   - Nothing leads to the Ravensmoor forest level except ?level=forest, so the map check reports it as unreachable (tests/ravensmoor/validation.test.mjs lists it on purpose).
 - [ ] TODO-69 - Show a long engine error message in full on the error screen
   - Note: a multi-line message (for example a refused ?scenario= listing several rules) is cut off at the bottom of the "Something went wrong" box; the page's status line has the whole text.
 - [ ] TODO-70 - Make the error screen's Reload not repeat a bad URL parameter
   - Note: Reload reloads the same URL, so a bad `?scenario=` (or `?level=`) fails again; offer the main menu (the URL without those parameters) as well.
-
 ## Environments
 
 *Each one is an engine environment (walls, floor, props, sky or ceiling) that any campaign can use, at the canvas resolution.*

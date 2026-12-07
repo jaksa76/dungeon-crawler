@@ -27,7 +27,7 @@ test('every floor tile and every level can be reached, and exits lead somewhere 
   assert.deepEqual(mapProblems(loaded), ['level "forest" cannot be reached from the start by exits or the world map']);
 });
 
-test('every file URL the campaign, its levels and the books name exists, and what a level places has art in its folder', () => {
+test('every file URL the campaign, its levels and the books name exists, and what a level places has the images it needs, at their sizes', () => {
   assert.deepEqual(artProblems(loaded), []);
 });
 

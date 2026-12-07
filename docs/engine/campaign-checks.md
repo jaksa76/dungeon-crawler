@@ -21,7 +21,7 @@ const { loadCampaign, checkCampaign, dialogueProblems } = await campaignChecks()
 | `nodeFiles` | the Node file system below; `undefined` outside Node |
 
 Nothing in `campaign-checks.js` imports a Node module. The art check reads files through `files`, an object
-`{ exists(url), pngs(url), show(url) }` (whether a `file:` URL exists, the `.png` names in a folder, the name to print).
+`{ exists(url), size(url)?, show(url) }` (whether a `file:` URL exists, the `{ width, height }` of a PNG or null if it is not a PNG, the name to print; without `size` the sizes are not checked). The names and sizes it looks for come from `artSlots` ([content.md](content.md#art-files)), for the view each level uses. An image is the right size at the slot's size or at its native scale (half, within a pixel, for the default view; [rebake.md](../art/rebake.md)); a file that exists but is not a PNG is reported as unreadable.
 In Node `campaignChecks()` supplies `nodeFiles` (`engine/dev/node-files.js`) by default; elsewhere pass your own `files`, or
 call `checkCampaign` without them to skip the art check (outside Node).
 

@@ -10,6 +10,7 @@
 import { mergeContent } from '../content/catalog.js';
 import { engineContent } from '../content/index.js';
 import { resolveLevel } from '../core/levels.js';
+import { artSlots } from '../render/art-slots.js';
 
 // The campaign's books and levels, resolved the way the game resolves them when it starts.
 export function loadCampaign(campaign) {
@@ -216,9 +217,11 @@ export function mapProblems(loaded) {
   return problems;
 }
 
-// Art: every file URL (the campaign, its levels and the merged books, engine's included) the campaign and its levels name exists, and what a level places has its art. In Node a campaign's
+// Art: every file URL (the campaign, its levels and the merged books, engine's included) the campaign and its levels name exists, and
+// what a level places has the images the engine loads for it (artSlots: the file names and sizes). In Node a campaign's
 // `new URL('./x.png', import.meta.url).href` is a file: URL, which is what makes this check possible. `files` is the file
-// system: { exists(url), pngs(url) (the .png file names in a folder), show(url) (the name in a message) }, see nodeFiles.
+// system: { exists(url), size(url) (optional: { width, height } of a PNG, or null if it is not one; without it sizes are not checked),
+// show(url) (the name in a message) }, see nodeFiles.
 export function artProblems(loaded, { files } = {}) {
   if (!files) throw new Error('artProblems needs { files }: nodeFiles from campaignChecks() in Node');
   const { campaign, books, levels } = loaded, problems = [], seen = new Set();
@@ -231,16 +234,28 @@ export function artProblems(loaded, { files } = {}) {
   walk({ ...campaign, content: undefined }, 'campaign');
   walk(books.icons, 'icons'); // the merged books: icon sheets, portraits
   for (const kind of ['npcs', 'props', 'buildings', 'items', 'monsters']) walk(books[kind], kind);
-  for (const [levelId, def] of Object.entries(levels)) {
-    walk(def.level, `${levelId}`); walk(def.environment, `${levelId}.environment`);
-    for (const [id, prop] of Object.entries(def.props)) if (!files.pngs(prop.assets).length) problems.push(`${levelId}: ${prop.category} "${id}" has no art in ${prop.assets}`);
-    for (const [char, tile] of Object.entries(def.tileTypes)) if (tile.assets && !files.pngs(tile.assets).length) problems.push(`${levelId}: "${tile.building}" (map "${char}") has no art in ${tile.assets}`);
-    for (const { monster } of def.level.monsters) {
-      const entry = books.monsters[monster];
-      for (const direction of ['front', 'back', 'left', 'right']) for (let n = 0; n < 4; n++) {
-        if (!files.exists(new URL(`${direction}-d${n}.png`, entry.assets).href)) problems.push(`${levelId}: monster "${monster}" lacks ${direction}-d${n}.png`);
+  // The images `entry` needs in its art folder: a missing one (unless optional), an unreadable one or one of the wrong size is
+  // a problem. A size is right at the slot's size or at its native scale (artSlots' `native`, within a pixel of rounding):
+  // art baked for the 320 x 180 canvas is deliberate (docs/art/rebake.md).
+  const slots = (kind, entry, view, where) => {
+    for (const { file, width, height, required, native } of artSlots(kind, entry, view)) {
+      const url = new URL(file, entry.assets).href;
+      if (!files.exists(url)) { if (required) problems.push(`${where} lacks ${file} in ${files.show(entry.assets)}`); continue; }
+      if (!width || !files.size) continue;
+      const size = files.size(url), near = (a, b) => Math.abs(a - b) <= 1;
+      if (!size) problems.push(`${where}: ${file} is not a readable PNG`);
+      else if (!(size.width === width && size.height === height) && !(near(size.width, native.width) && near(size.height, native.height))) {
+        problems.push(`${where}: ${file} is ${size.width}x${size.height}, should be ${width}x${height} (or ${Math.round(native.width)}x${Math.round(native.height)} at the native scale)`);
       }
     }
+  };
+  for (const [levelId, def] of Object.entries(levels)) {
+    const view = def.level.view;
+    walk(def.level, `${levelId}`); walk(def.environment, `${levelId}.environment`);
+    if (def.environment.assets) slots('environment', def.environment, view, `${levelId}: environment`);
+    for (const [id, prop] of Object.entries(def.props)) slots(prop.category, prop, view, `${levelId}: ${prop.category} "${id}"`);
+    for (const [char, tile] of Object.entries(def.tileTypes)) if (tile.assets) slots(tile.door ? 'door' : 'building', { ...books.buildings[tile.building], assets: tile.assets }, view, `${levelId}: "${tile.building}" (map "${char}")`);
+    for (const { monster } of def.level.monsters) slots('monster', books.monsters[monster], view, `${levelId}: monster "${monster}"`);
   }
   return [...new Set(problems)];
 }

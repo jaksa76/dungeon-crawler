@@ -4,6 +4,8 @@
 export { defineContent, mergeContent } from './content/catalog.js';
 export { engineContent } from './content/index.js';
 export { resolveLevel } from './core/levels.js';
+// The image files an entry's art folder needs, and their sizes (docs/engine/content.md#art-files).
+export { artSlots } from './render/art-slots.js';
 // Behaviour factories for content methods (see docs/engine/behaviour.md).
 export { examine, container, restore, door } from './rules/behaviours.js';
 
