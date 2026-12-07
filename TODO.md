@@ -133,35 +133,14 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The first calm area given for the title background (20-98% down) was wrong; working it through both canvas crops gives 20-86%.
   - Note: _Posted by microfactory implement-next._
 
-## Environments
-
-*Each one is an engine environment (walls, floor, props, sky or ceiling) that any campaign can use, at the canvas resolution.*
-
-- [x] TODO-40 - Environment: Enchanted Forest
-  - As a campaign designer, I want a forest, with trees, undergrowth, so I can build levels there.
-
-- [ ] TODO-41 - Environment: Cave
-  - As a campaign designer, I want natural caves, with rough rock walls, stalagmites and water, so I can build levels there.
-
-- [ ] TODO-42 - Environment: Catacomb
-  - As a campaign designer, I want catacombs, with bone-lined niches, sarcophagi and candles, so I can build levels there.
-
-- [ ] TODO-43 - Environment: Castle interior
-  - As a campaign designer, I want a castle interior, with dressed stone, banners, tapestries and torches, so I can build levels there.
-
-- [ ] TODO-44 - Environment: Sewer
-  - As a campaign designer, I want sewers, with brick tunnels, water channels and grates, so I can build levels there.
-
 ## Campaign authoring
 
-- [ ] TODO-47 - Campaign developer guide
+- [x] TODO-47 - Campaign developer guide
   - As a campaign designer, I want one guide (docs/campaign-guide.md) that takes me from an empty folder to a playable campaign: the campaign file, levels, content books and art, NPCs and dialogue, quests and flags, shops, the world map, sound, saving and testing with bots. It links to the engine docs instead of repeating them.
   - Includes advice on validating a campaign (the engine leaves validation to the campaign): run checks on the loaded level and dialogue objects rather than the source files, so generated content is checked too; what to check (dialogue targets, flags set but never read, unknown ids, unreachable tiles, missing art); how to make the checks tests.
-
-- [ ] TODO-51 - Map viewer
-  - As a campaign designer, I want to see any level as a top-down map, drawn from its loaded definition: tiles, doors, entities, monsters, traps, triggers and exits, with their ids on hover, so I can check a level (hand-written or generated) without walking it.
-  - Reads the level object the engine resolves, so it works for any level a campaign produces. Dev-only, in the browser.
-  - Clicking a tile can start the game there (with TODO-50's scenario loading, once it exists).
+  - Note: **Iteration note**
+  - Note: The guide was built by following it: a scratch Hollowmere campaign was written from its code blocks, played in a browser and run with the commands it gives. The story asked for checks and a helper only if warranted; `tests/campaign-checks.mjs` and `tests/ravensmoor/validation.test.mjs` were warranted because dialogue and flag code are closures. Beyond the list, an enclosed-floor check was added (floor on the map edge), and `strangerDialogue` in Ravensmoor's quests.js is now exported so the checks can see a dialogue that only an `interact` reaches. Review found the checks crashing on a world-map exit with no world map, treating an empty `to` as a line, counting `flags.delete` as a set and overpromising on art; all fixed or documented in the guide.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-49 - Whole-campaign bot with checkpoint saves
   - As a campaign designer, I want a bot that plays the main quest from a new game to the ending in the test suite, so a change that breaks progression (a key behind its own door, a renamed flag) fails a test.
@@ -184,3 +163,38 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - It always says "The creature overcame you in the dark" (engine/ui/menus.js), also after death by poison; the session's death event already carries the source.
 - [ ] TODO-63 - Announce a level gained when content gives experience
   - Content calling game.hero.gain levels the hero up without a level-up event (only kills raise it, engine/core/session.js), so there is no message, banner or jingle.
+
+- [ ] TODO-51 - Map viewer
+  - As a campaign designer, I want to see any level as a top-down map, drawn from its loaded definition: tiles, doors, entities, monsters, traps, triggers and exits, with their ids on hover, so I can check a level (hand-written or generated) without walking it.
+  - Reads the level object the engine resolves, so it works for any level a campaign produces. Dev-only, in the browser.
+  - Clicking a tile can start the game there (with TODO-50's scenario loading, once it exists).
+
+- [ ] TODO-64 - Find dialogues that are only reached from an `interact` method
+  - Ravensmoor's hooded stranger calls game.talk from `interact`, so campaign checks cannot see his dialogue and it has to be passed in by hand (tests/ravensmoor/validation.test.mjs). Register dialogues on the placement or content entry, or have game.talk record them.
+- [ ] TODO-65 - Move the campaign validation checks into the engine
+  - tests/campaign-checks.mjs lives in the repository's tests; a campaign outside it must copy it and change its engine import. Offer it from engine/index.js, if the design stays small.
+- [ ] TODO-66 - Define the gold currency item in the engine
+  - Gold in chests and drops needs an item with `currency: true`, which only Ravensmoor defines; every campaign with gold loot has to copy it.
+- [ ] TODO-67 - List the art slot files an NPC, prop or building needs
+  - The art check can only see that a folder has PNGs. A function in the engine that names the slot images (and sizes) an entry needs would allow exact checks, and the engine's content test could use it too.
+- [ ] TODO-68 - Give the forest level an entry point
+  - Nothing leads to the Ravensmoor forest level except ?level=forest, so the map check reports it as unreachable (tests/ravensmoor/validation.test.mjs lists it on purpose).
+
+## Environments
+
+*Each one is an engine environment (walls, floor, props, sky or ceiling) that any campaign can use, at the canvas resolution.*
+
+- [x] TODO-40 - Environment: Enchanted Forest
+  - As a campaign designer, I want a forest, with trees, undergrowth, so I can build levels there.
+
+- [ ] TODO-41 - Environment: Cave
+  - As a campaign designer, I want natural caves, with rough rock walls, stalagmites and water, so I can build levels there.
+
+- [ ] TODO-42 - Environment: Catacomb
+  - As a campaign designer, I want catacombs, with bone-lined niches, sarcophagi and candles, so I can build levels there.
+
+- [ ] TODO-43 - Environment: Castle interior
+  - As a campaign designer, I want a castle interior, with dressed stone, banners, tapestries and torches, so I can build levels there.
+
+- [ ] TODO-44 - Environment: Sewer
+  - As a campaign designer, I want sewers, with brick tunnels, water channels and grates, so I can build levels there.

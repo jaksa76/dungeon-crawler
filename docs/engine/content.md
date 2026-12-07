@@ -5,6 +5,9 @@ mechanics, UI, the common items, NPCs, monsters, props, buildings and environmen
 (`games/<name>/`) is the setting and the adventure: its maps, levels and story, and anything of its own that the books
 do not have. Ravensmoor (`games/ravensmoor/`) is the first campaign.
 
+To write a campaign step by step, from an empty folder to a playable one, follow the [campaign guide](../campaign-guide.md); this page is
+the reference it links to.
+
 ## What goes where
 
 | In the engine | In a campaign |

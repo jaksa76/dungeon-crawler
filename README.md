@@ -2,6 +2,8 @@
 
 A first-person, grid-based fantasy RPG engine and its first campaign. See [docs/concept.md](docs/concept.md) for the
 idea and [docs/engine/content.md](docs/engine/content.md) for how the engine and a campaign divide the work.
+To make a campaign of your own, follow [docs/campaign-guide.md](docs/campaign-guide.md): from an empty folder to a playable, validated
+campaign.
 
 ```
 engine/         the rule books: mechanics, UI, rendering, and the content books (items, bestiary, NPCs, props,
