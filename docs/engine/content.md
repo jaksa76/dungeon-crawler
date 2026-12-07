@@ -20,7 +20,8 @@ the reference it links to.
 
 The test: if a second campaign would want it unchanged, it belongs in the engine. A name, a map, a line of story
 belongs in the campaign. The engine never names a campaign's level or place: the defeat screen says
-"You will awaken in the village" because Ravensmoor's `respawn.place` is "the village".
+"You will awaken in the village" because Ravensmoor's `respawn.place` is "the village". What killed the hero comes from the death event
+(`respawn.defeat` overrides the words).
 
 Imports go one way: the engine never imports from `games/`, `experiments/` or `tools/`, and a campaign imports the
 engine only through `engine/index.js`. `tests/engine/boundaries.test.mjs` checks both.

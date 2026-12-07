@@ -37,7 +37,7 @@ export function createTraps(definitions, { say, hurt }) {
       if (!trap || disarmed.has(key)) return;
       known.add(key);
       say(trap.message ?? `The ${trap.name} deals ${trap.damage} damage.`);
-      hurt(trap.damage, { id: key, kind: trap.type ?? 'trap', name: trap.name });
+      hurt(trap.damage, { type: 'trap', id: key, kind: trap.type ?? 'trap', name: trap.name });
     },
     persistence: {
       id: 'traps',

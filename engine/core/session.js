@@ -65,7 +65,7 @@ export const EVENTS = {
   loot: '{ source, items, value, budget, at }: a creature left things behind (items: [{ item, qty }], on the floor where it fell)',
   'damage-taken': '{ source, amount, hp, effect? }: a creature hurt the hero (source: { id, kind, name }), or a status effect did (effect: its id)',
   evade: '{ source }: a creature missed the hero',
-  death: '{ source }: the hero died',
+  death: '{ source }: the hero died (source: { type: \'creature\' | \'effect\' | \'trap\', id, kind, name })',
   respawn: '{ to }: the hero woke at the respawn point',
   container: '{ title, stacks }: a container or pile was opened',
   door: '{ id, open }: a door opened or closed on this level',
@@ -488,7 +488,7 @@ export function createSession({ levels: definitions, start, books, startingItems
       const def = books.effects[t.id];
       if (t.damage) {
         const amount = Math.round(t.damage * (hero.resist[def.magicType] ?? 1));
-        if (amount > 0) { say(`The ${effectWords(def).noun} hurts you for ${amount}.`); hurtHero(amount, { id: t.id, kind: t.id, name: def.name }, t.id); }
+        if (amount > 0) { say(`The ${effectWords(def).noun} hurts you for ${amount}.`); hurtHero(amount, { type: 'effect', id: t.id, kind: t.id, name: def.name }, t.id); }
       }
       if (t.heal && !dead) hero.hp = Math.min(hero.maxHp, hero.hp + t.heal);
     }
@@ -654,7 +654,7 @@ export function createSession({ levels: definitions, start, books, startingItems
     const result = strike(actor, hero, random);
     if (!result.hit) { say(`The ${actor.name} misses you.`); emit('evade', { source: describe(actor) }); return result; }
     say(`The ${actor.name} ${actor.verb ?? 'hits'} you for ${result.damage}.`);
-    hurtHero(result.damage, describe(actor));
+    hurtHero(result.damage, { type: 'creature', ...describe(actor) });
     if (!dead && actor.onHit && random() < (actor.onHit.chance ?? 1)) applyEffect('hero', actor.onHit.effect, actor.onHit.tier ?? 1); // a poisonous bite
     return result;
   }

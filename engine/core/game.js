@@ -32,6 +32,7 @@ import { createKeyBindings } from './keybindings.js';
 import { createNotices } from '../ui/notices.js';
 import { creditEntries } from '../ui/credits.js';
 import { ART_DEPTH } from '../render/far-slots.js';
+import { defeatText } from '../ui/defeat-text.js';
 
 // Grid crawler drawn by 2D compositing: every step and turn shows a new
 // composite of pre-painted slot images (see view.js). Movement is instant, softened by a very short, subtle
@@ -42,7 +43,7 @@ import { ART_DEPTH } from '../render/far-slots.js';
 // Start a campaign. `levels` maps level ids to level definitions (see levels.js) and `start` is the id of the first one;
 // `content` is the campaign's own content book (or a list of them), added to the engine's (see content/catalog.js).
 // `startingItems` is what the hero carries on a new game. Death returns the hero to `respawn` ({ level, spawn? },
-// by default the start of the first level; `place` names it on the defeat screen, `message` is said on waking). The page supplies the one
+// by default the start of the first level; `place` names it on the defeat screen, `message` is said on waking, `defeat` words the defeat screen: a string, or a function of the death event's source). The page supplies the one
 // `canvas` and a `status` line for debugging.
 export async function startGame(options) {
   // The menus before the game stay up (showing "Loading...") until the first level is on screen.
@@ -607,19 +608,19 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
 
   // Death (the session says when): the defeat screen, then the hero wakes, healed, at the respawn point (by default the
   // start of the first level); the creatures start over. Nothing is saved.
-  async function die() {
+  async function die(source) {
     anim = drag = release = null;
     sceneInput?.cancel(); input.cancel(); swipe.cancel();
     for (const code of heldKeys) blockedKeys.add(code);
     peeks.clear(); peekKey = ''; show();
     let retry = false;
     while (session.dead) {
-      await gameOver.wait(retry, respawn.place);
+      await gameOver.wait(retry, respawn.place, defeatText(source, books.effects, respawn.defeat));
       if (await session.revive()) { gameOver.close(); return; }
       retry = true;
     }
   }
-  session.on('death', () => { void die(); });
+  session.on('death', ({ source }) => { void die(source); });
 
   // Fighting (the rules are the session's). Hits and misses show as floating text; creatures play data-driven combat
   // clips (see monsters.js).

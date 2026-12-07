@@ -49,7 +49,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/input.js` | one pointer controller: taps, holds, drag and drop, scrolling, widgets that take a finger over |
 | `ui/swipe.js` | a finger dragged across the scene moves the hero (phone only), with the first part of the move shown while the finger is down |
 | `ui/hud.js` | the bar and the rails: head, bars, six menu buttons, the quick bar, the minimap, the two drag widgets |
-| `ui/menus.js` | the frame round every menu (window, title bar, Close, news line), the small screens, the defeat screen |
+| `ui/menus.js` | the frame round every menu (window, title bar, Close, news line), the small screens, the defeat screen (its words: `ui/defeat-text.js`) |
 | `ui/satchel.js`, `character-screen.js`, `spell-screen.js`, `settings-screen.js`, `keys-screen.js`, `help-screen.js`, `shop-screen.js`, `world-map.js` | the screens |
 | `ui/story-screen.js` | a story moment: full-screen pages over everything (screens.md) |
 | `ui/fade.js` | the fades between screens (below) |

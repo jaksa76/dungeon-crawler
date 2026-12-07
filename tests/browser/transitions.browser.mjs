@@ -141,6 +141,7 @@ try {
     await record(page);
     await page.evaluate(() => { __game2d.hero.hp = 1; __game2d.session.applyEffect('hero', 'poisoned', 1); });
     await page.waitForFunction(() => __game2d.phase === 'game-over', null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => __game2d.ui.menus.gameOver.text), 'The poison overcame you. You will awaken in the village.', `${name}: the defeat screen names the poison`);
     await freeze(150); await shoot('defeat-mid'); await thaw();
     await page.waitForTimeout(500);
     assert.ok((await frames(page)).some(f => f.fade === 'slow'), `${name}: the defeat screen fades in`);

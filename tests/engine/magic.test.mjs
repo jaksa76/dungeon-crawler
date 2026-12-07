@@ -253,6 +253,7 @@ test('a death by burning is a death', async () => {
   sim.wait(5000);
   assert.equal(sim.dead, true);
   assert.equal(events.find(e => e.type === 'death').source.kind, 'burning');
+  assert.equal(events.find(e => e.type === 'death').source.type, 'effect', 'the death says what kind of thing killed');
   void foe;
 });
 

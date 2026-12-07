@@ -6,6 +6,7 @@
 // See docs/engine/ui.md.
 
 import { THEME, fitText } from './canvas.js';
+import { DEFAULT_CAUSE } from './defeat-text.js';
 import { createSatchel } from './satchel.js';
 import { createCharacterScreen } from './character-screen.js';
 import { createSpellScreen } from './spell-screen.js';
@@ -161,11 +162,15 @@ export function createMenus({ kit, icons, sprite, world, hero, messages = [], in
   let over = null; // { text, label, busy, finish }
   const gameOver = {
     get active() { return !!over; },
-    wait(retry = false, place = 'safety') {
+    get text() { return over?.text ?? null; }, // what the screen says (for tests)
+    wait(retry = false, place = 'safety', cause = DEFAULT_CAUSE) {
       return new Promise(resolve => {
         let timer;
         const done = () => { clearTimeout(timer); if (!over || over.busy) return; over.busy = true; over.label = 'Returning...'; resolve(); };
-        over = { text: retry ? `The way back to ${place} could not be opened. Try returning again.` : `The creature overcame you in the dark. You will awaken in ${place}.`,
+        // The panel holds 4 lines: when the cause is too long for them it gives way, never the place.
+        const wake = `You will awaken in ${place}.`, fits = text => kit.lineCount(text, 216) <= 4;
+        const dawn = [`${cause} ${wake}`, `${DEFAULT_CAUSE} ${wake}`].find(fits) ?? wake;
+        over = { text: retry ? `The way back to ${place} could not be opened. Try returning again.` : dawn,
           label: `Return to ${place}`, busy: false, finish: done };
         if (!retry) timer = setTimeout(done, 3000);
       });

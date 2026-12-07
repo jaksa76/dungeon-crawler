@@ -496,7 +496,13 @@ while it changes:
 - Test it: a simulation can take a snapshot and start from it (`sim.snapshot()`, `scenario: { save }`), as
   `tests/ravensmoor/story.test.mjs` does for dialogue flags and the quest.
 
-A hero who dies wakes at `respawn` (`{ level, place, message }`; it names the place on the defeat screen); nothing is saved on
+A hero who dies wakes at `respawn` (`{ level, place, message, defeat }`; `place` names the place on the defeat screen). The
+defeat screen says what killed the hero ("The goblin overcame you in the dark.", "The poison overcame you.", "A dart trap
+struck you down."); `defeat` words it yourself, as a string or a function of the death event's `source`
+(`{ type: 'creature' | 'effect' | 'trap', id, kind, name }`), and the screen adds "You will awaken in <place>.". The function must cope with an undefined `source`; if it throws or answers
+with an empty string the engine's words are used. The panel holds four lines: when the cause and the waking line would not fit, the
+cause is replaced by "You fell in the dark.", never the place. Names are trimmed and lose trailing punctuation and a leading "The", and
+keep their case; a trap's article is chosen by its first letter ("An elf trap"), so set `defeat` where that is wrong. Nothing is saved on
 death. The campaign file with everything added so far:
 
 ```js
