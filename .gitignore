@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 *.swp
 __pycache__/
+# Checkpoint saves made by the whole-campaign bot (tools/bots/walkthrough.mjs); rebuilt when the contents change
+.checkpoints/

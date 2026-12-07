@@ -5,6 +5,7 @@
 //   node tools/play.mjs --bot ./my-bot.mjs --level dungeon --at 1,1,2 --runs 50
 //   node tools/play.mjs --bot explorer --scenario undercrypt --seed 17 --runs 1 --trace       one run, every event printed
 //   node tools/play.mjs compare reports/before.json reports/after.json
+//   node tools/play.mjs checkpoints [--campaign <path>] [--seed n]   play the whole campaign, save a checkpoint at each milestone
 //
 // Options:
 //   --campaign <path>   the campaign module (default games/ravensmoor/campaign.js); it exports `campaign`, and may
@@ -41,6 +42,24 @@ if (args[0] === 'compare') {
   const width = Math.max(...rows.map(r => r.metric.length));
   console.log(`${'metric'.padEnd(width)}  ${'before'.padStart(10)}  ${'after'.padStart(10)}  ${'delta'.padStart(10)}  change`);
   for (const r of rows) console.log(`${r.metric.padEnd(width)}  ${String(r.before ?? '-').padStart(10)}  ${String(r.after ?? '-').padStart(10)}  ${String(r.delta).padStart(10)}  ${r.change}`);
+  process.exit(0);
+}
+
+if (args[0] === 'checkpoints') {
+  const rest = args.slice(1), option = name => {
+    const value = rest[rest.indexOf(`--${name}`) + 1];
+    if (value === undefined || value.startsWith('--')) usage(`--${name} needs a value`);
+    return value;
+  };
+  const campaignFile = path.resolve(ROOT, rest.includes('--campaign') ? option('campaign') : 'games/ravensmoor/campaign.js'), campaignDir = path.dirname(campaignFile);
+  const { campaign } = await import(pathToFileURL(campaignFile).href);
+  const { milestones } = await import(pathToFileURL(path.join(campaignDir, 'milestones.js')).href);
+  const { buildCheckpoints } = await import('./bots/walkthrough.mjs');
+  const dir = path.join(ROOT, '.checkpoints', campaign.saveKey ?? path.basename(campaignDir));
+  try {
+    const { fingerprint } = await buildCheckpoints({ campaign, milestones, campaignDir, dir, seed: rest.includes('--seed') ? Number(option('seed')) : 1 });
+    console.log(`${milestones.length} checkpoints in ${path.relative(process.cwd(), dir) || dir} (contents ${fingerprint})`);
+  } catch (error) { console.error(error.message); process.exit(1); }
   process.exit(0);
 }
 

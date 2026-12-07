@@ -142,10 +142,14 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The guide was built by following it: a scratch Hollowmere campaign was written from its code blocks, played in a browser and run with the commands it gives. The story asked for checks and a helper only if warranted; `tests/campaign-checks.mjs` and `tests/ravensmoor/validation.test.mjs` were warranted because dialogue and flag code are closures. Beyond the list, an enclosed-floor check was added (floor on the map edge), and `strangerDialogue` in Ravensmoor's quests.js is now exported so the checks can see a dialogue that only an `interact` reaches. Review found the checks crashing on a world-map exit with no world map, treating an empty `to` as a line, counting `flags.delete` as a set and overpromising on art; all fixed or documented in the guide.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-49 - Whole-campaign bot with checkpoint saves
+- [x] TODO-49 - Whole-campaign bot with checkpoint saves
   - As a campaign designer, I want a bot that plays the main quest from a new game to the ending in the test suite, so a change that breaks progression (a key behind its own door, a renamed flag) fails a test.
   - The campaign declares its milestones (e.g. "accepted the seal quest", "has the warden's key", "seal returned"); the bot writes a checkpoint save at each one. Checkpoints are reachable by construction and are rebuilt whenever content changes; a failure names the milestone the bot could not reach.
   - Builds on the M6 bot API (docs/engine/bots.md). Side quests and alternative routes get their own short scripts when they matter.
+  - Note: **Iteration note**
+  - Note: The story assumed a bot could walk the main quest; a level-1 hero cannot fight through the Undercrypt, so the bot outruns creatures, fights by hit and run, spends skill points and, as a player would, retries a milestone after dying (respawn). The optional gear chests (old chest, knight's mail) were left out of the milestones: their route passes the owlbear and troll.
+  - Note: Review found the checkpoint rebuild was not safe for two builds at once and the tests left temp folders; both fixed. Planning with the engine's lethality measured first would have shown the need for hit and run at once.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-50 - Scenario builder from checkpoints
   - As a campaign designer, I want to start a test or a play session from a checkpoint (TODO-49) with a few changes (level, gold, items, flags, position), so I can test a specific situation without replaying everything before it.

@@ -23,7 +23,8 @@ Its options are listed at the top of `tools/play.mjs`. There is nothing to insta
 | `engine/sim/observe.js` | What a bot can see, as plain data. |
 | `engine/sim/runner.js` | `runBot`, `runBots`: run a bot many times and measure it; `summarise`, `toCsv`, `compareReports`. |
 | `tools/play.mjs` | The command line. |
-| `tools/bots/` | Example bots: `random-walker`, `explorer`, `fighter`, `caster`, and their shared `tactics.mjs`. |
+| `tools/bots/` | Example bots: `random-walker`, `explorer`, `fighter`, `caster`, and their shared `tactics.mjs`; `walkthrough.mjs` plays a whole campaign (below). |
+| `games/<campaign>/milestones.js` | A campaign's main quest as milestones for the walkthrough. |
 | `games/<campaign>/scenarios.js` | A campaign's named starting points for bots (`--scenario undercrypt`). |
 
 ## Writing a bot
@@ -132,6 +133,43 @@ Where and how a run starts. All fields are optional:
 A campaign keeps its named ones in `games/<campaign>/scenarios.js` (`export const scenarios = { ... }`). Ravensmoor
 has `start`, `undercrypt` (the crypt as a player first enters it, with the village chest's rusty sword and potions),
 `undercrypt-geared` (the same with the mace, shield, mail and helmet Ravensmoor hides), `undercrypt-unarmed` and `snake-duel`. `--scenario` also takes a `.json` or `.mjs` file.
+
+## Playing the whole campaign
+
+A scenario starts a bot part-way; the **walkthrough** plays the main quest from a new game to the ending, so a change that
+breaks progression (a key behind its own door, a renamed flag) fails a test. It is in `tools/bots/walkthrough.mjs`.
+
+The campaign declares its **milestones** in `games/<campaign>/milestones.js` (`export const milestones = [...]`), in order:
+
+```js
+{ id: 'has-warden-key', name: 'has the warden\'s key',
+  reached: sim => sim.inventory.count('key') === 1,          // how to tell it holds
+  play(sim, p) { p.ensureLevel('dungeon', door); p.loot({ x: 11, z: 1 }, 1, 'the lockbox'); } }   // how to get there from the last one
+```
+
+`playMilestones({ campaign, milestones, seed, onMilestone })` plays them on one simulation (`respawn` on: a hero who dies wakes
+at the respawn point, and the milestone's `play` runs again, as a player would try again; after 8 deaths it gives up). After
+each milestone it checks `reached` and calls `onMilestone(milestone, snapshot, sim)`. The helpers `p`, each throwing an
+`Error` with a plain reason when it cannot: `goTo({ x, z }, { within, except })` (outruns creatures, fights the ones that
+come close by hit and run), `kill(id)` (hit and run), `brawl()` (fight what is adjacent), `useAt({ x, z }, dir)` (stand there,
+face a direction, use; returns the open container), `loot(at, dir, what)` (the same, then take everything), `wear(...itemIds)`,
+`through({ x, z, dir })` (a passage), `ensureLevel(level, via)`, `grow()` (skill points) and `deaths`. To read the world in
+`reached` and `play` use `sim.session.api.find(level, id)`, which is what content's `game.find` is. The bot reads the level layout, so it is a scripted player, not an explorer; its milestones'
+`play` bodies are the campaign's route and need the same care as the map.
+
+A milestone that cannot be reached throws a `MilestoneError` that names it: `Milestone 5 of 9 not reached: "has the warden's
+key" (has-warden-key). The bot finished its steps, but the milestone's condition does not hold.` and says where the bot was
+(level, tile, hero level and health, last message). Ravensmoor's run is `tests/ravensmoor/walkthrough.test.mjs` (about half a
+second; seed 1, and any of seeds 1 to 40 reaches the ending).
+
+**Checkpoints.** Each milestone's save is written as `.checkpoints/<campaign>/<milestone id>.json`
+(`{ milestone, fingerprint, seed, save }`; git-ignored, so generated, never committed). The fingerprint is a hash of every `.js`, `.mjs` and
+`.json` file in `engine/`, `tools/bots/` (the walkthrough and `tactics.mjs` included) and the campaign's folder (levels, content,
+milestones, scenarios; not `assets`), so any change to them makes every checkpoint stale:
+`loadCheckpoint(id, { campaign, milestones, campaignDir, dir, seed })` replays the campaign and rebuilds them all when the file
+is missing or stale, so a checkpoint is always reachable by construction. A rebuild is written to a temporary folder and swapped in, so two builds at
+once do not tangle. `node tools/play.mjs checkpoints` writes them from
+the command line; a checkpoint's `save` goes to `scenario.save`.
 
 ## Reports
 

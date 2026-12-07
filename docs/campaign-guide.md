@@ -567,6 +567,27 @@ example bots are `random-walker`, `explorer`, `fighter` and `caster`; `--bot ./m
 two things: balance (the numbers change when you change a creature or an item) and *reachability* (an `explorer` run that
 never finishes the level, or a quest no bot can complete, says something is blocked).
 
+**Playing the whole campaign.** A scenario starts a bot mid-game; to prove the story can be finished from a new game, declare
+its **milestones** in `games/hollow/milestones.js` and let the walkthrough bot play them in order:
+
+```js
+// games/hollow/milestones.js
+export const milestones = [
+  { id: 'accepted-quest', name: 'accepted the rat quest',
+    reached: sim => sim.session.quests.status('rats') === 'active',
+    play(sim, p) { p.goTo({ x: 2, z: 1 }); sim.face(0); sim.talk(); sim.choose(0); } },
+  { id: 'rat-king-dead', name: 'killed the rat king',
+    reached: sim => sim.session.api.find('cellar', 'rat-king').state.dead === true,
+    play(sim, p) { p.ensureLevel('cellar', { x: 1, z: 1, dir: 1 }); p.kill('rat-king'); } },
+];
+```
+
+`reached` says how to tell the milestone holds; `play` gets the milestone from the one before. `p` has `goTo`, `useAt`, `loot`, `wear`,
+`through`, `kill`, `brawl`, `ensureLevel` and `grow` (listed in [engine/bots.md](engine/bots.md#playing-the-whole-campaign));
+find things with `sim.session.api.find(level, id)`, as content's `game.find` does. Add a test that calls `playMilestones` (see `tests/ravensmoor/walkthrough.test.mjs`),
+and `node tools/play.mjs checkpoints --campaign games/hollow/campaign.js` to write the saves. A change that breaks progression
+fails with the milestone's name ([engine/bots.md](engine/bots.md#playing-the-whole-campaign)).
+
 ## Validating a campaign
 
 The engine checks a level when it loads and leaves the rest to the campaign: it does not know that a dialogue line is
@@ -669,6 +690,6 @@ as unreachable and the test lists that one problem on purpose. A campaign that w
 - A campaign's tools: the art tools (`tools/`) know one campaign, Ravensmoor ([engine/content.md](engine/content.md#not-yet)).
 - A way to see a level as a top-down map without walking it is planned, not available. For now the minimap in the HUD and
   `sim.map()` are what exist.
-- Playing a whole campaign with a bot, and starting a session from a checkpoint with a few changes, are planned too. Today a
-  scenario names a level, a position, items, flags and so on, and each bot plays one scenario.
+- Starting a session from a checkpoint with a few changes (level, gold, items, flags, position) is planned. Checkpoints exist
+  (see Playing without a screen), but today you start from one as it is: `createSimulation({ scenario: { save } })`.
 - A dialogue that is only reached from an `interact` method is invisible to the checks until it is passed in by hand.
