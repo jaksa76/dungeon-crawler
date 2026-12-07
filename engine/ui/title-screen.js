@@ -10,10 +10,11 @@
 //   screen.loading() / screen.fail(message) / screen.close()
 //
 // `logo` and `background` are image URLs a campaign can give; without a logo the title is set in the pixel font. Keys: up and
-// down choose (on the credits they scroll), Enter does, Escape goes back; everything can also be tapped.
+// down choose, Enter does, Escape goes back; the credits and the error message scroll (arrows, Page keys, Home, End); everything
+// can also be tapped.
 // Nothing is drawn until a screen is shown, so close() is safe to call either way.
 
-import { THEME } from './canvas.js';
+import { THEME, scrollKeyStep } from './canvas.js';
 import { loadImage } from '../render/compositor.js';
 import { creditEntries, drawCredits } from './credits.js';
 
@@ -94,6 +95,12 @@ export function createTitleScreen({ stage, title, logo = null, background = null
     kit.text(name.toUpperCase(), 160, 8, GOLD, { align: 'center' });
     kit.fill(8, 20, 304, 1, THEME.frameLo);
   };
+  // Scroll the area `id` for a key (arrows, Page keys, Home, End); true when it was one. Browser shortcuts (Alt+Home...) pass.
+  const scrollKey = (id, ev) => {
+    const s = kit.scrollState(id), by = s && !(ev.ctrlKey || ev.altKey || ev.metaKey) ? scrollKeyStep(ev.key, s.height) : 0;
+    if (!by) return false;
+    s.y += by; return true; // kept in range as it is drawn
+  };
   function run(draw, { back = null, keyboard = null } = {}) {
     keys(ev => {
       if (ev.key === 'Escape' && back) { back(); return true; }
@@ -145,18 +152,15 @@ export function createTitleScreen({ stage, title, logo = null, background = null
     credits() {
       return new Promise(resolve => {
         const done = () => resolve();
-        const scroll = by => { const s = kit.scrollState('title-credits'); if (s) s.y += by; }; // kept in range as it is drawn
         kit.resetScroll('title-credits');
         run(() => {
           panel('Credits');
           kit.scroll('title-credits', 8, 26, 304, 124, width => drawCredits(kit, creditList, width));
           kit.button(8, 156, 70, 18, 'Back', { tap: done });
         }, { back: done, keyboard: ev => {
-          if (ev.key === 'ArrowDown') scroll(20);
-          else if (ev.key === 'ArrowUp') scroll(-20);
-          else if (ev.key === 'Enter' || ev.key === ' ') { if (!ev.repeat) done(); } // a held key opened this screen
-          else return false;
-          return true;
+          if (scrollKey('title-credits', ev)) return true;
+          if (ev.key === 'Enter' || ev.key === ' ') { if (!ev.repeat) done(); return true; } // a held key opened this screen
+          return false;
         } });
       });
     },
@@ -266,11 +270,13 @@ export function createTitleScreen({ stage, title, logo = null, background = null
       run(() => { heading(40); kit.text(text, 160, 110, MUTED, { align: 'center' }); });
     },
     fail(message) {
+      kit.resetScroll('fail');
       run(() => {
         panel('Something went wrong');
-        kit.paragraph(message, 14, 32, 292, THEME.text, { max: 8 });
-        kit.button(110, 150, 100, 20, 'Reload', { primary: true, tap: () => location.reload() });
-      });
+        // The whole message, scrolling when it is longer than the box (wheel, drag, arrows, Page keys, Home and End).
+        kit.scroll('fail', 8, 26, 304, 120, width => kit.paragraph(message, 6, 6, width - 6, THEME.text) + 8);
+        kit.button(110, 152, 100, 20, 'Reload', { primary: true, tap: () => location.reload() });
+      }, { keyboard: ev => scrollKey('fail', ev) });
     },
     close() {
       keys(null); stage.show(null);

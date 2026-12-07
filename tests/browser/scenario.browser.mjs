@@ -40,8 +40,35 @@ try {
   await page.waitForFunction(() => /not a state the game can reach/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
   const text = await page.evaluate(() => document.getElementById('status').textContent);
   assert.match(text, /one-of-a-kind-items/);
+  // The error screen shows the whole of a long message: it scrolls, to the end by keys, wheel or Home/End; a short one just sits there.
+  const fail = p => p.evaluate(() => { const s = __stage.kit.scrollState('fail'); return s && { y: s.y, max: s.max, height: s.height, status: document.getElementById('status').textContent }; });
   await shot(page, 'refused');
+  page = await open(`?scenario=${'a-very-long-scenario-name-'.repeat(2)}${'x'.repeat(900)}`, { wait: false }); // a long unbroken token, cut by character
+  await page.waitForFunction(() => __stage.kit.scrollState('fail'), null, { timeout: 30000 });
+  const long = await fail(page);
+  assert.ok(long.max > 0, `a long message is longer than the box (${JSON.stringify(long)})`);
+  await shot(page, 'refused-top');
+  // The text itself is drawn: record what goes through kit.text, and the last line shows once the end is reached.
+  await page.evaluate(() => { const k = __stage.kit, t = k.text; window.__drawn = []; k.text = (s, ...a) => { __drawn.push(s); return t(s, ...a); }; });
+  const drawn = async () => { await page.waitForTimeout(200); const d = await page.evaluate(() => { const r = __drawn.join('\n'); __drawn.length = 0; return r; }); return d; };
+  await drawn();
+  await page.keyboard.press('PageDown'); await page.waitForTimeout(200);
+  assert.ok((await fail(page)).y > 0, 'Page Down scrolls');
+  await page.keyboard.press('End'); await page.waitForTimeout(200);
+  assert.equal((await fail(page)).y, long.max, 'End reaches the last line');
+  assert.match(await drawn(), /snake-duel\)/, 'the last line is drawn');
+  assert.ok(long.status.includes('snake-duel).') && long.status.includes('x'.repeat(900)), 'the status line holds the whole text');
+  await shot(page, 'refused-end');
+  await page.keyboard.press('Home'); await page.waitForTimeout(200);
+  assert.equal((await fail(page)).y, 0);
+  const box = await page.locator('canvas').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.wheel(0, 40); await page.waitForTimeout(200);
+  assert.ok((await fail(page)).y > 0, 'the wheel scrolls');
+  assert.ok((await page.evaluate(() => __stage.kit.regions())).some(r => r.title === 'Reload'), 'Reload stays on screen');
   page = await open('?scenario=nope', { wait: false });
+  await page.waitForFunction(() => __stage.kit.scrollState('fail'), null, { timeout: 30000 });
+  assert.equal((await fail(page)).max, 0, 'a short message does not scroll');
+  await shot(page, 'short');
   await page.waitForFunction(() => /No scenario "nope"/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
   // Without the parameter, none of it is loaded and the game opens on the main menu.
   fetched.length = 0;

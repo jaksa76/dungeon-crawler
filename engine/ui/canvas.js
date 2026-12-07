@@ -61,6 +61,13 @@ export function fitText(str, width, font = font5x8) {
   return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 3))}...`;
 }
 
+// How far a key scrolls an area `height` tall: arrows a few lines, Page keys most of a page, Home and End all the way
+// (+-Infinity; the area keeps the scroll in range). 0 for any other key.
+export function scrollKeyStep(key, height) {
+  const page = Math.max(9, height - 9);
+  return { ArrowDown: 20, ArrowUp: -20, PageDown: page, PageUp: -page, End: Infinity, Home: -Infinity }[key] ?? 0;
+}
+
 const inside = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
 const intersect = (a, b) => {
   if (!a) return b; if (!b) return a;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chooseLayout, fitScale, LAYOUTS, VIEW_W, VIEW_H } from '../../engine/ui/screen.js';
 import { hudRects } from '../../engine/ui/hud.js';
-import { plain, wrapText, fitText, createCanvasKit } from '../../engine/ui/canvas.js';
+import { plain, wrapText, fitText, createCanvasKit, scrollKeyStep } from '../../engine/ui/canvas.js';
 
 // The canvas kit draws with a Path2D font and a 2D context; neither exists in node, so stand in for them.
 globalThis.Path2D = class { rect() {} };
@@ -146,4 +146,27 @@ test('regions answer for the point: topmost first, clipped, scrollable', () => {
   kit.begin(); kit.scroll('list', 0, 0, 100, 40, () => { kit.hit(0, 10, 100, 10, { key: 'near' }); kit.hit(0, 100, 100, 10, { key: 'far' }); return 200; });
   assert.equal(kit.at(50, 5).key, 'far', 'scrolled by 100, the far button is at y 0 to 10');
   assert.equal(kit.at(50, 15).key?.startsWith('scroll'), true, 'and the near one has scrolled out: only the area is left under the point');
+});
+
+test('keys scroll an area: arrows a few lines, Page keys a page, Home and End all the way', () => {
+  assert.equal(scrollKeyStep('ArrowDown', 120), 20);
+  assert.equal(scrollKeyStep('ArrowUp', 120), -20);
+  assert.equal(scrollKeyStep('PageDown', 120), 111);
+  assert.equal(scrollKeyStep('PageUp', 120), -111);
+  assert.equal(scrollKeyStep('End', 120), Infinity);
+  assert.equal(scrollKeyStep('Home', 120), -Infinity);
+  for (const key of ['a', 'Enter', ' ', 'Escape', 'ArrowLeft', 'Tab']) assert.equal(scrollKeyStep(key, 120), 0, key);
+  assert.equal(scrollKeyStep('PageDown', 5), 9, 'a page is at least a line');
+  assert.equal(scrollKeyStep('PageUp', 0), -9);
+  const kit = createCanvasKit(stubContext());
+  const draw = () => kit.scroll('long', 0, 0, 100, 50, () => 200);
+  draw(); kit.scrollState('long').y += scrollKeyStep('End', 50); draw();
+  assert.equal(kit.scrollState('long').y, 150, 'End stops at the last line');
+  kit.scrollState('long').y += scrollKeyStep('Home', 50); draw();
+  assert.equal(kit.scrollState('long').y, 0);
+});
+
+test('a long unbroken token in an error message is cut by character, so nothing runs off the box', () => {
+  const lines = wrapText(`failed to fetch ${'x'.repeat(130)}`, 300);
+  assert.ok(lines.length >= 3 && lines.every(l => l.length * 5 <= 300));
 });

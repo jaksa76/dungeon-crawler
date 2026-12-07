@@ -193,7 +193,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-68 - Give the forest level an entry point
   - Nothing leads to the Ravensmoor forest level except ?level=forest, so the map check reports it as unreachable (tests/ravensmoor/validation.test.mjs lists it on purpose).
   - Note: Design call: the forest is the world-map location Elderwood, known from the start, with a trailhead exit back to the map at the start tile (turn round, step forward). To gate it, swap `known: true` for `requires: '<flag>'` in games/ravensmoor/content/world-map.js. The journal text mentions how to leave.
-- [ ] TODO-69 - Show a long engine error message in full on the error screen
+- [x] TODO-69 - Show a long engine error message in full on the error screen
   - Note: a multi-line message (for example a refused ?scenario= listing several rules) is cut off at the bottom of the "Something went wrong" box; the page's status line has the whole text.
 - [ ] TODO-70 - Make the error screen's Reload not repeat a bad URL parameter
   - Note: Reload reloads the same URL, so a bad `?scenario=` (or `?level=`) fails again; offer the main menu (the URL without those parameters) as well.

@@ -52,7 +52,7 @@ How keys behave:
 - **Not bindable:** Escape, Tab, Backspace, Delete, F5, F11, F12, Ctrl, Alt, Meta, Caps Lock and anything not on its
   list. The game ignores a press with Ctrl, Alt or Meta held, so browser shortcuts stay the browser's.
 - **Fixed, not listed:** Escape closes a menu and skips a story; Enter, Space and the right arrow turn a story's pages;
-  the screens before the game use Up, Down, Enter, Space and Escape; Up and Down scroll the credits; Enter ends the hero's name.
+  the screens before the game use Up, Down, Enter, Space and Escape; Up, Down, Page Up, Page Down, Home and End scroll the credits and the error message (the whole message, never cut off); Enter ends the hero's name.
 - **Saved** in the browser (`localStorage.keyBindings`) for every game, not in a save slot; only the actions that differ
   from the defaults.
 - **What names a key follows:** the help screen, the numbers under the desktop quick slots, the line of keys under the
