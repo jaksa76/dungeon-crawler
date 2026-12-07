@@ -170,3 +170,37 @@ test('a long unbroken token in an error message is cut by character, so nothing 
   const lines = wrapText(`failed to fetch ${'x'.repeat(130)}`, 300);
   assert.ok(lines.length >= 3 && lines.every(l => l.length * 5 <= 300));
 });
+
+test('the main menu address drops what starts the game somewhere and keeps the rest', async () => {
+  const { mainMenuUrl, hasStartParam } = await import('../../engine/ui/main-menu-url.js');
+  const base = 'http://x.test/games/ravensmoor/';
+  const json = encodeURIComponent(JSON.stringify({ from: 'in-undercrypt', items: [{ item: 'a&b=c' }] }));
+  const cases = [
+    [base, base],
+    [`${base}index.html`, `${base}index.html`],
+    [`${base}?scenario=nope`, base],
+    [`${base}?scenario=${json}`, base],
+    [`${base}?level=forest`, base],
+    [`${base}?new`, base],
+    [`${base}?slot=slot-2&new`, base],
+    [`${base}?level=dungeon&scenario=x&new&slot=a`, base],
+    [`${base}?seed=7`, `${base}?seed=7`],
+    [`${base}?scenario=nope&seed=7`, `${base}?seed=7`],
+    [`${base}?seed=7&layout=phone&scenario=nope&debug`, `${base}?seed=7&layout=phone&debug=`],
+    [`${base}?icons=pixel&level=forest#top`, `${base}?icons=pixel#top`],
+    [`${base}?scenario=nope#frag`, `${base}#frag`],
+    [`${base}#frag`, `${base}#frag`],
+    [`${base}?scenario=a&scenario=b`, base],
+    [`${base}?debug`, `${base}?debug`],
+    [`${base}?x=a~b`, `${base}?x=a~b`],
+    [`${base}?seed=1&`, `${base}?seed=1&`],
+    [`${base}?`, `${base}?`],
+    [`${base}?%73cenario=nope`, base],
+    [`${base}?levels=1&newest=2&scenarios=3`, `${base}?levels=1&newest=2&scenarios=3`],
+    [`${base}?x=%7B%22level%22%3A1%7D&level=2`, `${base}?x=%7B%22level%22%3A1%7D`],
+  ];
+  for (const [from, to] of cases) assert.equal(mainMenuUrl(from), to, from);
+  assert.ok(hasStartParam(`${base}?%73cenario=x`) && !hasStartParam(`${base}?seed=1`));
+  // Idempotent: a cleaned address is unchanged by cleaning again.
+  for (const [, to] of cases) assert.equal(mainMenuUrl(to), to);
+});

@@ -56,6 +56,7 @@ a layout on the other kind of device. A phone in full screen is locked to landsc
 | `ui/notices.js` | banners for a new level and for quests, and the HUD's cues for gold and damage (below) |
 | `ui/stage.js` | made first by `startGame`: the canvas with its screen, kit and input, a frame loop for the screens before the game, and the name field |
 | `ui/title-screen.js` | the main menu, the saves list, character creation, credits, loading and error screens |
+| `ui/main-menu-url.js` | `mainMenuUrl(href)` (and `hasStartParam`): the page address without `new`, `slot`, `level` and `scenario` (the parameters that start somewhere specific), so it opens on the main menu (an address without them comes back unchanged); used by Settings -> Main menu and the error screen |
 | `core/game.js` | builds the game on the stage, owns the scene, runs the loop |
 
 ### The canvas kit
@@ -187,3 +188,11 @@ frame, with its `title`), `client(x, y)` (a canvas pixel as a page point), `fade
 `'transition'` (the screen is dark and input is held: wait for `'playing'` before pressing anything) or `'game-over'`. The browser tests
 in `tests/browser/` use them to click and drag on the canvas; `tests/engine/ui.test.mjs` covers the layout choice, the scale,
 the HUD rectangles, text wrapping and the regions without a browser.
+
+## Error screen
+
+When the game cannot start, `screen.fail(message)` shows the whole message (scrolling, with arrow, Page, Home and End keys).
+If the address carries `new`, `slot`, `level` or `scenario`, plain Reload would repeat the failure, so there are two buttons:
+**Main menu** (opens the address without those parameters, replacing the failing history entry so Back does not return to it; keeping `seed`, `layout`, `icons`, `debug`, other parameters and the
+hash) and **Reload**. Enter and Space (without Ctrl, Alt or Meta) press Main menu then, the first button; without such parameters there is only Reload,
+which Enter and Space press. Both buttons fit the 320 x 180 panel on either layout.

@@ -70,6 +70,57 @@ try {
   assert.equal((await fail(page)).max, 0, 'a short message does not scroll');
   await shot(page, 'short');
   await page.waitForFunction(() => /No scenario "nope"/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
+  // A bad parameter would fail again on Reload, so the error screen offers the main menu: the address without it.
+  const titles = () => page.evaluate(() => __stage.kit.regions().map(r => r.title).filter(Boolean));
+  assert.deepEqual((await titles()).filter(t => /Reload|Main menu/.test(t)), ['Main menu', 'Reload']);
+  const urlBefore = page.url();
+  await page.reload(); await page.waitForFunction(() => window.__stage?.kit.scrollState('fail'), null, { timeout: 30000 });
+  assert.equal(page.url(), urlBefore, 'Reload keeps the address and fails again');
+  const click = async name => {
+    const c = await page.evaluate(t => { const r = __stage.kit.regions().find(r => r.title === t), b = __stage.canvas.getBoundingClientRect();
+      return { x: b.left + (r.x + r.w / 2) * b.width / __stage.canvas.width, y: b.top + (r.y + r.h / 2) * b.height / __stage.canvas.height }; }, name);
+    await page.mouse.click(c.x, c.y);
+  };
+  const onMainMenu = () => page.waitForFunction(() => window.__stage?.kit.regions().some(r => r.title === 'Credits'), null, { timeout: 30000 });
+  await click('Reload'); await page.waitForFunction(() => window.__stage?.kit.scrollState('fail'), null, { timeout: 30000 });
+  assert.equal(page.url(), urlBefore, 'clicking Reload fails again at the same address');
+  await click('Main menu'); await onMainMenu();
+  assert.equal(page.url(), `${base}/games/ravensmoor/`, 'Main menu opens the address without the parameter');
+  // Enter does the same, and other parameters stay.
+  page = await open('?scenario=nope&seed=7', { wait: false });
+  await page.waitForFunction(() => __stage.kit.scrollState('fail'), null, { timeout: 30000 });
+  await page.keyboard.press('Enter'); await onMainMenu();
+  assert.equal(page.url(), `${base}/games/ravensmoor/?seed=7`);
+  // Space presses Main menu too (two buttons), and with modifiers nothing happens.
+  page = await open('?scenario=nope&seed=7', { wait: false });
+  await page.waitForFunction(() => __stage.kit.scrollState('fail'), null, { timeout: 30000 });
+  await page.keyboard.press('Control+Enter'); await page.waitForTimeout(300);
+  assert.match(page.url(), /scenario=nope/, 'Ctrl+Enter does nothing');
+  await page.keyboard.press(' '); await onMainMenu();
+  assert.equal(page.url(), `${base}/games/ravensmoor/?seed=7`);
+  // A failure at an address without a start parameter: only Reload, which Enter and Space press (the game's off-screen canvases are made to fail once the hero is chosen).
+  const stuckPage = async () => {
+    const context = await browser.newContext({ viewport: { width: 1100, height: 800 } });
+    const p = await context.newPage();
+    await p.addInitScript(() => { const create = document.createElement.bind(document); document.createElement = tag => { if (window.__break && tag === 'canvas') throw new Error('no canvas'); return create(tag); }; });
+    await p.goto(`${base}/games/ravensmoor/?debug`);
+    await p.waitForFunction(() => window.__stage?.kit.regions().some(r => r.title === 'New game'));
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => __stage.kit.regions().some(r => r.title === 'Begin anyway'));
+    const r = await p.evaluate(() => __stage.kit.regions().find(r => r.title === 'Begin anyway')), b = await p.evaluate(() => { const b = __stage.canvas.getBoundingClientRect(); return [b.left, b.top, b.width / __stage.canvas.width, b.height / __stage.canvas.height]; });
+    await p.evaluate(() => { window.__break = true; });
+    await p.mouse.click(b[0] + (r.x + r.w / 2) * b[2], b[1] + (r.y + r.h / 2) * b[3]);
+    await p.waitForFunction(() => __stage.kit.scrollState('fail'), null, { timeout: 30000 });
+    return p;
+  };
+  for (const key of ['Enter', ' ']) {
+    page = await stuckPage();
+    assert.deepEqual((await titles()).filter(t => /Reload|Main menu/.test(t)), ['Reload'], 'only Reload at an address without a start parameter');
+    assert.equal(page.url(), `${base}/games/ravensmoor/?debug`, 'the address is left as it was');
+    const loaded = page.waitForEvent('load');
+    await page.keyboard.press(key); await loaded;
+    assert.equal(page.url(), `${base}/games/ravensmoor/?debug`, `${JSON.stringify(key)} reloads`);
+  }
   // Without the parameter, none of it is loaded and the game opens on the main menu.
   fetched.length = 0;
   page = await open('', { wait: false });

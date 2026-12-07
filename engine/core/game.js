@@ -25,6 +25,7 @@ import { QUICK_SLOTS } from '../rules/quickbar.js';
 import { createRng } from './rng.js';
 import { startAutosave, defaultAutosave } from './autosave.js';
 import { createTitleScreen } from '../ui/title-screen.js';
+import { mainMenuUrl } from '../ui/main-menu-url.js';
 import { drawText } from '../ui/bitmapfont.js';
 import { font5x8 as FONT } from '../ui/font-5x8.js';
 import { createSound, BUSES } from '../ui/sound.js';
@@ -287,9 +288,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   function leaveForMainMenu() {
     if (persistent && (transitioning || loading)) return { ok: false, message: 'Wait until you arrive, then leave.' };
     if (persistent && !save()) return { ok: false, message: 'Your progress could not be saved, so the game stays open.' };
-    const url = new URL(location.href);
-    for (const key of ['new', 'slot', 'level', 'scenario']) url.searchParams.delete(key);
-    fade.out(() => location.assign(url.href));
+    fade.out(() => location.assign(mainMenuUrl(location.href)));
     return { ok: true };
   }
   // Saving by hand (the settings panel) into any slot, and loading one while playing.

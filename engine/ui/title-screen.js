@@ -16,6 +16,7 @@
 
 import { THEME, scrollKeyStep } from './canvas.js';
 import { loadImage } from '../render/compositor.js';
+import { mainMenuUrl, hasStartParam } from './main-menu-url.js';
 import { creditEntries, drawCredits } from './credits.js';
 
 const SPRITE_URL = new URL('../assets/ui/hero-sprite.png', import.meta.url);
@@ -269,14 +270,27 @@ export function createTitleScreen({ stage, title, logo = null, background = null
     loading(text = 'Loading...') {
       run(() => { heading(40); kit.text(text, 160, 110, MUTED, { align: 'center' }); });
     },
-    fail(message) {
+    fail(message, { href } = {}) {
       kit.resetScroll('fail');
+      // Reload repeats the same address, so a bad ?scenario= or ?level= fails again. When the address carries such
+      // parameters the Main menu button (the address without them) comes first and is the one Enter and Space press.
+      // The address is read inside a try, so a page-less environment cannot hide the original error.
+      let menu = null;
+      try { if (hasStartParam(href ?? location.href)) menu = mainMenuUrl(href ?? location.href); } catch { /* only Reload */ }
+      const stuck = menu !== null, plain = ev => !(ev.ctrlKey || ev.altKey || ev.metaKey);
+      const reload = () => location.reload(), toMenu = () => location.replace(menu); // replace: Back does not return to the failing address
       run(() => {
         panel('Something went wrong');
         // The whole message, scrolling when it is longer than the box (wheel, drag, arrows, Page keys, Home and End).
         kit.scroll('fail', 8, 26, 304, 120, width => kit.paragraph(message, 6, 6, width - 6, THEME.text) + 8);
-        kit.button(110, 152, 100, 20, 'Reload', { primary: true, tap: () => location.reload() });
-      }, { keyboard: ev => scrollKey('fail', ev) });
+        if (stuck) {
+          kit.button(52, 152, 100, 20, 'Main menu', { primary: true, tap: toMenu });
+          kit.button(168, 152, 100, 20, 'Reload', { tap: reload });
+        } else kit.button(110, 152, 100, 20, 'Reload', { primary: true, tap: reload });
+      }, { keyboard: ev => {
+        if ((ev.key === 'Enter' || ev.key === ' ') && plain(ev)) { if (!ev.repeat) (stuck ? toMenu : reload)(); return true; }
+        return scrollKey('fail', ev);
+      } });
     },
     close() {
       keys(null); stage.show(null);
