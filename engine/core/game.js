@@ -6,6 +6,7 @@ import { THEME } from '../ui/canvas.js';
 import { createStage } from '../ui/stage.js';
 import { createSwipe } from '../ui/swipe.js';
 import { VIEW_W, VIEW_H } from '../ui/screen.js';
+import { LOG_LINES, LOG_PAD, FLOAT_RISE, logLineY, heroFloatY } from '../ui/log-layout.js';
 import { createHud, savedBigControls, saveBigControls, savedSwipeControls, saveSwipeControls } from '../ui/hud.js';
 import { createMenus } from '../ui/menus.js';
 import { resolveLevel } from './levels.js';
@@ -368,7 +369,6 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   document.addEventListener('visibilitychange', () => session.delayMonsters(monsters.stepMs));
 
   // Log: messages over the bottom-left of the view, fading out.
-  const LOG_LINES = 4, LOG_PITCH = FONT.h + 1, LOG_PAD = 2;
   const maxChars = Math.floor((VIEW_W - 2 * LOG_PAD) / FONT.w);
   const log = [];
   // The on-screen log wraps a long message over several lines; the history keeps it whole.
@@ -431,7 +431,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
       if (alpha <= 0) return;
       main.globalAlpha = alpha;
       kit.origin(view.x, view.y);
-      kit.text(m.text.slice(0, maxChars), logLeft, VIEW_H - LOG_PAD - 1 - (log.length - i) * LOG_PITCH, '#f0e4c8', { shadow: true });
+      kit.text(m.text.slice(0, maxChars), logLeft, logLineY(VIEW_H, FONT.h, i, log.length), '#f0e4c8', { shadow: true });
     });
     main.globalAlpha = 1; kit.origin(0, 0);
   }
@@ -626,6 +626,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const floaters = [];
   const FLASH_MS = 300;
   let flashUntil = 0, flashAlpha = 0;
+  // Numbers over the hero start just above where the full message log is drawn (ui/log-layout.js), in scene pixels.
+  const heroY = Math.round(heroFloatY(VIEW_H, FONT.h) * ch / VIEW_H);
   const float = (text, color, x = cw / 2, y = ch * .42) => floaters.push({ text, color, x, y, t0: performance.now() });
   function attack(targetId = null) {
     if (isDead() || busy() || menus.isOpen() || document.hidden) return false;
@@ -645,7 +647,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     const result = session.cast(id), colour = books.damageTypes[books.spells[result.spell ?? id ?? session.readySpell]?.magicType]?.colour ?? '#ffe08a';
     if (!result.ok) return result;
     for (const t of result.targets) {
-      if (t.target === 'hero') { if (t.healed) float(`+${t.healed}`, '#8fe08a', cw / 2, ch * .8); continue; }
+      if (t.target === 'hero') { if (t.healed) float(`+${t.healed}`, '#8fe08a', cw / 2, heroY); continue; }
       const rect = comp.target(t.target.id)?.rect;
       float(t.immune ? 'Immune' : `-${t.damage}`, colour, rect ? (rect.x + rect.w / 2) * INTERNAL : cw / 2, rect ? (rect.y + rect.h * .35) * INTERNAL : ch * .42);
     }
@@ -653,13 +655,13 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     return result;
   }
   // A creature's blow that missed (one that lands is damage, below).
-  session.on('evade', () => float('Miss', '#d8d0c0', cw / 2, ch * .8));
+  session.on('evade', () => float('Miss', '#d8d0c0', cw / 2, heroY));
   // Damage from anything: a flash over the scene (fainter for poison or a burn), the number, the health bar's rim.
   session.on('damage-taken', ({ amount, effect }) => {
     const now = performance.now(), alpha = effect ? .2 : .4;
     flashAlpha = flashUntil > now ? Math.max(flashAlpha, alpha) : alpha;
     flashUntil = now + FLASH_MS;
-    float(`-${amount}`, '#ff6a5a', cw / 2, ch * .8);
+    float(`-${amount}`, '#ff6a5a', cw / 2, heroY);
     notices.hurt();
   });
   // A status effect as the view shows it, in the colour of its magic: "BURNING 3" (seconds left).
@@ -690,7 +692,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     for (let i = floaters.length - 1; i >= 0; i--) {
       const f = floaters[i], k = (now - f.t0) / 800;
       if (k >= 1) { floaters.splice(i, 1); continue; }
-      drawText(g, FONT, f.text, Math.round(f.x - f.text.length * FONT.w / 2), Math.round(f.y - k * 14), f.color, { outline: '#000' });
+      drawText(g, FONT, f.text, Math.round(f.x - f.text.length * FONT.w / 2), Math.round(f.y - k * FLOAT_RISE), f.color, { outline: '#000' });
     }
   }
 

@@ -172,7 +172,7 @@ What happens is shown (and heard, [sound.md](sound.md)) so the player need not r
 |---|---|
 | a new level; a quest started, advanced or completed | a banner at the top of the scene for 2 s; over a menu it takes the title's place on two lines, leaving the news line and Close |
 | gold gained | `+40` after the HUD's gold counter, which brightens; on a phone, over the hero's head. Gains close together add up |
-| damage, from anything | a red flash over the scene (fainter for poison or a burn), the number, the health bar rimmed red |
+| damage, from anything | a red flash over the scene (fainter for poison or a burn), the number (it starts just above the full message log, `ui/log-layout.js`, and rises), the health bar rimmed red |
 
 Banners queue, so things that happen together are shown one after another. A banner and the gold cue wait while they could
 not be seen (a story moment, the defeat screen, a black fade, travelling, loading): the reward for a quest that ends in a

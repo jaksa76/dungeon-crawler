@@ -163,7 +163,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - They name tests/<name>.test.mjs but the files are in tests/engine/ or tests/ravensmoor/: docs/engine/interaction.md, docs/engine/inventory.md, docs/engine/icons.md, docs/ravensmoor/snake.md and docs/ravensmoor/undercrypt.md.
 - [x] TODO-59 - Fix the poison damage message ("The poisoned hurts you for 1.")
   - tickEffects (engine/core/session.js) puts the effect's name, an adjective such as Poisoned, after "The"; the matching "The poisoned fades." has the same fault.
-- [ ] TODO-60 - Keep the hero's floating damage numbers clear of the message log
+- [x] TODO-60 - Keep the hero's floating damage numbers clear of the message log
   - They start at 80% of the scene's height (engine/core/game.js), where the log is drawn over them, so a number can be hidden or collide with the text.
 - [ ] TODO-61 - Play sound effects on a level that has no sound property
   - effect() in engine/ui/sound.js returns when the current level has no `sound`, so steps, blows, gold and the quest and level-up jingles are all silent there.
