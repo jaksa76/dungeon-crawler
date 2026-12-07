@@ -190,8 +190,9 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-67 - List the art slot files an NPC, prop or building needs
   - The art check can only see that a folder has PNGs. A function in the engine that names the slot images (and sizes) an entry needs would allow exact checks, and the engine's content test could use it too.
   - Note: **Iteration note**: the first slot-size check flagged the forest props as half size, but that is a deliberate bake for the 320 x 180 canvas (tools/forest-art.mjs, docs/art/rebake.md); neither this story nor the docs said so. The check now accepts the slot size or the native scale (artSlots' `native`), and the docs say so.
-- [ ] TODO-68 - Give the forest level an entry point
+- [x] TODO-68 - Give the forest level an entry point
   - Nothing leads to the Ravensmoor forest level except ?level=forest, so the map check reports it as unreachable (tests/ravensmoor/validation.test.mjs lists it on purpose).
+  - Note: Design call: the forest is the world-map location Elderwood, known from the start, with a trailhead exit back to the map at the start tile (turn round, step forward). To gate it, swap `known: true` for `requires: '<flag>'` in games/ravensmoor/content/world-map.js. The journal text mentions how to leave.
 - [ ] TODO-69 - Show a long engine error message in full on the error screen
   - Note: a multi-line message (for example a refused ?scenario= listing several rules) is cut off at the bottom of the "Something went wrong" box; the page's status line has the whole text.
 - [ ] TODO-70 - Make the error screen's Reload not repeat a bad URL parameter

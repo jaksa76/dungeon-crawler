@@ -691,9 +691,10 @@ ways, and says so:
 A dialogue started from code (an `interact` method, a choice's `effect`, a trigger, an item's `use`, a quest's text) is found
 too: the checks run that code against the stand-in and take every dialogue passed to `game.talk`, then check it like the
 rest (`dialoguesOf(loaded)` lists them). Nothing needs to be declared. Ravensmoor's stranger is found this way; see
-`tests/ravensmoor/validation.test.mjs`. The same file shows a check that
-is expected to report something: the forest level is a sample reached only by `?level=forest`, so `mapProblems` reports it
-as unreachable and the test lists that one problem on purpose. A campaign that wants no exceptions leaves the list empty.
+`tests/ravensmoor/validation.test.mjs`. Ravensmoor's forest is a sample level reached from the world map (Elderwood);
+before it had a map location `mapProblems` reported it as unreachable, which is what the check is for. A campaign that
+expects a problem says so by asserting the exact list in its test (`assert.deepEqual(mapProblems(loaded), [...])`), with a
+comment why; an empty list is the goal.
 
 ### What the checks do not cover, and what does
 
@@ -712,7 +713,7 @@ as unreachable and the test lists that one problem on purpose. A campaign that w
   credits), `dungeon.test.mjs` (a labyrinth is enclosed and reachable, exits land on floor), `story.test.mjs` and
   `world-map.test.mjs` (dialogue, quests, saves and travel through a simulation), and `validation.test.mjs` (the checks above on
   every level).
-- When a check is wrong, change the campaign, not the check; when it cannot know, say so in the test, as the forest line does.
+- When a check is wrong, change the campaign, not the check; when it cannot know, say so in the test.
 - Run everything with `node --test tests/engine/*.test.mjs tests/<campaign>/*.test.mjs`. The browser tests in
   `tests/browser/` need Playwright and a way to serve the repository; they check the engine's screens, so a campaign only
   needs them when it adds its own UI.

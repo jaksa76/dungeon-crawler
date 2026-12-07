@@ -112,7 +112,7 @@ solid tiles block steps. Their trees and bushes are transparent sprites rooted i
 ground and more distant trees show through the gaps. Layer solid forest tiles behind the trail edge
 for a deeper wood. Place `woodland-fern` and `glowcap-cluster` along the sides of walkable tiles as props.
 
-The forest sample in Ravensmoor opens with `?level=forest`. To rebake the forest from its paintings in
+The forest sample in Ravensmoor is the Elderwood stop on the world map (or opens with `?level=forest`); its trailhead exit leads back to the map. To rebake the forest from its paintings in
 `art/engine/painted/forest-*.png`, run `node tools/forest-art.mjs`. The baker projects the ground texture
 using the scene camera, keys the trees and bushes, and samples the understory props into their slots. It reuses
 the night sky from the first game experiment and blends it into the fog at the horizon. Set

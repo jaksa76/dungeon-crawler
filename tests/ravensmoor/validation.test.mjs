@@ -23,8 +23,7 @@ test('items, levels and quests named in data and code exist', () => {
 });
 
 test('every floor tile and every level can be reached, and exits lead somewhere real', () => {
-  // The forest is a sample, opened with ?level=forest: nothing leads to it yet.
-  assert.deepEqual(mapProblems(loaded), ['level "forest" cannot be reached from the start by exits or the world map']);
+  assert.deepEqual(mapProblems(loaded), []);
 });
 
 test('every file URL the campaign, its levels and the books name exists, and what a level places has the images it needs, at their sizes', () => {
@@ -66,7 +65,7 @@ test('a dialogue built fresh on each call is listed once, and a stand-in answer 
 });
 
 test('checkCampaign runs every check and groups the problems', () => {
-  assert.deepEqual(checkCampaign(campaign), { dialogue: [], flags: [], ids: [], map: ['level "forest" cannot be reached from the start by exits or the world map'], art: [] });
+  assert.deepEqual(checkCampaign(campaign), { dialogue: [], flags: [], ids: [], map: [], art: [] });
 });
 
 test('an explicit undefined file system falls back to the Node one', () => {

@@ -1,11 +1,13 @@
-// A sample of the engine's forest kit, reached with ?level=forest.
+// A sample of the engine's forest kit, reached from the world map (Elderwood) or with ?level=forest.
 export const forest = {
   name: 'Enchanted Forest',
-  journal: 'A narrow trail forks under the trees. Beyond the brambles, pale mushrooms mark a quiet clearing.',
+  journal: 'A narrow trail forks under the trees. Beyond the brambles, pale mushrooms mark a quiet clearing. To leave, turn round at the trailhead and walk back to the road.',
   environment: 'forest',
   view: { maxDepth: 6 },
   legend: { '.': 'floor', '#': 'forest-thicket', T: 'forest-trees', B: 'forest-brush' },
   start: { x: 7, z: 11, dir: 0 },
+  // Turn round at the trailhead and step back to leave: the road to the world map.
+  exits: [{ x: 7, z: 11, dir: 2, worldMap: true, message: 'The trail leads back to the road. Step forward to view the world map.' }],
   tiles: [
     '#T###T###T###T#',
     'TT#TT##T##TT#T#',
