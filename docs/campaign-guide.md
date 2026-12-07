@@ -336,8 +336,10 @@ export const wardenDialogue = {
 - A line shows the speaker's 64 x 64 portrait. The engine's `guard`, `villager` and `hooded` have one; a campaign's own NPC
   gives its `portrait` in its book entry, or the placement does ([engine/behaviour.md](engine/behaviour.md#dialogue-and-quests)).
 - A placement may have its own `interact(game)` instead of `behavior`, for what data cannot say (Ravensmoor's stranger gives
-  an item once, then talks). It calls `game.talk(this, dialogue)`. **Prefer a talk `behavior`**: the
-  [checks](#validating-a-campaign) find dialogues on `behavior`, and an `interact` hides its dialogue from them.
+  an item once, then talks). It calls `game.talk(this, dialogue)`. The
+  [checks](#validating-a-campaign) find its dialogue by running the `interact` against their stand-in `game`, which
+  records what is passed to `game.talk`. Nothing is declared, but the call must be reachable for the stand-in (a branch
+  that needs a specific value is not explored); a talk `behavior` is the simplest.
 
 Use it in `levels/crossroads.js`:
 
@@ -652,7 +654,7 @@ mistake it reports (all of these were made on purpose in Hollowmere and found):
 
 | Check | Looks at | Example problem |
 | --- | --- | --- |
-| `dialogueProblems` | every dialogue on a talk `behavior` in the loaded levels and books: the `start` (a string, or every line the function can return), every `to`, labels and text, and lines no path reaches | `crossroads: warden: "greeting" -> "greting" is not a line` and `...the line "orphan" can never be reached` |
+| `dialogueProblems` | every dialogue on a talk `behavior` in the loaded levels and books, and every one the code starts with `game.talk` (an `interact`, an effect, a trigger): the `start` (a string, or every line the function can return), every `to`, labels and text, and lines no path reaches | `crossroads: warden: "greeting" -> "greting" is not a line` and `...the line "orphan" can never be reached` |
 | `flagProblems` | the flags that dialogue functions, triggers, `onDeath`, `interact`, quest text and rewards, item `use` and the world map's `requires` set or read | `flag "hollowmere:rats-cleared" is set but never read`, `flag "hollowmere:typo" is read but never set` |
 | `idProblems` | what the engine does not look up at load: items in containers, loot and shop stock, the starting kit, levels named by exits, `start`, `respawn` and the world map, and quests and stages that code names | `crossroads: pedlar (stock): unknown item "elixer"`, `cellar: exit at 1,1: unknown level "celar"` |
 | `mapProblems` | rows of equal length, the start on floor, floor enclosed by walls, every floor tile reachable from the start (doors count as floor), exits on floor facing a wall and landing on floor, every level reachable from the start by exits or the world map | `level "cellar": the floor tile 3,5 cannot be reached from the start` |
@@ -678,15 +680,10 @@ ways, and says so:
 - `flags.delete` is not counted as a set or a read.
 - A flag set from outside the campaign's code (a scenario's `flags`, a test, a save) is not counted as set.
 
-A dialogue reached only from an `interact` method cannot be found. Export it, and give the checks the list:
-
-```js
-const extra = [{ where: 'village: the hooded stranger', dialogue: strangerDialogue }];
-assert.deepEqual(dialogueProblems(loaded, extra), []);
-assert.deepEqual(flagProblems(loaded, extra), []);
-```
-
-Ravensmoor does exactly this for its stranger; see `tests/ravensmoor/validation.test.mjs`. The same file shows a check that
+A dialogue started from code (an `interact` method, a choice's `effect`, a trigger, an item's `use`, a quest's text) is found
+too: the checks run that code against the stand-in and take every dialogue passed to `game.talk`, then check it like the
+rest (`dialoguesOf(loaded)` lists them). Nothing needs to be declared. Ravensmoor's stranger is found this way; see
+`tests/ravensmoor/validation.test.mjs`. The same file shows a check that
 is expected to report something: the forest level is a sample reached only by `?level=forest`, so `mapProblems` reports it
 as unreachable and the test lists that one problem on purpose. A campaign that wants no exceptions leaves the list empty.
 
@@ -716,4 +713,4 @@ as unreachable and the test lists that one problem on purpose. A campaign that w
 
 - A campaign's tools: the art tools (`tools/`) know one campaign, Ravensmoor ([engine/content.md](engine/content.md#not-yet)).
 - Quest stages cannot be set by a scenario (`quests` is not a field): start from the checkpoint where the stage holds.
-- A dialogue that is only reached from an `interact` method is invisible to the checks until it is passed in by hand.
+- A dialogue started from code is found only if the stand-in reaches the `game.talk` call: behind a condition it cannot meet (a specific count or value), it is missed, and its flags and targets go unchecked.

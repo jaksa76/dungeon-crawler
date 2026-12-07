@@ -180,7 +180,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: The first version drew a doorway as floor and let a click on it, or on a creature's tile, navigate to a game that failed. Review found it. Doorways are now their own tile kind, and a click first runs the engine's own `scenarioSave` and shows its refusal on the map. A level that fails to resolve is listed in the picker instead of blocking the viewer. Checking what the scenario loader refuses before building the click path would have caught it.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-64 - Find dialogues that are only reached from an `interact` method
+- [x] TODO-64 - Find dialogues that are only reached from an `interact` method
   - Ravensmoor's hooded stranger calls game.talk from `interact`, so campaign checks cannot see his dialogue and it has to be passed in by hand (tests/ravensmoor/validation.test.mjs). Register dialogues on the placement or content entry, or have game.talk record them.
 - [ ] TODO-65 - Move the campaign validation checks into the engine
   - tests/campaign-checks.mjs lives in the repository's tests; a campaign outside it must copy it and change its engine import. Offer it from engine/index.js, if the design stays small.

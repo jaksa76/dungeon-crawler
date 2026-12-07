@@ -27,8 +27,13 @@ const isWall = (def, x, z) => def.tileTypes[def.level.tiles[z]?.[x]]?.wall === t
 const sink = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : sink, apply: () => sink });
 const standIn = members => new Proxy(members, { get: (target, key) => key in target ? target[key] : sink });
 
+// Only a plain object is a dialogue: the stand-in's own answers (a function) are not.
+const isDialogue = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+// Code that builds a dialogue on each call gives equal copies: one dialogue is one structure, whatever the object.
+const structure = dialogue => JSON.stringify(dialogue, (_, value) => typeof value === 'function' ? value.toString() : value);
+
 function explore(fn, { campaign }, self = {}) {
-  const found = { returns: new Set(), reads: new Set(), sets: new Set(), quests: [] };
+  const found = { returns: new Set(), reads: new Set(), sets: new Set(), quests: [], talks: new Set() };
   const plans = [[]];
   for (let runs = 0; plans.length && runs < 256; runs++) {
     const plan = plans.pop(), widths = [];
@@ -47,6 +52,7 @@ function explore(fn, { campaign }, self = {}) {
         start: quest, advance: quest, complete: id => quest(id),
       }),
       inventory: standIn({ count: () => ask([0, 1]) }),
+      talk: (_, dialogue) => { if (isDialogue(dialogue)) found.talks.add(dialogue); }, // a dialogue started from code
     });
     try { found.returns.add(fn.call({ ...self, state: { ...self.state } }, game)); } catch { /* a stand-in cannot satisfy everything */ }
     for (let i = plan.length; i < widths.length; i++) {
@@ -56,22 +62,58 @@ function explore(fn, { campaign }, self = {}) {
   return found;
 }
 
-// Every talk dialogue on a placed prop or NPC: { where, dialogue }. A dialogue that is only reached from an `interact`
-// method is invisible here: pass it as `extra` (see below).
-export function dialoguesOf({ levels, books }) {
-  const found = [];
-  for (const [levelId, { level }] of Object.entries(levels)) for (const entity of level.entities) {
-    const behavior = entity.behavior ?? (entity.category === 'npc' ? books.npcs : books.props)[entity.prop].behavior;
-    if (behavior?.type === 'talk') found.push({ where: `${levelId}: ${entity.id ?? entity.name ?? entity.prop}`, dialogue: behavior.dialogue });
+// Every function outside the dialogues that can read or set a flag, move a quest or start a dialogue, with the `this` it is
+// called on and a name for messages.
+function code(loaded) {
+  const { campaign, books, levels } = loaded, found = [];
+  const add = (fn, self, where) => { if (typeof fn === 'function') found.push([fn, self, where]); };
+  for (const [levelId, { level }] of Object.entries(levels)) {
+    add(level.onEnter, undefined, levelId); add(level.onExit, undefined, levelId);
+    for (const trigger of level.triggers ?? []) { add(trigger.when, undefined, levelId); add(trigger.effect, undefined, levelId); }
+    for (const thing of [...level.entities, ...level.monsters, ...level.doors]) {
+      for (const method of ['interact', 'onDeath', 'onCreate']) add(thing[method], thing, `${levelId}: ${thing.id ?? thing.name ?? thing.prop ?? thing.monster ?? 'a door'}`);
+    }
   }
+  for (const kind of ['npcs', 'props', 'monsters', 'doors']) for (const [id, entry] of Object.entries(books[kind])) for (const method of ['interact', 'onDeath', 'onCreate']) add(entry[method], entry, `${kind} "${id}"`);
+  for (const [id, item] of Object.entries(books.items)) add(item.use, item, `item "${id}"`);
+  for (const [id, quest] of Object.entries(campaign.quests ?? {})) { add(quest.completed, undefined, `quest "${id}"`); add(quest.reward, undefined, `quest "${id}"`); Object.values(quest.stages).forEach(stage => add(stage, undefined, `quest "${id}"`)); }
   return found;
 }
 
-// Dialogue targets: a start line and every choice's `to` name a line; every line is reachable from a start. `extra` lists
-// `{ where, dialogue }` for dialogues the engine cannot find on its own.
-export function dialogueProblems(loaded, extra = []) {
+// The functions inside a dialogue: its start and its choices' `when` and `effect`.
+function dialogueCode(dialogue) {
+  const found = [dialogue.start];
+  for (const node of Object.values(dialogue.nodes ?? {})) for (const choice of node.choices ?? []) found.push(choice.when, choice.effect);
+  return found.filter(fn => typeof fn === 'function');
+}
+
+// Every dialogue a campaign can start: { where, dialogue }. Talk dialogues on a placed prop or NPC come from the data. The
+// rest is found by running the code (`interact`, effects, triggers, quest text) against the stand-in, which records what is
+// passed to game.talk, then the code of those dialogues in turn (named "<where>, dialogue "<title>""). A dialogue started
+// from an `interact` method needs no declaration, as long as the stand-in can reach its game.talk call.
+const dialogueCache = new WeakMap();
+export function dialoguesOf(loaded) {
+  if (dialogueCache.has(loaded)) return dialogueCache.get(loaded);
+  const { levels, books } = loaded, found = [], seen = new Set();
+  const add = (where, dialogue) => { const key = structure(dialogue); if (!seen.has(key)) { seen.add(key); found.push({ where, dialogue }); } };
+  for (const [levelId, { level }] of Object.entries(levels)) for (const entity of level.entities) {
+    const behavior = entity.behavior ?? (entity.category === 'npc' ? books.npcs : books.props)[entity.prop].behavior;
+    if (behavior?.type === 'talk') add(`${levelId}: ${entity.id ?? entity.name ?? entity.prop}`, behavior.dialogue);
+  }
+  const queue = code(loaded);
+  for (let i = 0; i < found.length || queue.length; ) {
+    if (!queue.length) { for (const fn of dialogueCode(found[i].dialogue)) queue.push([fn, found[i].dialogue, `${found[i].where}, dialogue "${found[i].dialogue.title ?? 'untitled'}"`]); i++; continue; }
+    const [fn, self, where] = queue.pop();
+    for (const dialogue of explore(fn, loaded, self).talks) add(where, dialogue);
+  }
+  dialogueCache.set(loaded, found);
+  return found;
+}
+
+// Dialogue targets: a start line and every choice's `to` name a line; every line is reachable from a start.
+export function dialogueProblems(loaded) {
   const problems = [];
-  for (const { where, dialogue } of [...dialoguesOf(loaded), ...extra]) {
+  for (const { where, dialogue } of dialoguesOf(loaded)) {
     const nodes = dialogue.nodes ?? {}, has = id => Object.hasOwn(nodes, id);
     const starts = typeof dialogue.start === 'function' ? [...explore(dialogue.start, loaded, dialogue).returns] : [dialogue.start];
     for (const id of starts) if (!has(id)) problems.push(`${where}: the dialogue starts at "${id}", which is not a line`);
@@ -92,28 +134,10 @@ export function dialogueProblems(loaded, extra = []) {
   return problems;
 }
 
-// Every function that can read or set a flag or move a quest, with the `this` it is called on.
-function codeOf(loaded, extra) {
-  const { campaign, books, levels } = loaded, code = [];
-  const add = (fn, self) => { if (typeof fn === 'function') code.push([fn, self]); };
-  for (const { dialogue } of [...dialoguesOf(loaded), ...extra]) {
-    add(dialogue.start);
-    for (const node of Object.values(dialogue.nodes ?? {})) for (const choice of node.choices ?? []) { add(choice.when); add(choice.effect); }
-  }
-  for (const { level } of Object.values(levels)) {
-    add(level.onEnter); add(level.onExit);
-    for (const trigger of level.triggers ?? []) { add(trigger.when); add(trigger.effect); }
-    for (const thing of [...level.entities, ...level.monsters, ...level.doors]) for (const method of ['interact', 'onDeath', 'onCreate']) add(thing[method], thing);
-  }
-  for (const kind of ['npcs', 'props', 'monsters', 'doors']) for (const entry of Object.values(books[kind])) for (const method of ['interact', 'onDeath', 'onCreate']) add(entry[method], entry);
-  for (const item of Object.values(books.items)) add(item.use, item);
-  for (const quest of Object.values(campaign.quests ?? {})) { add(quest.completed); add(quest.reward); Object.values(quest.stages).forEach(stage => add(stage)); }
-  return code;
-}
-
-function audit(loaded, extra) {
+function audit(loaded) {
   const total = { reads: new Set(), sets: new Set(), quests: [] };
-  for (const [fn, self] of codeOf(loaded, extra)) {
+  const all = [...code(loaded), ...dialoguesOf(loaded).flatMap(({ dialogue, where }) => dialogueCode(dialogue).map(fn => [fn, dialogue, where]))];
+  for (const [fn, self] of all) {
     const found = explore(fn, loaded, self);
     found.reads.forEach(key => total.reads.add(key)); found.sets.forEach(key => total.sets.add(key)); total.quests.push(...found.quests);
   }
@@ -125,15 +149,15 @@ function audit(loaded, extra) {
 
 // Flags set but never read (the player's choice changes nothing) or read but never set (the line can never be reached).
 // A flag read only behind a condition the stand-in cannot meet, or built from a variable name, may be reported by mistake.
-export function flagProblems(loaded, extra = []) {
-  const { reads, sets } = audit(loaded, extra);
+export function flagProblems(loaded) {
+  const { reads, sets } = audit(loaded);
   return [...[...sets].filter(key => !reads.has(key)).map(key => `flag "${key}" is set but never read`),
     ...[...reads].filter(key => !sets.has(key)).map(key => `flag "${key}" is read but never set`)];
 }
 
 // Ids that the engine does not look up when a level loads: items in a container, a shop or the starting kit, levels
 // named by exits, the respawn and the world map, quests and their stages named by code.
-export function idProblems(loaded, extra = []) {
+export function idProblems(loaded) {
   const { campaign, books, levels } = loaded, problems = [];
   const item = (id, where) => { if (!books.items[id]) problems.push(`${where}: unknown item "${id}"`); };
   const level = (id, where) => { if (!levels[id]) problems.push(`${where}: unknown level "${id}"`); };
@@ -149,7 +173,7 @@ export function idProblems(loaded, extra = []) {
       for (const id of Object.keys(merchant?.stock ?? {})) item(id, `${where} (stock)`);
     }
   }
-  for (const { id, stage } of audit(loaded, extra).quests) {
+  for (const { id, stage } of audit(loaded).quests) {
     const quest = campaign.quests?.[id];
     if (!quest) problems.push(`code names an unknown quest "${id}"`);
     else if (stage !== undefined && !Object.hasOwn(quest.stages, stage)) problems.push(`code moves quest "${id}" to an unknown stage "${stage}"`);

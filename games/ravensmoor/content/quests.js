@@ -19,7 +19,7 @@ export const quests = {
   },
 };
 
-export const strangerDialogue = {
+const strangerDialogue = {
   title: 'Hooded stranger',
   start(game) {
     if (game.quests.status(sealQuest) === 'completed') return 'finished';
