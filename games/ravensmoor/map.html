@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ravensmoor: level maps</title>
+</head>
+<body>
+  <!-- A dev tool, not part of the game (docs/engine/map-viewer.md): every level as a map, ids on hover, a click starts the game there. -->
+  <script type="module">
+    import { mapViewer } from '../../engine/index.js';
+    import { campaign } from './campaign.js';
+    mapViewer({ campaign, play: './index.html' }).catch((e) => { document.body.textContent = 'Error: ' + e.message; console.error(e); });
+  </script>
+</body>
+</html>

@@ -172,10 +172,13 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-63 - Announce a level gained when content gives experience
   - Content calling game.hero.gain levels the hero up without a level-up event (only kills raise it, engine/core/session.js), so there is no message, banner or jingle.
 
-- [ ] TODO-51 - Map viewer
+- [x] TODO-51 - Map viewer
   - As a campaign designer, I want to see any level as a top-down map, drawn from its loaded definition: tiles, doors, entities, monsters, traps, triggers and exits, with their ids on hover, so I can check a level (hand-written or generated) without walking it.
   - Reads the level object the engine resolves, so it works for any level a campaign produces. Dev-only, in the browser.
   - Clicking a tile can start the game there (with TODO-50's scenario loading, once it exists).
+  - Note: **Iteration note**
+  - Note: The first version drew a doorway as floor and let a click on it, or on a creature's tile, navigate to a game that failed. Review found it. Doorways are now their own tile kind, and a click first runs the engine's own `scenarioSave` and shows its refusal on the map. A level that fails to resolve is listed in the picker instead of blocking the viewer. Checking what the scenario loader refuses before building the click path would have caught it.
+  - Note: _Posted by microfactory implement-next._
 
 - [ ] TODO-64 - Find dialogues that are only reached from an `interact` method
   - Ravensmoor's hooded stranger calls game.talk from `interact`, so campaign checks cannot see his dialogue and it has to be passed in by hand (tests/ravensmoor/validation.test.mjs). Register dialogues on the placement or content entry, or have game.talk record them.

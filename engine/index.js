@@ -13,6 +13,12 @@ export { createScenario, checkRules, ScenarioError } from './sim/scenario.js';
 export { runBot, runBots, summarise, toCsv, compareReports } from './sim/runner.js';
 export { createRng } from './core/rng.js';
 
+// The map viewer (docs/engine/map-viewer.md): a dev page of a campaign calls this; loaded only then.
+export async function mapViewer(options) {
+  const { mapViewer: open } = await import('./dev/map-viewer.js');
+  return open(options);
+}
+
 export async function startGame(options) {
   const { startGame: start } = await import('./core/game.js');
   return start(options);

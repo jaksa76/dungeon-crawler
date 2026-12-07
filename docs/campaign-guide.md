@@ -113,7 +113,8 @@ python3 -m http.server 8000
 `?level=crossroads` skips the main menu and plays that level without saving, which is how you test a level. Without it
 the page opens on the main menu: New game, choose a name, begin. Other parameters: `?new` starts afresh, `?seed=7`
 makes chance repeatable (combat, loot), `?slot=` picks a save slot ([engine/persistence.md](engine/persistence.md)).
-`?scenario=<name>` (works wherever the campaign defines `devTools`) starts from one of your `scenarios.js` (see section 10).
+`?scenario=<name>` (works wherever the campaign defines `devTools`) starts from one of your `scenarios.js` (see section 10). To look at a level without walking it, give the campaign a map page
+([engine/map-viewer.md](engine/map-viewer.md)): every level as a top-down map with the ids of what stands on each tile.
 
 You should see the walls of a small square, a night sky and the guard standing against the far wall. Walk with W, A, S, D
 and the arrows, Space uses what you face ([engine/interaction.md](engine/interaction.md)).
@@ -585,7 +586,8 @@ export const rules = [
 `from` is a milestone id; the fields are `level`, `at`, `hero.level`, `gold`, `items`, `remove`, `equip`, `flags`
 ([engine/bots.md](engine/bots.md#scenarios-from-checkpoints)). For the browser, give the campaign
 `devTools: () => import('./dev.js')` where `dev.js` re-exports `scenarios`, `rules` and `milestones`; then
-`?scenario=cellar-geared` starts the game there (nothing is saved; the page is not otherwise protected).
+`?scenario=cellar-geared` starts the game there (nothing is saved; the page is not otherwise protected). The map viewer
+([engine/map-viewer.md](engine/map-viewer.md)) builds these scenarios for you: click a tile.
 
 This plays the cellar twenty times and reports how often the hero wins, how much damage it takes and what it finds. The
 example bots are `random-walker`, `explorer`, `fighter` and `caster`; `--bot ./my-bot.mjs` runs one of your own. Use bots for
@@ -713,7 +715,5 @@ as unreachable and the test lists that one problem on purpose. A campaign that w
 ## What the engine does not do yet
 
 - A campaign's tools: the art tools (`tools/`) know one campaign, Ravensmoor ([engine/content.md](engine/content.md#not-yet)).
-- A way to see a level as a top-down map without walking it is planned, not available. For now the minimap in the HUD and
-  `sim.map()` are what exist.
 - Quest stages cannot be set by a scenario (`quests` is not a field): start from the checkpoint where the stage holds.
 - A dialogue that is only reached from an `interact` method is invisible to the checks until it is passed in by hand.
