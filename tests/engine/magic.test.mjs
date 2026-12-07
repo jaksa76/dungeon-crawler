@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEffects, tierValue, isHarmful } from '../../engine/rules/effects.js';
+import { createEffects, tierValue, isHarmful, effectWords } from '../../engine/rules/effects.js';
 import { spellDamage, spellHeal, canLearn, isImmune, describeSpell, spellRange } from '../../engine/rules/magic.js';
 import { defineContent, mergeContent, forgeFamilies } from '../../engine/content/catalog.js';
 import { engineContent } from '../../engine/index.js';
@@ -346,4 +346,37 @@ test('the creature in the hero’s sights is the one pointed at, else the neares
   assert.equal(sim.session.targeted(), foe(), 'three tiles ahead');
   foe().x = 5;
   assert.equal(sim.session.targeted(), null, 'beyond three tiles nothing is in the hero’s sights');
+});
+
+test('messages word every engine effect with its state and noun', async () => {
+  const want = { burning: ['burning', 'burning'], chilled: ['chilled', 'chill'], stunned: ['stunned', 'stun'], poisoned: ['poisoned', 'poison'],
+    regeneration: ['regenerating', 'regeneration'], warded: ['warded', 'ward'] };
+  for (const [id, [state, noun]] of Object.entries(want)) {
+    const { sim } = await arena('goblin', { at: { x: 1, z: 9 }, hero: { xp: 0 } });
+    sim.hero.hp = sim.hero.maxHp - 1; sim.session.applyEffect('hero', id, 1); sim.wait(60_000);
+    assert.deepEqual(effectWords(defs[id]), { state, noun });
+    const said = sim.messages;
+    assert.ok(said.includes(`You are ${state}.`), `${id}: ${said}`);
+    assert.ok(said.includes(`The ${noun} wears off.`), `${id}: ${said}`);
+    if (defs[id].damage) assert.ok(said.some(m => m.startsWith(`The ${noun} hurts you for `)), id);
+  }
+  const { sim } = await arena('goblin', { at: { x: 1, z: 9 }, hero: { xp: 0 } });
+  sim.session.applyEffect('hero', 'burning', 1); sim.wait(1500);
+  assert.ok(sim.messages.some(m => /^The burning hurts you for \d+\.$/.test(m)));
+});
+
+test('an effect with no state or noun is worded by its lowercase name; immunity names the noun', async () => {
+  assert.deepEqual(effectWords({ name: 'Dazed' }), { state: 'dazed', noun: 'dazed' });
+  assert.deepEqual(effectWords({ name: 'Dazed', noun: 'daze' }), { state: 'dazed', noun: 'daze' });
+  const { sim, foe } = await arena('skeleton', { spells: ['firebolt'] });
+  sim.session.applyEffect(foe(), 'poisoned', 1);
+  assert.ok(sim.messages.includes(`The ${foe().name} is immune to poison.`), sim.messages.join('|'));
+  const ring = { name: 'Antidote ring', description: 'Poison never takes hold.', type: 'armour', slot: 'ring', icon: 'ruby-ring', resist: { poison: 0 }, value: 1 };
+  const warded = await createSimulation({ campaign: { ...campaign, content: { ...campaign.content, items: { ...campaign.content.items, 'antidote-ring': ring } } }, seed: 5,
+    scenario: { level: 'dungeon', at: { x: 1, z: 1, dir: 2 }, clear: true, grace: 0, items: [{ item: 'antidote-ring' }], equip: ['antidote-ring'] } });
+  warded.session.applyEffect('hero', 'poisoned', 1);
+  assert.ok(warded.messages.includes('You shrug off the poison.'), warded.messages.join('|'));
+  const again = await arena('goblin');
+  again.sim.session.applyEffect('hero', 'chilled', 1); again.sim.session.applyEffect('hero', 'chilled', 1);
+  assert.ok(again.sim.messages.includes('You are still chilled.'));
 });

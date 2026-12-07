@@ -24,7 +24,7 @@ import { createMonsters } from '../rules/monsters.js';
 import { interact as interactWith } from '../rules/interaction.js';
 import { createWorld, flat } from './world.js';
 import { itemUse } from '../rules/behaviours.js';
-import { createEffects, tierValue } from '../rules/effects.js';
+import { createEffects, tierValue, effectWords } from '../rules/effects.js';
 import { spellDamage, spellHeal, spellRange, canLearn, isImmune, describeSpell } from '../rules/magic.js';
 import { createEquipment } from '../rules/equipment.js';
 import { createCharacter, strike, createCooldown, compareStats, statDelta, FISTS } from '../rules/combat.js';
@@ -460,16 +460,16 @@ export function createSession({ levels: definitions, start, books, startingItems
     const def = books.effects[id];
     if (!def) throw new Error(`unknown effect "${id}"`);
     const hero_ = target === 'hero', who = hero_ ? hero : target;
-    const name = def.name.toLowerCase(), you = hero_ ? 'You' : `The ${target.name}`;
+    const { state, noun } = effectWords(def), you = hero_ ? 'You' : `The ${target.name}`;
     if (isImmune(hero_ ? { resist: hero.resist } : who, def, id)) {
-      say(hero_ ? `You shrug off the ${name}.` : `The ${target.name} is immune to ${name}.`);
+      say(hero_ ? `You shrug off the ${noun}.` : `The ${target.name} is immune to ${noun}.`);
       emit('effect', { target: hero_ ? 'hero' : describe(target), effect: id, tier, result: 'immune' });
       return 'immune';
     }
     const set = hero_ ? heroFx : (target.fx ??= createEffects(books.effects));
     const result = set.apply(id, tier);
     if (!hero_) { target.slowFactor = 1 - set.slow(); target.stunned = set.stunned(); }
-    if (result !== 'weaker') say(`${you} ${hero_ ? 'are' : 'is'} ${result === 'renewed' ? 'still ' : ''}${name}.`);
+    if (result !== 'weaker') say(`${you} ${hero_ ? 'are' : 'is'} ${result === 'renewed' ? 'still ' : ''}${state}.`);
     emit('effect', { target: hero_ ? 'hero' : describe(target), effect: id, tier, result });
     return result;
   }
@@ -488,11 +488,11 @@ export function createSession({ levels: definitions, start, books, startingItems
       const def = books.effects[t.id];
       if (t.damage) {
         const amount = Math.round(t.damage * (hero.resist[def.magicType] ?? 1));
-        if (amount > 0) { say(`The ${def.name.toLowerCase()} hurts you for ${amount}.`); hurtHero(amount, { id: t.id, kind: t.id, name: def.name }, t.id); }
+        if (amount > 0) { say(`The ${effectWords(def).noun} hurts you for ${amount}.`); hurtHero(amount, { id: t.id, kind: t.id, name: def.name }, t.id); }
       }
       if (t.heal && !dead) hero.hp = Math.min(hero.maxHp, hero.hp + t.heal);
     }
-    for (const id of ended) { say(`The ${books.effects[id].name.toLowerCase()} fades.`); emit('effect-end', { target: 'hero', effect: id }); }
+    for (const id of ended) { say(`The ${effectWords(books.effects[id]).noun} wears off.`); emit('effect-end', { target: 'hero', effect: id }); }
     let changed = ticks.length > 0 || ended.length > 0;
     for (const actor of active.monsters.actors) {
       if (!actor.fx) continue;

@@ -26,6 +26,11 @@ burning: { name: 'Burning', magicType: 'fire', duration: [3000, 4000, 5000, 6000
 chilled: { name: 'Chilled', magicType: 'frost', duration: [...], slow: [0.25, 0.35, 0.5, 0.65] }
 ```
 
+`name` is the label on screen. Messages use two optional words that default to the lowercase `name`: `state` for being
+under the effect ("You are poisoned.", "The goblin is still chilled.") and `noun` for the effect itself ("The poison
+hurts you for 1.", "The poison wears off.", "You shrug off the poison.", "The goblin is immune to poison."). Set them when
+the name is not an adjective or the thing's noun (Regeneration: state `regenerating`).
+
 `damage` and `heal` happen at each tick (damage of the effect's `magicType`, so resistances apply); `slow` takes a share
 off the speed of whoever has it (a creature steps and strikes slower, the hero swings slower); `stun` stops stepping,
 striking, swinging and casting; `attack` and `defence` change the hero's stats. Applying an effect that is already on:

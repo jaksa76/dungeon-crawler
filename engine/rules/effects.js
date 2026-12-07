@@ -24,6 +24,10 @@ export const isHarmful = def => def.harmful ?? !!(def.damage || def.slow || def.
 
 // The effects on one creature (the hero, or a monster). Time is passed in by the caller and kept as time left, so a set
 // is saved as it is and pauses cleanly.
+// How messages word an effect: `state` for being under it ("You are poisoned."), `noun` for the thing itself ("The poison
+// wears off."). Each defaults to the lowercase `name`.
+export const effectWords = def => ({ state: (def.state ?? def.name).toLowerCase(), noun: (def.noun ?? def.name).toLowerCase() });
+
 export function createEffects(defs) {
   const list = []; // { id, tier, left, until tick: wait }
   let lastNow = null, frozen = false;

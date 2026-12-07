@@ -161,7 +161,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: _Posted by microfactory implement-next._
 - [x] TODO-58 - Fix the wrong test paths in the docs
   - They name tests/<name>.test.mjs but the files are in tests/engine/ or tests/ravensmoor/: docs/engine/interaction.md, docs/engine/inventory.md, docs/engine/icons.md, docs/ravensmoor/snake.md and docs/ravensmoor/undercrypt.md.
-- [ ] TODO-59 - Fix the poison damage message ("The poisoned hurts you for 1.")
+- [x] TODO-59 - Fix the poison damage message ("The poisoned hurts you for 1.")
   - tickEffects (engine/core/session.js) puts the effect's name, an adjective such as Poisoned, after "The"; the matching "The poisoned fades." has the same fault.
 - [ ] TODO-60 - Keep the hero's floating damage numbers clear of the message log
   - They start at 80% of the scene's height (engine/core/game.js), where the log is drawn over them, so a number can be hidden or collide with the text.

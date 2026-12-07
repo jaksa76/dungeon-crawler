@@ -12,12 +12,14 @@ export const magicTypes = {
   holy: { name: 'holy', magic: true, colour: '#fff1b8' },
 };
 
+// `name` is the label on screen. Messages use `state` ("You are poisoned.") and `noun` ("The poison hurts you for 1.",
+// "The poison wears off."), which default to the lowercase name (rules/effects.js).
 // Numbers that differ by strength tier (1 to 4) are lists; see rules/effects.js.
 export const effects = {
-  burning: { name: 'Burning', magicType: 'fire', duration: [3000, 4000, 5000, 6000], tickMs: 1000, damage: [2, 3, 5, 8] },
-  chilled: { name: 'Chilled', magicType: 'frost', duration: [4000, 5000, 6000, 7000], slow: [0.25, 0.35, 0.5, 0.65] },
-  stunned: { name: 'Stunned', magicType: 'shock', duration: [1000, 1500, 2000, 2500], stun: true },
-  poisoned: { name: 'Poisoned', magicType: 'poison', duration: [5000, 7000, 9000, 11000], tickMs: 1000, damage: [1, 2, 3, 4] },
-  regeneration: { name: 'Regeneration', magicType: 'holy', duration: [8000, 10000, 12000, 14000], tickMs: 1000, heal: [1, 2, 3, 5] },
-  warded: { name: 'Warded', magicType: 'holy', duration: [20000, 25000, 30000, 40000], defence: [2, 3, 5, 7] },
+  burning: { name: 'Burning', noun: 'burning', magicType: 'fire', duration: [3000, 4000, 5000, 6000], tickMs: 1000, damage: [2, 3, 5, 8] },
+  chilled: { name: 'Chilled', noun: 'chill', magicType: 'frost', duration: [4000, 5000, 6000, 7000], slow: [0.25, 0.35, 0.5, 0.65] },
+  stunned: { name: 'Stunned', noun: 'stun', magicType: 'shock', duration: [1000, 1500, 2000, 2500], stun: true },
+  poisoned: { name: 'Poisoned', noun: 'poison', magicType: 'poison', duration: [5000, 7000, 9000, 11000], tickMs: 1000, damage: [1, 2, 3, 4] },
+  regeneration: { name: 'Regeneration', state: 'regenerating', noun: 'regeneration', magicType: 'holy', duration: [8000, 10000, 12000, 14000], tickMs: 1000, heal: [1, 2, 3, 5] },
+  warded: { name: 'Warded', noun: 'ward', magicType: 'holy', duration: [20000, 25000, 30000, 40000], defence: [2, 3, 5, 7] },
 };
