@@ -1,5 +1,6 @@
 // The engine's public API. A campaign imports from here and nowhere else in engine/. Everything but startGame also
-// works outside a browser (tests, art tools), so the game loop is loaded only when a game starts.
+// works outside a browser (tests, art tools), so the game loop is loaded only when a game starts. The dev tools
+// (mapViewer, campaignChecks) are loaded only when called.
 export { defineContent, mergeContent } from './content/catalog.js';
 export { engineContent } from './content/index.js';
 export { resolveLevel } from './core/levels.js';
@@ -17,6 +18,15 @@ export { createRng } from './core/rng.js';
 export async function mapViewer(options) {
   const { mapViewer: open } = await import('./dev/map-viewer.js');
   return open(options);
+}
+
+// The campaign checks (docs/engine/campaign-checks.md): `const { loadCampaign, checkCampaign, dialogueProblems, ... } =
+// await campaignChecks()`. Loaded only then; in Node the art check reads the real files, elsewhere pass `{ files }`.
+export async function campaignChecks() {
+  const checks = await import('./dev/campaign-checks.js');
+  const node = typeof process !== 'undefined' && process.versions?.node ? (await import('./dev/node-files.js')).nodeFiles : undefined;
+  const withFiles = fn => (arg, options = {}) => fn(arg, { ...options, files: options.files ?? node });
+  return { ...checks, nodeFiles: node, artProblems: withFiles(checks.artProblems), checkCampaign: withFiles(checks.checkCampaign) };
 }
 
 export async function startGame(options) {

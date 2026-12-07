@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { campaign } from '../support.mjs';
-import { loadCampaign, dialoguesOf, dialogueProblems, flagProblems, idProblems, mapProblems, artProblems } from '../campaign-checks.mjs';
+import { campaignChecks } from '../../engine/index.js';
+
+const { loadCampaign, dialoguesOf, dialogueProblems, flagProblems, idProblems, mapProblems, artProblems, checkCampaign } = await campaignChecks();
 
 const loaded = loadCampaign(campaign);
 
@@ -61,4 +63,13 @@ test('a dialogue built fresh on each call is listed once, and a stand-in answer 
   const fresh = loadCampaign({ ...campaign, levels: { ...campaign.levels, village } });
   assert.equal(dialoguesOf(fresh).filter(found => found.dialogue.title === 'Fresh').length, 1);
   assert.deepEqual(dialogueProblems(fresh), []);
+});
+
+test('checkCampaign runs every check and groups the problems', () => {
+  assert.deepEqual(checkCampaign(campaign), { dialogue: [], flags: [], ids: [], map: ['level "forest" cannot be reached from the start by exits or the world map'], art: [] });
+});
+
+test('an explicit undefined file system falls back to the Node one', () => {
+  assert.deepEqual(checkCampaign(campaign, { files: undefined }).art, []);
+  assert.deepEqual(artProblems(loaded, { files: undefined }), []);
 });

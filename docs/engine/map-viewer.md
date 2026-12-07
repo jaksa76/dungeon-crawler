@@ -38,6 +38,6 @@ level of the campaign, also those reached only by a URL). It is not part of the 
 `engine/dev/level-map.js` (no DOM) turns what `resolveLevel` returns into `{ tiles, things, unplaced, counts }` (`levelMap`,
 `campaignMaps`) plus the hover text (`hoverInfo`) and the scenario of a click (`startScenario`); `engine/dev/map-viewer.js` draws
 it on a canvas. Because it reads resolved levels, a level a campaign builds in code is drawn like any other. It does not
-validate: problems are for the checks in `tests/campaign-checks.mjs`.
+validate: problems are for the checks in `campaignChecks()` ([campaign-checks.md](campaign-checks.md)).
 
 Tests: `tests/engine/level-map.test.mjs`, `tests/browser/map-viewer.browser.mjs`.

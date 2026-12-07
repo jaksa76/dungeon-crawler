@@ -625,16 +625,18 @@ the **loaded objects, not the source files**: the levels `resolveLevel` returns 
 campaign builds in code (a generated maze, a table of shops) is checked exactly like hand-written content, and the check does
 not care how the level was written.
 
-`tests/campaign-checks.mjs` is a small helper that does this. It belongs to the repository's tests, not to the engine's API:
-for a campaign outside this repository copy it and change its one import (`../engine/index.js`) to where the engine is. Each
-check takes the loaded campaign and returns a list of problems as strings, so a test is one line:
+`campaignChecks()`, exported by `engine/index.js`, does this (API: [engine/campaign-checks.md](engine/campaign-checks.md)). It loads
+the checks on demand, so a game page never fetches them, and a campaign anywhere imports them like the rest of the engine.
+Each check takes the loaded campaign and returns a list of problems as strings, so a test is one line:
 
 ```js
 // tests/hollow/validation.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { campaign } from '../../games/hollow/campaign.js';
-import { loadCampaign, dialogueProblems, flagProblems, idProblems, mapProblems, artProblems } from '../campaign-checks.mjs';
+import { campaignChecks } from '../../engine/index.js';
+
+const { loadCampaign, dialogueProblems, flagProblems, idProblems, mapProblems, artProblems } = await campaignChecks();
 
 const loaded = loadCampaign(campaign);   // the merged books, and every level through resolveLevel
 
@@ -648,6 +650,9 @@ test('every file URL named exists, and what is placed has art in its folder', ()
 ```
 node --test tests/hollow/validation.test.mjs
 ```
+
+`checkCampaign(campaign)` runs all five and returns `{ dialogue, flags, ids, map, art }`, one list each, if one call suits you better. In Node the art check reads the real files; in a browser there is no file
+system, so `art` is left out of the result unless you pass `{ files }`.
 
 `assert.deepEqual(problems, [])` prints the list when it fails, which is the report. What each check covers, and one
 mistake it reports (all of these were made on purpose in Hollowmere and found):

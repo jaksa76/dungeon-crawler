@@ -1,14 +1,15 @@
 // Checks a campaign can run on itself (docs/campaign-guide.md#validating-a-campaign). The engine throws on a level that
 // names an unknown building, prop or monster; everything else it leaves to the campaign. These work on what the engine
 // loads (resolveLevel's levels and the merged content books), not on source files, so generated content is checked too.
-// Each check returns a list of problems as strings: a test asserts that the list is empty. A test helper, not engine API.
+// Each check returns a list of problems as strings: a test asserts that the list is empty. Dev code, loaded on demand by
+// `campaignChecks()` in engine/index.js (docs/engine/campaign-checks.md). No Node modules here: the art check reads the
+// file system through `files`, which engine/dev/node-files.js provides.
 //
-//   const loaded = loadCampaign(campaign);
-//   assert.deepEqual(dialogueProblems(loaded), []);
-import fs from 'node:fs';
-import nodePath from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { mergeContent, engineContent, resolveLevel } from '../engine/index.js';
+//   const { loadCampaign, dialogueProblems } = await campaignChecks();
+//   assert.deepEqual(dialogueProblems(loadCampaign(campaign)), []);
+import { mergeContent } from '../content/catalog.js';
+import { engineContent } from '../content/index.js';
+import { resolveLevel } from '../core/levels.js';
 
 // The campaign's books and levels, resolved the way the game resolves them when it starts.
 export function loadCampaign(campaign) {
@@ -216,12 +217,13 @@ export function mapProblems(loaded) {
 }
 
 // Art: every file URL (the campaign, its levels and the merged books, engine's included) the campaign and its levels name exists, and what a level places has its art. In Node a campaign's
-// `new URL('./x.png', import.meta.url).href` is a file: URL, which is what makes this check possible.
-export function artProblems(loaded) {
+// `new URL('./x.png', import.meta.url).href` is a file: URL, which is what makes this check possible. `files` is the file
+// system: { exists(url), pngs(url) (the .png file names in a folder), show(url) (the name in a message) }, see nodeFiles.
+export function artProblems(loaded, { files } = {}) {
+  if (!files) throw new Error('artProblems needs { files }: nodeFiles from campaignChecks() in Node');
   const { campaign, books, levels } = loaded, problems = [], seen = new Set();
-  const path = url => fileURLToPath(url);
   const walk = (value, where) => {
-    if (typeof value === 'string') { if (value.startsWith('file:') && !fs.existsSync(path(value))) problems.push(`${where}: missing ${nodePath.relative('.', path(value))}`); return; }
+    if (typeof value === 'string') { if (value.startsWith('file:') && !files.exists(value)) problems.push(`${where}: missing ${files.show(value)}`); return; }
     if (!value || typeof value !== 'object' || seen.has(value)) return;
     seen.add(value);
     for (const [key, inner] of Object.entries(value)) walk(inner, `${where}.${key}`);
@@ -229,17 +231,22 @@ export function artProblems(loaded) {
   walk({ ...campaign, content: undefined }, 'campaign');
   walk(books.icons, 'icons'); // the merged books: icon sheets, portraits
   for (const kind of ['npcs', 'props', 'buildings', 'items', 'monsters']) walk(books[kind], kind);
-  const pngs = url => fs.existsSync(path(url)) ? fs.readdirSync(path(url)).filter(file => file.endsWith('.png')) : [];
   for (const [levelId, def] of Object.entries(levels)) {
     walk(def.level, `${levelId}`); walk(def.environment, `${levelId}.environment`);
-    for (const [id, prop] of Object.entries(def.props)) if (!pngs(prop.assets).length) problems.push(`${levelId}: ${prop.category} "${id}" has no art in ${prop.assets}`);
-    for (const [char, tile] of Object.entries(def.tileTypes)) if (tile.assets && !pngs(tile.assets).length) problems.push(`${levelId}: "${tile.building}" (map "${char}") has no art in ${tile.assets}`);
+    for (const [id, prop] of Object.entries(def.props)) if (!files.pngs(prop.assets).length) problems.push(`${levelId}: ${prop.category} "${id}" has no art in ${prop.assets}`);
+    for (const [char, tile] of Object.entries(def.tileTypes)) if (tile.assets && !files.pngs(tile.assets).length) problems.push(`${levelId}: "${tile.building}" (map "${char}") has no art in ${tile.assets}`);
     for (const { monster } of def.level.monsters) {
       const entry = books.monsters[monster];
       for (const direction of ['front', 'back', 'left', 'right']) for (let n = 0; n < 4; n++) {
-        if (!fs.existsSync(path(new URL(`${direction}-d${n}.png`, entry.assets)))) problems.push(`${levelId}: monster "${monster}" lacks ${direction}-d${n}.png`);
+        if (!files.exists(new URL(`${direction}-d${n}.png`, entry.assets).href)) problems.push(`${levelId}: monster "${monster}" lacks ${direction}-d${n}.png`);
       }
     }
   }
   return [...new Set(problems)];
+}
+
+// All the checks on a campaign: { dialogue, flags, ids, map, art } (art only with `files`), each a list of problems.
+export function checkCampaign(campaign, { files } = {}) {
+  const loaded = loadCampaign(campaign);
+  return { dialogue: dialogueProblems(loaded), flags: flagProblems(loaded), ids: idProblems(loaded), map: mapProblems(loaded), ...(files && { art: artProblems(loaded, { files }) }) };
 }
