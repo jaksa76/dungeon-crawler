@@ -128,7 +128,7 @@ when the game loads and throws a message that names the level and the mistake (a
 missing from the legend, a creature on a wall, two things on one side of a tile). A mistake in a level therefore shows
 up as an error on the page, in the console, or in any test that loads the campaign.
 
-- **`environment`** is the ground and the sky: `town`, `dungeon` or `forest`.
+- **`environment`** is the ground and the sky: `town`, `dungeon`, `forest` or `cave`.
 - **`legend` and `tiles`** draw the map. Each character in `tiles` is `'floor'` or a building from the book; `x` grows
   east, `z` grows south, and a `dir` of 0, 1, 2, 3 is north, east, south, west. Enclose the floor with walls, as every
   Ravensmoor level does: [validation](#validating-a-campaign) reports floor on the edge of the map.
@@ -144,10 +144,11 @@ The engine's own ids are in its content books. List what you can place:
 node --input-type=module -e "import { engineContent } from './engine/index.js'; for (const kind of ['npcs', 'props', 'buildings', 'environments', 'doors', 'monsters', 'items']) console.log(kind + ':', Object.keys(engineContent[kind]).join(' '))"
 ```
 
-At the time of writing this lists seven NPCs, eight props, eleven buildings (walls, house doors, shop fronts, forest
-trees), three environments, two doors (`iron-door`, `secret-door`), eleven monsters and ten items (among them `gold`). A level's `legend`
+At the time of writing this lists seven NPCs, fourteen props, thirteen buildings (walls, house doors, shop fronts, forest
+trees, cave rock), four environments, two doors (`iron-door`, `secret-door`), eleven monsters and ten items (among them `gold`). A level's `legend`
 uses the buildings, and an environment must match its buildings: `town` goes with `house-*`, `shop-*` and `stone-wall`,
-`dungeon` with `dungeon-stone` and `dungeon-door`, `forest` with `forest-*` ([engine/content.md](engine/content.md#enchanted-forest)).
+`dungeon` with `dungeon-stone` and `dungeon-door`, `forest` with `forest-*` ([engine/content.md](engine/content.md#enchanted-forest)), `cave` with `cave-rock` and
+`cave-crystal-rock` ([engine/content.md](engine/content.md#cave)).
 
 Replace `levels/crossroads.js` with a version that has exits, and add a second level, the cellar, with doors, monsters,
 a trap and a trigger:
@@ -691,7 +692,7 @@ ways, and says so:
 A dialogue started from code (an `interact` method, a choice's `effect`, a trigger, an item's `use`, a quest's text) is found
 too: the checks run that code against the stand-in and take every dialogue passed to `game.talk`, then check it like the
 rest (`dialoguesOf(loaded)` lists them). Nothing needs to be declared. Ravensmoor's stranger is found this way; see
-`tests/ravensmoor/validation.test.mjs`. Ravensmoor's forest is a sample level reached from the world map (Elderwood);
+`tests/ravensmoor/validation.test.mjs`. Ravensmoor's forest and cave are sample levels reached from the world map (Elderwood, Root Hollows);
 before it had a map location `mapProblems` reported it as unreachable, which is what the check is for. A campaign that
 expects a problem says so by asserting the exact list in its test (`assert.deepEqual(mapProblems(loaded), [...])`), with a
 comment why; an empty list is the goal.

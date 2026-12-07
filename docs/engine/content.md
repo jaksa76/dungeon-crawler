@@ -118,6 +118,25 @@ using the scene camera, keys the trees and bushes, and samples the understory pr
 the night sky from the first game experiment and blends it into the fog at the horizon. Set
 `atmosphere.showBackdrop: true` to draw a configured backdrop behind fogged scenery.
 
+### Cave
+
+Use `environment: 'cave'` for a natural cavern: cold slate rock, a rock ceiling that fades into near-black fog, and a short
+sight line (`atmosphere` fog from 0.9 to 4.6 tiles, the map revealed 4 tiles around the player). The rock ceiling is the
+backdrop (`showBackdrop`); the walls fill most of the view, so it shows only above a far opening, dim and partly lost in the fog. Map solid tiles to
+`'cave-rock'` (rough, damp rock) or `'cave-crystal-rock'` (the same rock with glowing blue crystals that light the wall around
+them), and use `'floor'` for passages and chambers. Both are ordinary wall slots, so a corridor reads as continuous rock; use
+the crystal rock sparingly, in a few tiles of a chamber. Props, placed against the sides of floor tiles like any other:
+`cave-stalagmites` (a pale spire group), `cave-rubble`, `cave-pool` (still black water), `cave-crystals` (a glowing cluster,
+the cold light), `cave-brazier` (a burning iron stand, the warm light: place one at an entrance or a junction so the player
+sees where to go) and `cave-bones`. A campaign can combine them with its own monsters; nothing else is needed.
+
+The cave sample in Ravensmoor is the Root Hollows stop on the world map (or opens with `?level=cave`); its cave mouth leads
+back to the map. All of the cave's art is drawn by `node tools/cave-art.mjs` (no painting is needed): the baker builds the rock
+from noise (rounded blocks split by cracks, ledges, damp streaks), projects it onto every wall slot of the view and onto the
+floor with the scene camera, bakes the ceiling as the backdrop, and draws the props from simple shapes, all at the native
+320 x 180 scale. The rock is posterised to a few tones to sit beside the other art, and its finest detail fades with distance.
+Edit the colours and shapes in the script and run it again (about 40 seconds; the output is the same every time).
+
 ### Predefined NPCs
 
 The engine supplies `guard`, `villager`, `hooded`, `blacksmith`, `herbalist`, `peddler` and `healer`.
@@ -167,8 +186,8 @@ stats, so a campaign writes a new monster the way a dungeon master would.
 ## Art tools
 
 The tools under `tools/` work on both books at once (`tools/content.mjs`): `monster-art.mjs`,
-`monster-animation-art.mjs`, `dungeon-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
-that owns it. The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
+`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
+that owns it. `cave-art.mjs` paints nothing: it draws the whole cave from noise and shapes (see [Cave](#cave)). The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
 
 ## Not yet
 

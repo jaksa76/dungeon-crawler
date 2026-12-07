@@ -37,6 +37,19 @@ test('forest fog allows a sky while ordinary dungeon fog hides backdrops', () =>
   assert.equal(resolve({ environment: 'dungeon', backdrop: forest.environment.backdrop }).environment.backdrop, false);
 });
 
+test('the cave is a dark, fogged environment with its own rock walls, ceiling backdrop and props', () => {
+  const cave = resolve({ environment: 'cave', legend: { '.': 'floor', '#': 'cave-rock', C: 'cave-crystal-rock' }, tiles: ['#C#', '#.#', '###'],
+    entities: [{ prop: 'cave-stalagmites', x: 1, z: 1, side: 'W' }, { prop: 'cave-pool', x: 1, z: 1, side: 'S' }, { prop: 'cave-crystals', x: 1, z: 1, side: 'E' },
+      { prop: 'cave-brazier', x: 1, z: 1, side: 'N' }] });
+  assert.match(cave.environment.assets, /environments\/cave\/$/);
+  assert.match(cave.environment.backdrop, /cave\/backdrop\.png$/);
+  assert.equal(cave.level.atmosphere.showBackdrop, true);
+  assert.ok(cave.level.atmosphere.far > cave.level.atmosphere.near && cave.level.exploration.radius > 0);
+  assert.match(cave.tileTypes['#'].assets, /walls\/cave-rock\/$/);
+  assert.match(cave.tileTypes.C.assets, /walls\/cave-crystal-rock\/$/);
+  assert.match(cave.props['cave-pool'].assets, /props\/cave-pool\/$/);
+});
+
 test('creatures, doors and things are placements, checked when the level is resolved', () => {
   const { level } = resolve({ monsters: [{ monster: 'rat', id: 'rat-1', x: 1, z: 1, dir: 2 }], doors: [{ door: 'iron-door', id: 'gate', x: 1, z: 0 }],
     tiles: ['#.#', '#.#', '###'], start: { x: 1, z: 1, dir: 0 }, entities: [] });

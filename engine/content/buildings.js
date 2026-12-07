@@ -21,4 +21,6 @@ export const buildings = {
   'forest-brush': { art: 'forest-thicket', description: 'low brambles', blockMessage: 'Dense brush blocks your way.', billboards: [
     { image: 'brush.png', w: 1.12, h: 0.64, x: 0, z: -0.08 },
   ] },
+  'cave-rock': { description: 'rough cave rock', blockMessage: 'Cold, wet rock blocks your way.' },
+  'cave-crystal-rock': { description: 'cave rock studded with glowing crystals', blockMessage: 'Crystals jut from the rock and block your way.' },
 };

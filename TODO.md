@@ -204,8 +204,9 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-40 - Environment: Enchanted Forest
   - As a campaign designer, I want a forest, with trees, undergrowth, so I can build levels there.
 
-- [ ] TODO-41 - Environment: Cave
+- [x] TODO-41 - Environment: Cave
   - As a campaign designer, I want natural caves, with rough rock walls, stalagmites and water, so I can build levels there.
+  - Note: **Iteration note**: the cave's art is procedural (`node tools/cave-art.mjs`, deterministic, about 40 s) because no image generator is available on this machine; it is not painted quality. Known limits: the walls right next to the player (d0 side faces) are stretched and swirly; the crystals are flat arrowheads; the pool is a flat disc; the rock ceiling backdrop shows only above a far opening, dim and banded, because the walls fill the view. Sample level: Root Hollows (`?level=cave`, world-map stop `root-hollows`).
 
 - [ ] TODO-42 - Environment: Catacomb
   - As a campaign designer, I want catacombs, with bone-lined niches, sarcophagi and candles, so I can build levels there.

@@ -26,7 +26,7 @@ try {
   let page = await open('map.html');
   await page.waitForFunction(() => window.__mapViewer);
   // Every level of the campaign is in the picker, starting with the campaign's start level.
-  assert.deepEqual(await page.locator('#level option').evaluateAll(o => o.map(x => x.value)), ['village', 'dungeon', 'market', 'forest']);
+  assert.deepEqual(await page.locator('#level option').evaluateAll(o => o.map(x => x.value)), ['village', 'dungeon', 'market', 'forest', 'cave']);
   assert.equal(await page.evaluate(() => __mapViewer.map.id), 'village');
   await shot(page, 'village');
   await page.selectOption('#level', 'dungeon');

@@ -39,6 +39,12 @@ Today's sizes are the smallest and largest file in the folder.
 
 That is **609 files**. One level loads a subset: the Undercrypt loads 299.
 
+### Drawn at the native scale
+
+| Art | Where | Notes |
+|---|---|---|
+| Cave: rock walls (`cave-rock`, `cave-crystal-rock`), floor, ceiling backdrop and six props (`cave-*`) | `engine/assets/walls/cave-*/`, `engine/assets/environments/cave/`, `engine/assets/props/cave-*/` | procedural: `node tools/cave-art.mjs` redraws all of it at 320 × 180 scale (half the slot sizes), with nothing to repaint. The forest's art is baked the same way from paintings (`tools/forest-art.mjs`). |
+
 ### Already native, leave alone
 
 | Art | Where | Notes |

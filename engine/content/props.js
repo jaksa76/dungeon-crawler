@@ -12,4 +12,10 @@ export const props = {
   lamppost: { w: 0.62, h: 1.35, behavior: { type: 'examine', text: 'The lamp burns steadily, keeping the shadows at bay.' } },
   'woodland-fern': { w: 0.59, h: 0.36, behavior: { type: 'examine', text: 'Rain beads on the fern’s fronds.' } },
   'glowcap-cluster': { w: 0.40, h: 0.25, behavior: { type: 'examine', text: 'The caps shine pale green in the shade.' } },
+  'cave-stalagmites': { w: 0.5, h: 0.78, behavior: { type: 'examine', text: 'Water has dripped on this spot for ten thousand years, and left a pale spire.' } },
+  'cave-rubble': { w: 0.6, h: 0.26, behavior: { type: 'examine', text: 'Fallen rock lies in a heap. Nothing hides in it but spiders.' } },
+  'cave-pool': { w: 0.7, h: 0.2, behavior: { type: 'examine', text: 'The water is black, still and very cold.' } },
+  'cave-crystals': { w: 0.42, h: 0.52, behavior: { type: 'examine', text: 'The crystals glow a soft blue, and hum faintly when you touch them.' } },
+  'cave-brazier': { w: 0.34, h: 0.62, behavior: { type: 'examine', text: 'An iron brazier, still burning. Someone has been here lately.' } },
+  'cave-bones': { w: 0.5, h: 0.2, behavior: { type: 'examine', text: 'Old bones, gnawed clean and scattered. Whatever it was, it did not leave.' } },
 };

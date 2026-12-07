@@ -9,4 +9,10 @@ export const environments = {
     backdrop: new URL('../assets/environments/forest/backdrop.png', import.meta.url).href,
     atmosphere: { color: '#101a17', near: 1.3, far: 6, showBackdrop: true },
   },
+  // A natural cave: cold slate rock under a low rock ceiling that fades into the dark, lit from within by torches and crystals.
+  cave: {
+    backdrop: new URL('../assets/environments/cave/backdrop.png', import.meta.url).href,
+    atmosphere: { color: '#07090f', near: 0.9, far: 4.6, showBackdrop: true },
+    exploration: { radius: 4 },
+  },
 };
