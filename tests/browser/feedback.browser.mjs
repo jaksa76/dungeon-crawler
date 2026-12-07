@@ -72,6 +72,14 @@ try {
     await shoot('level-up');
     await page.waitForFunction(() => !__game2d.notices.banner, null, { timeout: 15000 });
 
+    // A level from experience content gives (`game.hero.gain`): the same banner and jingle, though no creature died.
+    const jingles = async () => (await heard()).filter(n => n === 'levelUp').length;
+    const before = await jingles(), level = await page.evaluate(() => __game2d.hero.level);
+    await page.evaluate(() => __game2d.game.hero.gain(__game2d.hero.progress.to - __game2d.hero.xp));
+    await bannerIs(`Level up! You are level ${level + 1}`);
+    assert.equal(await jingles(), before + 1, `${name}: a level from content is heard`);
+    await page.waitForFunction(() => !__game2d.notices.banner, null, { timeout: 15000 });
+
     // Damage from a trap or a blow is `hurt`, over time `ache`; both mark the health bar.
     for (const [effect, sound] of [[undefined, 'hurt'], ['poisoned', 'ache']]) {
       await page.evaluate(effect => {

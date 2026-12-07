@@ -39,7 +39,7 @@ const HERO_STATS = ['maxHp', 'maxMp', 'attack', 'damage', 'damageType', 'attackM
 // The returned object is what the HUD reads (hp, maxHp, mp, maxMp).
 // `base` are the attributes the game starts a hero with; the player may spend points on top (build()), and
 // only those points are saved, so retuning the base also reaches existing heroes.
-export function createCharacter(base, equipment = null, { unarmed = FISTS, name = 'Hero', progression: rules, modifiers = () => ({}) } = {}) {
+export function createCharacter(base, equipment = null, { unarmed = FISTS, name = 'Hero', progression: rules, modifiers = () => ({}), onGain = null } = {}) {
   const progression = resolveProgression(rules), attrs = { ...base }, spent = Object.fromEntries(Object.keys(base).map(k => [k, 0]));
   // Experience, and the points the hero put into attributes as they levelled (`grown`, apart from the `spent` at creation).
   let xp = 0;
@@ -71,13 +71,17 @@ export function createCharacter(base, equipment = null, { unarmed = FISTS, name 
     get unspent() { return earned() - grownTotal(); },
     // Where the hero stands on the way to the next level: { level, xp, from, to, fraction }.
     get progress() { return progress(xp, progression); },
-    // Experience gained. Returns the levels gained ({ levels, level, points }); each level that comes fills health and mana.
-    gain(amount) {
-      const before = levelFor(xp, progression);
-      xp += Math.max(0, Math.round(amount) || 0);
+    // Experience gained, from a kill or from content. Returns the levels gained ({ levels, level, points }); each level
+    // that comes fills health and mana. The `onGain({ amount, levels, level, points })` given at creation (the session, which
+    // says it and raises `xp` and `level-up`) hears every gain; `amount` is what was really added (whole points); `{ silent: true }` is for setting a hero up, not playing.
+    gain(amount, { silent = false } = {}) {
+      const before = levelFor(xp, progression), added = Math.max(0, Math.round(amount) || 0);
+      xp += added;
       const level = levelFor(xp, progression), levels = level - before;
       if (levels > 0) hero.restore();
-      return { levels, level, points: levels * progression.pointsPerLevel };
+      const result = { levels, level, points: levels * progression.pointsPerLevel };
+      if (added && !silent) onGain?.({ amount: added, ...result });
+      return result;
     },
     // Put one skill point into an attribute. Returns whether it was spent.
     spend(key) {

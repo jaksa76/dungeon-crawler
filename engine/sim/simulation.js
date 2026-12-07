@@ -80,12 +80,12 @@ export async function createSimulation({ campaign, seed = 1, scenario = {}, tick
     catch (error) { throw new Error(`scenario: ${error.message} (${scenario.level}${scenario.at ? ` at ${scenario.at.x},${scenario.at.z}` : ''})`); }
   }
   if (scenario.hero) {
-    if (Number.isFinite(scenario.hero.xp)) hero.gain(scenario.hero.xp);
+    if (Number.isFinite(scenario.hero.xp)) hero.gain(scenario.hero.xp, { silent: true });
     if (Number.isFinite(scenario.hero.level)) {
       const { level, progression } = hero;
       if (scenario.hero.level < level) throw new Error(`scenario: the hero is level ${level} already, a scenario cannot lower it to ${scenario.hero.level}`);
       if (scenario.hero.level > progression.maxLevel) throw new Error(`scenario: the highest level is ${progression.maxLevel}`);
-      hero.gain(progression.xpToLevel(scenario.hero.level) - hero.xp);
+      hero.gain(progression.xpToLevel(scenario.hero.level) - hero.xp, { silent: true });
     }
     if (Number.isFinite(scenario.hero.hp)) hero.hp = Math.min(hero.maxHp, scenario.hero.hp);
     if (Number.isFinite(scenario.hero.mp)) hero.mp = Math.min(hero.maxMp, scenario.hero.mp);

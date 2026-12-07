@@ -146,3 +146,42 @@ test('a creature with loot: false leaves nothing, and the same seed leaves the s
   const b = (await duel('goblin', { loot: { dropChance: 1 } })).events.find(e => e.type === 'loot');
   assert.deepEqual(a?.items, b?.items);
 });
+
+test('experience content gives is announced like a kill, one level-up for the whole batch', async () => {
+  const sim = await createSimulation({ campaign, seed: 3, scenario: { level: 'dungeon', clear: true, grace: 0, hero: { xp: 10 } } });
+  const events = [];
+  sim.on('*', e => { if (e.type === 'xp' || e.type === 'level-up') events.push(e); });
+  const { hero } = sim.session.api;
+  assert.equal(sim.messages.length, 0); // a scenario's own xp is not announced
+  hero.gain(5); // 15: no level
+  assert.deepEqual(events.map(e => e.type), ['xp']);
+  assert.ok(sim.messages.includes('You gain 5 experience.'));
+  hero.gain(0);
+  assert.equal(events.length, 1);
+  hero.gain(10); // 25: level 2
+  assert.deepEqual(events.filter(e => e.type === 'level-up').map(e => [e.level, e.points]), [[2, 2]]);
+  assert.ok(sim.messages.some(m => /^You reach level 2!.*2 skill points to spend/.test(m)), sim.messages.join('|'));
+  hero.gain(200); // 225: levels 3 to 5 in one go
+  const ups = events.filter(e => e.type === 'level-up');
+  assert.equal(ups.length, 2); assert.equal(ups[1].level, 5); assert.equal(ups[1].points, 8);
+  assert.equal(sim.hero.hp, sim.hero.maxHp);
+});
+
+test('experience given while a save loads or a scenario is built says nothing', async () => {
+  const quiet = await createSimulation({ campaign, seed: 3, scenario: { level: 'dungeon', clear: true, grace: 0, hero: { level: 4 } } });
+  assert.equal(quiet.hero.level, 4);
+  assert.equal(quiet.messages.length, 0);
+  // A campaign section that gives experience as it loads (as a level's onEnter might): applied, never announced.
+  let bonus = 0;
+  const persist = ({ hero }) => [{ id: 'bonus', save: () => ({}), load() { if (bonus) hero.gain(bonus); } }];
+  const sim = await createSimulation({ campaign: { ...campaign, persist }, seed: 3, scenario: { level: 'dungeon', clear: true, grace: 0 } });
+  const events = [];
+  sim.on('*', e => { if (e.type === 'xp' || e.type === 'level-up') events.push(e); });
+  const snapshot = sim.session.persistence.snapshot();
+  bonus = 500;
+  await sim.session.load(snapshot);
+  assert.equal(sim.hero.level > 4, true); // the experience was given
+  assert.deepEqual(events, []);
+  sim.session.api.hero.gain(1); // and once playing again it is heard
+  assert.equal(events.length, 1);
+});

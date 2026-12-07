@@ -169,7 +169,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - effect() in engine/ui/sound.js returns when the current level has no `sound`, so steps, blows, gold and the quest and level-up jingles are all silent there.
 - [x] TODO-62 - Make the defeat screen fit what killed the hero
   - It always says "The creature overcame you in the dark" (engine/ui/menus.js), also after death by poison; the session's death event already carries the source.
-- [ ] TODO-63 - Announce a level gained when content gives experience
+- [x] TODO-63 - Announce a level gained when content gives experience
   - Content calling game.hero.gain levels the hero up without a level-up event (only kills raise it, engine/core/session.js), so there is no message, banner or jingle.
 
 - [ ] TODO-51 - Map viewer

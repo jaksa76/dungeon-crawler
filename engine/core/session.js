@@ -154,7 +154,7 @@ export function createSession({ levels: definitions, start, books, startingItems
   const equipment = createEquipment(itemDefs);
   const heroFx = createEffects(books.effects); // the status effects on the hero (creatures carry their own, `fx`)
   const hero = createCharacter(heroAttributes, equipment, { unarmed, name: creation?.name, progression,
-    modifiers: () => ({ ...heroFx.mods(), slow: heroFx.slow() }) });
+    modifiers: () => ({ ...heroFx.mods(), slow: heroFx.slow() }), onGain: gained => announceXp(gained) });
   const known = new Set(startingSpells), spellReadyAt = new Map(); // the spells the hero knows, and when each may be cast again
   let readySpell = startingSpells[0] ?? null; // the spell a bare cast() uses
   const lootRules = resolveLootRules(lootOptions);
@@ -250,17 +250,19 @@ export function createSession({ levels: definitions, start, books, startingItems
     say(`The ${actor.name} leaves something behind.`);
     emit('loot', { source: describe(actor), items, value, budget: Math.round(budget), at: { x: actor.x, z: actor.z } });
   }
-  // Experience for a kill: say it, and say it when it makes a level.
-  function reward(actor) {
-    const amount = actor.xp ?? 0;
-    if (!amount) return;
-    const gained = hero.gain(amount);
+  // Experience gained, however it comes (a kill, or content calling `game.hero.gain`): say it, and say it when it makes
+  // a level (once, however many levels came at once).
+  function announceXp({ amount, levels, level, points }) {
+    if (restoring) return; // content run while a save loads gives experience quietly
     say(`You gain ${amount} experience.`);
     emit('xp', { amount, xp: hero.xp, level: hero.level });
-    if (gained.levels > 0) {
-      say(`You reach level ${gained.level}! Your health and mana are restored${gained.points ? `, and you have ${hero.unspent} skill point${hero.unspent === 1 ? '' : 's'} to spend` : ''}.`);
-      emit('level-up', { level: gained.level, points: hero.unspent });
+    if (levels > 0) {
+      say(`You reach level ${level}! Your health and mana are restored${points ? `, and you have ${hero.unspent} skill point${hero.unspent === 1 ? '' : 's'} to spend` : ''}.`);
+      emit('level-up', { level, points: hero.unspent });
     }
+  }
+  function reward(actor) {
+    if (actor.xp) hero.gain(actor.xp);
   }
   // Put a skill point into an attribute. Returns { ok, ... }.
   function spend(attribute) {

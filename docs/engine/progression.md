@@ -23,6 +23,12 @@ The hero saves `xp` and `grown` (the points put into attributes while levelling,
 creation), never the level or the attributes (see [persistence.md](persistence.md)). Retune the curve and old heroes
 follow it; a save that holds more points than the new curve allows is trimmed rather than left over-powered.
 
+Content gives experience with `game.hero.gain(amount)` (a quest `reward(game)`, a dialogue, a trigger). It goes through
+the same path as a kill: the log says "You gain N experience.", the `xp` event is raised, and a level (or several at once)
+raises one `level-up`, which the HUD shows as the banner with its jingle. It is quiet while a save loads, and for a
+scenario's `hero.xp` and `hero.level` (`gain(amount, { silent: true })`). Experience is whole points: a fraction
+is rounded, and the message and `xp` event give what was really added.
+
 Events: `kill` (with `xp`), `xp { amount, xp, level }`, `level-up { level, points }`, `spend { attribute, value, unspent }`.
 
 The HUD shows the level and an experience bar (the painted panel under the mana bar, the rail on a phone); with points

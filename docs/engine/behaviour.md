@@ -78,7 +78,7 @@ The `game` argument is the contract between engine and campaign:
 | | |
 | --- | --- |
 | `say(text)` | a line in the message log |
-| `hero`, `inventory`, `equipment`, `items`, `flags` | the hero and their things, the item definitions, the campaign's saved facts |
+| `hero`, `inventory`, `equipment`, `items`, `flags` | the hero and their things, the item definitions, the campaign's saved facts. `hero.gain(xp)` gives experience and announces it, and any level, like a kill ([progression.md](progression.md)) |
 | `level`, `player` | the id of the level being played; `{ x, z, dir }` of the player |
 | `find(level, ref)` | an instance anywhere, even on a level the player has not visited |
 | `all(level?, category?)`, `at(level, x, z)` | instances on a level, or on one tile |
