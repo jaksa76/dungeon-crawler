@@ -101,10 +101,10 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   const soundKey = `${saveKey}.muted`, volumeKey = bus => `${saveKey}.volume.${bus}`;
   const stored = key => { try { return store?.getItem(key) ?? null; } catch { return null; /* Sound still works without storage. */ } };
   const keep = (key, value) => { try { store?.setItem(key, String(value)); } catch { /* The setting still applies to this playthrough. */ } };
-  const sound = Object.values(levels).some(level => level.sound) ? createSound({ samples: sounds,
+  const sound = createSound({ samples: sounds, // null where the browser has no Web Audio; a level's `sound` is only music and wind
     initiallyMuted: stored(soundKey) === 'true', saveMuted: muted => keep(soundKey, muted),
     initialVolumes: Object.fromEntries(BUSES.map(bus => [bus, stored(volumeKey(bus))])), saveVolume: (bus, level) => keep(volumeKey(bus), level),
-  }) : null;
+  });
   if (sound) {
     const unlock = () => sound.unlock();
     window.addEventListener('pointerdown', unlock);

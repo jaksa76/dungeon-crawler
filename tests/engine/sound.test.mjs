@@ -114,3 +114,15 @@ test('muting leaves the levels, and a level can be set before the sound starts',
   assert.equal(sound.volume('music'), 30);
   assert.ok(Math.abs(sound.status().gains.music - .09) < 1e-9);
 });
+
+test('effects play on a level without a `sound`, and music stays off', async () => {
+  const s = await start({}, ['gold']);
+  s.sound.setLevel(undefined);
+  assert.deepEqual(busesOf(s, () => s.sound.effect('gold')), ['effects'], 'a recorded effect');
+  assert.deepEqual(busesOf(s, () => s.sound.effect('step')), ['effects'], 'a synthesised effect');
+  assert.deepEqual(busesOf(s, () => s.sound.effect('levelUp')), ['effects'], 'a jingle');
+  assert.deepEqual(busesOf(s, () => s.sound.update({ x: 0, z: 0, dir: 0 }, [{ x: 1, z: 0, hp: 1 }], false)), [], 'no music or creatures');
+  assert.deepEqual(s.sound.status().played, ['gold', 'step', 'levelUp']);
+  s.sound.setMuted(true);
+  assert.deepEqual(busesOf(s, () => s.sound.effect('gold')), [], 'muted stays silent');
+});

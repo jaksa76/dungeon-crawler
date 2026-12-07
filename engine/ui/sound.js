@@ -149,7 +149,7 @@ export function createSound({ initiallyMuted = false, saveMuted = () => {}, init
   }
 
   function effect(kind) {
-    if (!scene || muted || !present || context?.state !== 'running') return;
+    if (muted || !present || context?.state !== 'running') return; // effects belong to the game, not to a level's `sound`
     const now = context.currentTime, recorded = buffers.get(kind);
     heard.push(kind); if (heard.length > HEARD) heard.shift();
     if (recorded?.length) {

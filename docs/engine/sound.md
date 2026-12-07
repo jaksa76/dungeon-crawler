@@ -14,7 +14,7 @@ master gain in `sound.js`, whose gain is the square of the level (so the steps s
 | effects | everything else: recorded and synthesised effects, the jingles (also a campaign's recordings of them), the wind, creatures |
 
 A new sound has to be connected to one of the two, not to the master gain. A press on an Effects button plays `pickup` at
-the new level (silent on a level without `sound`, which plays no effects at all). The levels are saved in the browser per game, next to the mute (`<saveKey>.volume.music`,
+the new level, on any level. The levels are saved in the browser per game, next to the mute (`<saveKey>.volume.music`,
 `<saveKey>.volume.effects`, `<saveKey>.muted`), not in a save slot; nothing stored means 100%. Muting does not change them.
 
 ## Effects
@@ -48,7 +48,7 @@ The game uses a successful `attack` for `hit`, a `damage-taken` event without an
 
 ## Music and wind
 
-A level's `sound` sets its atmosphere:
+Effects play on every level; a level's `sound` only sets its atmosphere (music and wind), so a level without one has none and the effects still play, with the engine's footsteps. The sound system and Settings → Sound exist in every game on a browser with Web Audio, whether or not a level has `sound`; the player's mute is the only off switch. A level's `sound`:
 
 ```js
 sound: { track: new URL('../assets/music/undercrypt.mp3', import.meta.url).href, windTone: 145, windVolume: .15,

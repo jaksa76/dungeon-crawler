@@ -467,7 +467,7 @@ crossroads is the `{ x: 3, z: 1 }` exit, so the player arrives facing back into 
 
 ## 8. Sound
 
-Sound is optional and is set per level. Without recordings a level can have a synthesised tune and wind:
+Sound effects and the volume settings need nothing from your levels. A level's `sound` is optional and only adds music and wind (a level without it has none). Without recordings a level can have a synthesised tune and wind:
 
 ```js
 // in a level

@@ -165,7 +165,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - tickEffects (engine/core/session.js) puts the effect's name, an adjective such as Poisoned, after "The"; the matching "The poisoned fades." has the same fault.
 - [x] TODO-60 - Keep the hero's floating damage numbers clear of the message log
   - They start at 80% of the scene's height (engine/core/game.js), where the log is drawn over them, so a number can be hidden or collide with the text.
-- [ ] TODO-61 - Play sound effects on a level that has no sound property
+- [x] TODO-61 - Play sound effects on a level that has no sound property
   - effect() in engine/ui/sound.js returns when the current level has no `sound`, so steps, blows, gold and the quest and level-up jingles are all silent there.
 - [ ] TODO-62 - Make the defeat screen fit what killed the hero
   - It always says "The creature overcame you in the dark" (engine/ui/menus.js), also after death by poison; the session's death event already carries the source.

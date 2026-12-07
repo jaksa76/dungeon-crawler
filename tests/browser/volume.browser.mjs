@@ -85,6 +85,36 @@ try {
     await shoot('settings-tallest');
     await context.close();
   }
+  // A game whose levels have no `sound` (the property is renamed as the modules load) still has the sound system, its Settings
+  // controls and its effects; there is just no music.
+  {
+    const context = await browser.newContext({ viewport: { width: 1100, height: 800 } });
+    const page = await context.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/\/games\/ravensmoor\/levels\/[a-z-]+\.js$/, async route => {
+      if (route.request().headers()['x-raw']) return route.fallback(); // the page's own request for the original text
+      const text = await page.evaluate(url => fetch(url, { headers: { 'x-raw': '1' } }).then(r => r.text()), route.request().url());
+      await route.fulfill({ contentType: 'text/javascript', body: text.replace(/\bsound:/g, 'noSound:') });
+    });
+    await page.goto(`${base}/games/ravensmoor/?level=village`);
+    await page.waitForFunction(() => window.__game2d?.phase === 'playing' && !__game2d.ui.fade, null, { timeout: 20000 });
+    assert.ok(await page.evaluate(() => !!__game2d.sound), 'no level sound: the sound system exists');
+    await page.keyboard.press('KeyQ'); // a gesture: the sound starts
+    await page.waitForFunction(() => Object.keys(__game2d.sound.status().samples).length >= 6, null, { timeout: 15000 });
+    await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => __game2d.sound.effect('gold'));
+    const status = await page.evaluate(() => __game2d.sound.status());
+    assert.equal(status.track, null, 'no level sound: no music');
+    assert.ok(status.played.includes('gold'), `no level sound: effects play, ${status.played}`);
+    const button = (await page.evaluate(() => __game2d.ui.rects().buttons))[5];
+    const at = await page.evaluate(([x, y]) => __game2d.ui.client(x, y), [button.x + button.w / 2, button.y + button.h / 2]);
+    await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(250);
+    const titles = (await page.evaluate(() => __game2d.ui.regions())).map(r => r.title);
+    for (const t of ['Music quieter', 'Effects louder']) assert.ok(titles.includes(t), `no level sound: Settings has ${t}`);
+    await context.close();
+  }
   assert.deepEqual(errors, []);
   console.log('volume: ok');
 } finally { await browser.close(); }
