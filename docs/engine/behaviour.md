@@ -107,7 +107,7 @@ choice, call `game.openShop(merchantId)` in the choice's effect. Stock and the p
 
 The merchant pays half the listed price for an item it stocks, or half the item's `value` otherwise, rounded
 down with a minimum of one gold. Set `sell: false` on an item that must stay out of trade. Loot stacks whose item
-definition has `currency: true` go into the purse when taken, even if the pack is full.
+definition has `currency: true` (the engine's `gold`, for one) go into the purse when taken, even if the pack is full.
 
 ## Dialogue and quests
 

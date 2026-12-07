@@ -2,7 +2,7 @@
 // icon from the engine's atlas or from Ravensmoor's sheet (icons.js). `use(game, stack)` is what using it does (see
 // docs/engine/behaviour.md).
 export const items = {
-  gold: { name: 'Gold', type: 'currency', currency: true, icon: 'gold-coin', stack: 9999, value: 1, drop: false,
+  gold: { // the engine's gold, with Ravensmoor's own words
     description: 'A worn coin accepted by the merchants of Ravensmoor.' },
   'raven-seal': { name: 'Raven Seal', type: 'quest', icon: 'rune-stone',
     description: 'A palm-sized piece of slate cut with a raven. The groove beneath its wings is still warm.' },

@@ -1,7 +1,7 @@
 # The engine and the campaign
 
 The project works like a tabletop RPG. The **engine** (`engine/`) is the rule books and the creature book: game
-mechanics, UI, the common items, NPCs, monsters, props, buildings and environments, with their art. A **campaign**
+mechanics, UI, the common items (and `gold`, the currency), NPCs, monsters, props, buildings and environments, with their art. A **campaign**
 (`games/<name>/`) is the setting and the adventure: its maps, levels and story, and anything of its own that the books
 do not have. Ravensmoor (`games/ravensmoor/`) is the first campaign.
 

@@ -145,7 +145,7 @@ node --input-type=module -e "import { engineContent } from './engine/index.js'; 
 ```
 
 At the time of writing this lists seven NPCs, eight props, eleven buildings (walls, house doors, shop fronts, forest
-trees), three environments, two doors (`iron-door`, `secret-door`), eleven monsters and nine items. A level's `legend`
+trees), three environments, two doors (`iron-door`, `secret-door`), eleven monsters and ten items (among them `gold`). A level's `legend`
 uses the buildings, and an environment must match its buildings: `town` goes with `house-*`, `shop-*` and `stone-wall`,
 `dungeon` with `dungeon-stone` and `dungeon-door`, `forest` with `forest-*` ([engine/content.md](engine/content.md#enchanted-forest)).
 
@@ -260,8 +260,6 @@ import { defineContent } from '../../../engine/index.js';
 
 export const content = defineContent(new URL('../assets/', import.meta.url), {
   items: {
-    gold: { name: 'Gold', type: 'currency', currency: true, icon: 'gold-coin', stack: 9999, value: 1, drop: false,
-      description: 'A worn coin.' },
     'moon-charm': { name: 'Moon charm', type: 'treasure', icon: 'violet-crystal', value: 15,
       description: 'A silver disc that is always cold.' },
     torch: { description: 'A pitch-soaked torch. The cellar is very dark.' },   // the engine's torch, with a new description
@@ -281,9 +279,14 @@ Now the cellar's chest can hold the new things: in `levels/cellar.js` change the
 
 - A **new id** adds something. An id the engine already has **changes it, field by field** (house rules): the torch keeps
   its icon and stack size and gets a new description. `content` may also be a list of books.
-- **Gold.** The purse needs no item, but gold lying in a chest or dropped by a creature is an item with `currency: true`,
-  which the engine does not define: a campaign that has gold loot writes `gold` itself (copy Ravensmoor's, in
-  `games/ravensmoor/content/items.js`). The hero's gold, shop prices and quest rewards (`game.gainGold`) work without it.
+- **Gold.** The engine defines the `gold` item (`currency: true`), so a chest or a creature's loot can hold
+  `{ item: 'gold', qty: 12 }` without the campaign defining anything: taken, it goes into the purse. Change its words
+  like any engine item (`gold: { description: '...' }`, as Ravensmoor does; the other fields stay). Shop stock cannot
+  hold gold (a shop is rejected for it); prices and quest rewards (`game.gainGold`) work on the purse directly.
+  Pitfalls: gold is only a purse amount when it is *taken* from a container or pile. `startingItems` and a scenario's
+  `items` put `{ item: 'gold' }` into the pack as an ordinary stack; use a scenario's `gold` field or `game.gainGold`
+  for the purse. And since the engine always has a currency item, the purse and its Gold line are always shown, even in a
+  campaign that never uses gold (a known limit).
 - **Item icons** name a picture from the engine's atlas of 144 icons or from a sheet of your own
   ([engine/content.md](engine/content.md#custom-items-and-their-icons), [engine/icons.md](engine/icons.md)). The icon
   ids of the atlas are the keys of `icons` in `engine/assets/icons/atlas.json`; `tests/ravensmoor/campaign.test.mjs` checks

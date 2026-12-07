@@ -185,7 +185,7 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [x] TODO-65 - Move the campaign validation checks into the engine
   - tests/campaign-checks.mjs lives in the repository's tests; a campaign outside it must copy it and change its engine import. Offer it from engine/index.js, if the design stays small.
   - Note: **Iteration note** The checks are now `engine/dev/campaign-checks.js`, offered as `await campaignChecks()` from engine/index.js. The API is async because a static export would make every game page fetch the module; the Node-only file system is `engine/dev/node-files.js` and the art check takes it as `files`. New `checkCampaign(campaign)` groups the problems by check (`art` is omitted outside Node without `{ files }`).
-- [ ] TODO-66 - Define the gold currency item in the engine
+- [x] TODO-66 - Define the gold currency item in the engine
   - Gold in chests and drops needs an item with `currency: true`, which only Ravensmoor defines; every campaign with gold loot has to copy it.
 - [ ] TODO-67 - List the art slot files an NPC, prop or building needs
   - The art check can only see that a folder has PNGs. A function in the engine that names the slot images (and sizes) an entry needs would allow exact checks, and the engine's content test could use it too.

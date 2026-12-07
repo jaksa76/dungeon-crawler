@@ -11,8 +11,9 @@ content book (Ravensmoor gives the torch a hint about the Undercrypt). Every ite
 ```
 
 `icon` is an id from the icon atlas: 120 item icons and 24 interface icons, listed in
-`art/engine/icons/sheets.json` and described in [icons.md](icons.md). Only eight items are
-defined so far, but an icon exists for every common item below them.
+`art/engine/icons/sheets.json` and described in [icons.md](icons.md). Ten items are
+defined so far, but an icon exists for every common item below them. One of them is `gold`: `currency: true`
+makes it go into the purse instead of the pack (see [behaviour.md](behaviour.md#merchants)), and campaigns need not define it.
 `stack` is how many fit in one slot (default 1). `use` is `{ hp, mp }` to restore; items
 without it cannot be used yet. The campaign's `startingItems` is what the player carries at the start.
 

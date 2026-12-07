@@ -7,6 +7,7 @@
 // `value` is what an item is worth: the loot generator spends a creature's budget on items by value (rules/generate-loot.js).
 // `drop` says whether and how often it is found that way: `false` never, a number its weight (default 1), or
 // { weight?, minLevel?, maxLevel? } the hero's levels it turns up at. An item without a `value` is never generated.
+// `currency: true` makes loot of it go into the purse (rules/economy.js) instead of the pack: `gold` is the engine's.
 export const items = {
   sword: { name: 'Sword', type: 'weapon', slot: 'weapon', damage: [6, 10], speed: 700, value: 40, icon: 'short-sword', description: 'A trusty steel blade, ready for the road.' },
   shield: { name: 'Shield', type: 'armour', slot: 'shield', defence: 2, value: 20, icon: 'round-shield', description: 'A round shield with a worn wooden face.' },
@@ -16,5 +17,6 @@ export const items = {
   torch: { name: 'Torch', type: 'tool', icon: 'torch', stack: 3, description: 'A pitch-soaked torch.' },
   scroll: { name: 'Scroll', type: 'document', value: 15, drop: false, icon: 'scroll', description: 'A rolled parchment covered in faded, hurried script.' },
   crystal: { name: 'Violet crystal', type: 'treasure', value: 25, drop: 0.5, icon: 'violet-crystal', stack: 5, description: 'A crystal that hums faintly when held, and glows in the dark.' },
+  gold: { name: 'Gold', type: 'currency', currency: true, icon: 'gold-coin', stack: 9999, value: 1, drop: false, description: 'A worn coin, good with any merchant.' },
   key: { name: 'Iron key', type: 'key', icon: 'iron-key', description: 'A small iron key with a worn bow. It must open something.' },
 };
