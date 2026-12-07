@@ -66,6 +66,10 @@ section and starts the creatures over. Autosave is off while it runs, so half-lo
 Load screen uses it. Dying does not: the hero returns to the village's starting point with full health,
 keeping what they carry, the creatures start over, and nothing is saved.
 
+Debugging: `?scenario=<name>` (or a scenario as JSON) starts the game from a scenario built from a checkpoint (see
+[bots.md](bots.md#scenarios-from-checkpoints)). The built state is loaded like a save, then played without saving (as with
+`?level=`): no slot is read or written, and the Settings screen's "main menu" drops the parameter.
+
 ## Renames and edits
 
 - Entities may carry an `id` (unique in a level). A container is saved under it, so moving the chest in the level

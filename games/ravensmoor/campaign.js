@@ -30,4 +30,6 @@ export const campaign = {
   progression: { pointsPerLevel: 2, maxLevel: 10 },
   // Loot: the engine's budgets (docs/engine/progression.md); the Undercrypt pays what the engine says.
   loot: {},
+  // Opt-in (not hidden): ?scenario=<name> in the page's URL starts from one of scenarios.js (docs/engine/bots.md). Fetched only then.
+  devTools: () => import('./dev.js'),
 };

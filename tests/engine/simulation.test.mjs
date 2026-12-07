@@ -4,7 +4,7 @@ import { createRng } from '../../engine/core/rng.js';
 import { createSession } from '../../engine/core/session.js';
 import { createSimulation, prepareCampaign } from '../../engine/sim/simulation.js';
 import { runBot, runBots, toCsv, compareReports, MEASURES } from '../../engine/sim/runner.js';
-import { campaign } from '../support.mjs';
+import { campaign, ravensmoorScenario } from '../support.mjs';
 import { scenarios } from '../../games/ravensmoor/scenarios.js';
 import fighter from '../../tools/bots/fighter.mjs';
 import explorer from '../../tools/bots/explorer.mjs';
@@ -40,7 +40,7 @@ test('a session plays without a screen: moves, walls and passages', () => {
 });
 
 test('the same seed and bot play the same run; another seed plays another', async () => {
-  const play = seed => runBot({ campaign, bot: fighter, seed, scenario: scenarios.undercrypt, maxMs: 120_000 });
+  const play = async seed => runBot({ campaign, bot: fighter, seed, scenario: await ravensmoorScenario('undercrypt'), maxMs: 120_000 });
   const [a, b, c] = [await play(5), await play(5), await play(6)];
   assert.deepEqual(a, b);
   assert.notDeepEqual(a.curve, c.curve);
@@ -78,7 +78,7 @@ test('a scenario places the hero, gives and equips items and spawns creatures', 
 });
 
 test('a scenario starts from a save, which survives the round trip', async () => {
-  const first = await createSimulation({ campaign, scenario: scenarios.undercrypt });
+  const first = await createSimulation({ campaign, scenario: await ravensmoorScenario('undercrypt') });
   first.forward(); first.forward();
   const save = first.snapshot();
   const second = await createSimulation({ campaign, scenario: { save } });
@@ -132,15 +132,15 @@ test('the example bots play to the end and the fighter wins a duel', async () =>
   const report = await runBots({ campaign, bot: fighter, runs: 20, scenario: scenarios['snake-duel'] });
   assert.ok(report.summary.winRate >= 0.9, `the armed hero beats one snake (won ${report.summary.winRate})`);
   for (const bot of [explorer, randomWalker]) {
-    const run = await runBot({ campaign, bot, seed: 3, scenario: scenarios.undercrypt, maxMs: 60_000 });
+    const run = await runBot({ campaign, bot, seed: 3, scenario: await ravensmoorScenario('undercrypt'), maxMs: 60_000 });
     assert.ok(['won', 'dead', 'timeout'].includes(run.outcome));
     assert.ok(run.time > 0);
   }
 });
 
 test('reports summarise runs, write CSV and compare', async () => {
-  const a = await runBots({ campaign, bot: fighter, runs: 4, scenario: scenarios.undercrypt, maxMs: 60_000, sampleMs: 5000 });
-  const b = await runBots({ campaign, bot: fighter, runs: 4, seed: 50, scenario: scenarios.undercrypt, maxMs: 60_000, sampleMs: 5000 });
+  const a = await runBots({ campaign, bot: fighter, runs: 4, scenario: await ravensmoorScenario('undercrypt'), maxMs: 60_000, sampleMs: 5000 });
+  const b = await runBots({ campaign, bot: fighter, runs: 4, seed: 50, scenario: await ravensmoorScenario('undercrypt'), maxMs: 60_000, sampleMs: 5000 });
   assert.equal(a.summary.runs, 4);
   assert.equal(Object.values(a.summary.outcomes).reduce((x, y) => x + y, 0), 4);
   assert.ok(a.summary.measures.kills.mean > 0);

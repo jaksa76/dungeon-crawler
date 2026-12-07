@@ -14,3 +14,16 @@ export const campaignWorld = () => createWorld({ levels, books });
 export const artFile = (entry, file) => new URL(file, entry.assets);
 // The ids a book (engine or campaign) defines itself.
 export const own = (book, kind) => Object.keys(book[kind]);
+
+// A named scenario of Ravensmoor's scenarios.js ready to run, its checkpoint played in memory (once per process), with the
+// rules checked: pass the result to runBot, runBots or createSimulation as `scenario`.
+import { createScenario, checkpointsFrom } from '../engine/index.js';
+import { scenarios, rules } from '../games/ravensmoor/scenarios.js';
+import { milestones } from '../games/ravensmoor/milestones.js';
+
+const checkpoint = checkpointsFrom(milestones), saves = new Map();
+export const ravensmoorCheckpoint = (id, options) => {
+  if (!saves.has(id)) saves.set(id, checkpoint(id, options));
+  return saves.get(id);
+};
+export const ravensmoorScenario = async name => (await createScenario({ campaign, scenario: scenarios[name], rules, checkpoint: ravensmoorCheckpoint, name })).scenario;

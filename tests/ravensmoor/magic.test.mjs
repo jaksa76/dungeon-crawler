@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runBots } from '../../engine/sim/runner.js';
 import { createSimulation } from '../../engine/sim/simulation.js';
-import { campaign, levels, books } from '../support.mjs';
+import { campaign, levels, books, ravensmoorScenario } from '../support.mjs';
 import { scenarios } from '../../games/ravensmoor/scenarios.js';
 import fighter from '../../tools/bots/fighter.mjs';
 import caster from '../../tools/bots/caster.mjs';
@@ -51,7 +51,7 @@ test('some creatures resist a kind of magic, so the right spell matters', async 
 });
 
 test('a bot that casts kills more than one that does not, with the same seeds', async () => {
-  const run = bot => runBots({ campaign, bot, runs: 40, scenario: scenarios.undercrypt, maxMs: 180_000 });
+  const run = async bot => runBots({ campaign, bot, runs: 40, scenario: await ravensmoorScenario('undercrypt'), maxMs: 180_000 });
   const [plain, magic] = [await run(fighter), await run(caster)];
   assert.ok(magic.summary.measures.kills.mean > plain.summary.measures.kills.mean, `${magic.summary.measures.kills.mean} against ${plain.summary.measures.kills.mean}`);
 });

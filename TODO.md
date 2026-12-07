@@ -151,10 +151,14 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - Note: Review found the checkpoint rebuild was not safe for two builds at once and the tests left temp folders; both fixed. Planning with the engine's lethality measured first would have shown the need for hit and run at once.
   - Note: _Posted by microfactory implement-next._
 
-- [ ] TODO-50 - Scenario builder from checkpoints
+- [x] TODO-50 - Scenario builder from checkpoints
   - As a campaign designer, I want to start a test or a play session from a checkpoint (TODO-49) with a few changes (level, gold, items, flags, position), so I can test a specific situation without replaying everything before it.
   - Generated states are checked against consistency rules a real state always obeys: quest stage matches its flags, a unique item is not in two places, a defeated boss's loot is not still in its container. The campaign supplies the rules.
   - Usable from tests, from bots and in the browser (e.g. a dev-only URL parameter or menu that loads a scenario). Replaces the hand-built setups in games/ravensmoor/scenarios.js where they overlap.
+  - Note: **Iteration note**
+  - Note: Scenarios take `from` (a milestone id) plus level, place, hero level, gold, items, removed items, `loot` (containers emptied into the pack) and flags, applied through the live game and checked against the campaign's `rules`; `?scenario=` works in the browser for campaigns that define `devTools` (not hidden), plays without saving, and every field is validated because it can come from a URL. The walkthrough runner and tactics moved from tools/bots/ into engine/sim/ because the browser must play checkpoints itself and campaigns may not import tools/. The story's "defeated boss's loot not still in its container" has no literal case in Ravensmoor (the seal is only reachable after the warden dies), so it is covered by "the seal exists until returned and is gone after" plus "the reliquary opens only once the warden is dead". Quest stages cannot be set directly: start from the checkpoint where the stage holds.
+  - Note: Review found the quest rule rejected a real state (the stranger gives the horn on first talk, before the offer, so a declined offer has the horn with the quest not started); the rules now follow the stranger's own state, and a test plays the declined offer. Writing each rule down against a play-through of the real game's branches (declined offers, dropped quest items) first would have caught it. Creature-droppable gear is not covered by the one-of-a-kind rule, since a second copy can be real.
+  - Note: _Posted by microfactory implement-next._
 - [ ] TODO-58 - Fix the wrong test paths in the docs
   - They name tests/<name>.test.mjs but the files are in tests/engine/ or tests/ravensmoor/: docs/engine/interaction.md, docs/engine/inventory.md, docs/engine/icons.md, docs/ravensmoor/snake.md and docs/ravensmoor/undercrypt.md.
 - [ ] TODO-59 - Fix the poison damage message ("The poisoned hurts you for 1.")
@@ -183,6 +187,10 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - The art check can only see that a folder has PNGs. A function in the engine that names the slot images (and sizes) an entry needs would allow exact checks, and the engine's content test could use it too.
 - [ ] TODO-68 - Give the forest level an entry point
   - Nothing leads to the Ravensmoor forest level except ?level=forest, so the map check reports it as unreachable (tests/ravensmoor/validation.test.mjs lists it on purpose).
+- [ ] TODO-69 - Show a long engine error message in full on the error screen
+  - Note: a multi-line message (for example a refused ?scenario= listing several rules) is cut off at the bottom of the "Something went wrong" box; the page's status line has the whole text.
+- [ ] TODO-70 - Make the error screen's Reload not repeat a bad URL parameter
+  - Note: Reload reloads the same URL, so a bad `?scenario=` (or `?level=`) fails again; offer the main menu (the URL without those parameters) as well.
 
 ## Environments
 

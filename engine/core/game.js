@@ -51,12 +51,17 @@ export async function startGame(options) {
   // The game's own credits (`credits`: [{ title, text }]), then the engine's (ui/credits.js): the main menu and the game show them.
   const title = options.title ?? 'Dungeon', creditList = creditEntries({ title, credits: options.credits });
   const screen = createTitleScreen({ stage, title, creditList, ...options.menu });
-  try { const game = await runGame(options, screen, stage, creditList); screen.close(); return game; }
+  try {
+    // Debugging aid: ?scenario=<name> starts from a scenario of the campaign (engine/sim/scenario.js); without it nothing of that is loaded.
+    const asked = new URLSearchParams(location.search).get('scenario');
+    const scenarioStart = asked ? await (await import('../sim/scenario.js')).scenarioSave(options, asked) : null;
+    const game = await runGame({ ...options, scenarioStart }, screen, stage, creditList); screen.close(); return game;
+  }
   catch (error) { screen.fail(error.message); throw error; }
 }
 
 async function runGame({ levels, start, worldMap, content = [], startingItems = [], respawn = { level: start },
-  status, keyHelp = null, inventorySize = 48, inventoryColumns = 8,
+  status, keyHelp = null, scenarioStart = null, inventorySize = 48, inventoryColumns = 8,
   heroAttributes = { strength: 6, vitality: 6, intellect: 4, agility: 5 },
   // What the hero fights with bare-handed: { name, damage: [min, max], speed, damageType } (rules/combat.js FISTS).
   unarmed = FISTS,
@@ -116,8 +121,8 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
   bindings.onChange(showKeys);
   showKeys();
   navigator.keyboard?.getLayoutMap?.().then(layout => bindings.setLayout(layout)).catch(() => {}); // Chromium: what is printed on the keys
-  const persistent = !params.has('level');
-  let slot = params.get('slot') ?? 'slot-1', saved = null, creation = null;
+  const persistent = !params.has('level') && !scenarioStart; // a level to try or a scenario is played without saving
+  let slot = params.get('slot') ?? 'slot-1', saved = scenarioStart, creation = null;
   const newHero = () => (characterCreation
     ? screen.character({ base: heroAttributes, points: characterCreation.points ?? 4, derive: attrs => deriveStats(attrs, { weapon: unarmed }) })
     : Promise.resolve({}));
@@ -281,7 +286,7 @@ async function runGame({ levels, start, worldMap, content = [], startingItems = 
     if (persistent && (transitioning || loading)) return { ok: false, message: 'Wait until you arrive, then leave.' };
     if (persistent && !save()) return { ok: false, message: 'Your progress could not be saved, so the game stays open.' };
     const url = new URL(location.href);
-    for (const key of ['new', 'slot', 'level']) url.searchParams.delete(key);
+    for (const key of ['new', 'slot', 'level', 'scenario']) url.searchParams.delete(key);
     fade.out(() => location.assign(url.href));
     return { ok: true };
   }

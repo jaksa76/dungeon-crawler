@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { runBots } from '../../engine/sim/runner.js';
 import { levelFor, resolveProgression } from '../../engine/rules/progression.js';
 import { createMonster } from '../../engine/rules/stats.js';
-import { campaign, levels, books } from '../support.mjs';
+import { campaign, levels, books, ravensmoorScenario } from '../support.mjs';
 import { scenarios } from '../../games/ravensmoor/scenarios.js';
 import fighter from '../../tools/bots/fighter.mjs';
 
-const report = await runBots({ campaign, bot: fighter, runs: 30, scenario: scenarios['undercrypt-geared'], maxMs: 180_000 });
+const report = await runBots({ campaign, bot: fighter, runs: 30, scenario: await ravensmoorScenario('undercrypt-geared'), maxMs: 180_000 });
 const { summary } = report;
 const xpOf = kind => createMonster(books.monsters, kind, {}).xp;
 

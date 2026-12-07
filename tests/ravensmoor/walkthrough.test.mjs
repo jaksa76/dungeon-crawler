@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createSimulation } from '../../engine/index.js';
 import { campaign } from '../../games/ravensmoor/campaign.js';
 import { milestones } from '../../games/ravensmoor/milestones.js';
-import { playMilestones, buildCheckpoints, loadCheckpoint, fingerprint, MilestoneError } from '../../tools/bots/walkthrough.mjs';
+import { checkpointsFrom, playMilestones, buildCheckpoints, loadCheckpoint, fingerprint, MilestoneError } from '../../tools/bots/walkthrough.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const campaignDir = path.join(ROOT, 'games', 'ravensmoor');
@@ -70,4 +70,13 @@ test('a change that breaks progression fails the run and names the milestone it 
   assert.match(error.message, /Milestone 5 of 9 not reached: "has the warden's key"/);
   assert.match(error.message, /"dungeon" at \(\d+, \d+\)/);
   assert.deepEqual(reached, ['accepted-quest', 'supplied', 'in-undercrypt', 'crypt-gate-open']);
+});
+
+test('a checkpoint can be played in memory, stopping at its milestone', async () => {
+  const checkpoint = checkpointsFrom(milestones);
+  const save = await checkpoint('supplied', { campaign });
+  const sim = await createSimulation({ campaign, scenario: { save } });
+  assert.equal(sim.equipment.worn.weapon, 'rusty-sword');
+  assert.equal(sim.level, 'village', 'not yet at the next milestone, in the Undercrypt');
+  await assert.rejects(checkpoint('nowhere', { campaign }), /no milestone "nowhere"/);
 });

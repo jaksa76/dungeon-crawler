@@ -11,7 +11,9 @@
 //   --campaign <path>   the campaign module (default games/ravensmoor/campaign.js); it exports `campaign`, and may
 //                       export `scenarios` from <campaign dir>/scenarios.js
 //   --bot <name|path>   an example bot from tools/bots/ (random-walker, explorer, fighter, caster) or a module of your own
-//   --scenario <name|path>  a scenario from the campaign's scenarios.js, or a .json/.mjs file (its default export)
+//   --scenario <name|path>  a scenario from the campaign's scenarios.js, or a .json/.mjs file (its default export). One with
+//                       `from: '<milestone id>'` starts from that checkpoint (.checkpoints/, built on demand); the state is
+//                       checked against the campaign's `rules` and refused if a real game cannot reach it
 //   --level <id>, --at x,z,dir   start here instead (on top of the scenario)
 //   --runs <n> (100), --seed <n> (1): run i uses seed + i
 //   --max-time <s> (600): a run that lasts longer is a timeout
@@ -25,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { runBots, toCsv, compareReports, MEASURES } from '../engine/sim/runner.js';
+import { createScenario } from '../engine/sim/scenario.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -96,6 +99,18 @@ if (opts.scenario) {
 }
 if (opts.level) scenario = { ...scenario, level: opts.level, at: undefined };
 if (opts.at) { const [x, z, dir = 0] = opts.at.split(',').map(Number); scenario = { ...scenario, at: { x, z, dir } }; }
+// A scenario that starts from a checkpoint (`from`) gets it from .checkpoints/ (rebuilt when stale), and every scenario is checked
+// against the campaign's rules (scenarios.js, `rules`): a state a real game cannot reach is refused, naming the rule.
+{
+  const dir = path.dirname(campaignFile), named = path.join(dir, 'scenarios.js'), made = path.join(dir, 'milestones.js');
+  const rules = fs.existsSync(named) ? ((await load(named)).rules ?? []) : [];
+  const milestones = fs.existsSync(made) ? (await load(made)).milestones : null;
+  if (scenario.from && !milestones) usage(`the scenario starts from checkpoint "${scenario.from}" but the campaign has no milestones.js`);
+  const { loadCheckpoint } = await import('./bots/walkthrough.mjs');
+  const checkpoint = (id, { seed }) => loadCheckpoint(id, { campaign, milestones, campaignDir: dir, dir: path.join(ROOT, '.checkpoints', campaign.saveKey ?? path.basename(dir)), seed });
+  try { scenario = (await createScenario({ campaign, scenario, rules, checkpoint, name: opts.scenario ?? '' })).scenario; }
+  catch (error) { console.error(error.message); process.exit(1); }
+}
 const botOptions = Object.fromEntries(opts.option.map(o => { const [k, v] = o.split('='); return [k, v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v]; }));
 
 const runs = Number(opts.runs), started = Date.now();

@@ -20,7 +20,7 @@ docs/           engine/, ravensmoor/, art/, experiments/
 
 Serve the repository root with any static server (`python3 -m http.server 8000`) and open `/`, or
 `/games/ravensmoor/`. `?level=dungeon` jumps to a level without saving; `?new` starts over; `?seed=7` makes chance
-repeatable.
+repeatable; `?scenario=undercrypt-geared` (a campaign opts in with `devTools`) starts from a scenario built from a checkpoint with a few changes, without saving (see [docs/engine/bots.md](docs/engine/bots.md#scenarios-from-checkpoints)).
 
 Bots play the game without a screen, for balancing: `node tools/play.mjs --bot fighter --scenario undercrypt --runs 200`
 (see [docs/engine/bots.md](docs/engine/bots.md)).

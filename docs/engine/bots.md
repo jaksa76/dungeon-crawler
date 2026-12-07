@@ -23,7 +23,8 @@ Its options are listed at the top of `tools/play.mjs`. There is nothing to insta
 | `engine/sim/observe.js` | What a bot can see, as plain data. |
 | `engine/sim/runner.js` | `runBot`, `runBots`: run a bot many times and measure it; `summarise`, `toCsv`, `compareReports`. |
 | `tools/play.mjs` | The command line. |
-| `tools/bots/` | Example bots: `random-walker`, `explorer`, `fighter`, `caster`, and their shared `tactics.mjs`; `walkthrough.mjs` plays a whole campaign (below). |
+| `tools/bots/` | Example bots: `random-walker`, `explorer`, `fighter`, `caster`; `walkthrough.mjs` writes and reads checkpoint files for the whole-campaign bot (below). Their shared pieces of play (`tactics.mjs`) and the walkthrough runner itself are in `engine/sim/` (`tactics.js`, `playthrough.js`), so a browser can run them too. |
+| `engine/sim/scenario.js` | `createScenario`: a scenario from a checkpoint with changes, checked against the campaign's rules (below). |
 | `games/<campaign>/milestones.js` | A campaign's main quest as milestones for the walkthrough. |
 | `games/<campaign>/scenarios.js` | A campaign's named starting points for bots (`--scenario undercrypt`). |
 
@@ -118,9 +119,12 @@ Where and how a run starts. All fields are optional:
 ```js
 {
   save,                         // a snapshot (sim.snapshot(), or a game save) to start from; the rest applies on top
-  level: 'dungeon', at: { x: 1, z: 1, dir: 2 },
-  hero: { name, spent: { strength: 2 }, hp, mp },  // points spent at character creation; current hp and mp
+  from: 'has-warden-key',       // or: a milestone id, start from its checkpoint (see "Scenarios from checkpoints")
+  level: 'dungeon', at: { x: 1, z: 1, dir: 2 },    // with a save on another level, the hero is moved there
+  hero: { name, spent: { strength: 2 }, level: 5, hp, mp },  // points spent at character creation; a level to reach (never lowers); current hp and mp
+  gold: 120,                    // the purse is set to this
   items: [{ item: 'health-potion', qty: 2 }],      // added to the pack
+  remove: [{ item: 'torch' }],  // taken out of the pack (an error if it is not there)
   equip: ['iron-sword'],        // worn (taken from the pack, or given)
   clear: true,                  // remove the level's own creatures first
   spawn: [{ kind: 'snake', id: 'duel', x: 1, z: 3, dir: 0 }],
@@ -132,12 +136,86 @@ Where and how a run starts. All fields are optional:
 
 A campaign keeps its named ones in `games/<campaign>/scenarios.js` (`export const scenarios = { ... }`). Ravensmoor
 has `start`, `undercrypt` (the crypt as a player first enters it, with the village chest's rusty sword and potions),
-`undercrypt-geared` (the same with the mace, shield, mail and helmet Ravensmoor hides), `undercrypt-unarmed` and `snake-duel`. `--scenario` also takes a `.json` or `.mjs` file.
+`undercrypt-geared` (the same with the mace, shield, mail and helmet Ravensmoor hides), `undercrypt-unarmed`, `warden-fight`
+(a starting point only: level 6, geared, beyond the warded gate; the fighter bot wanders off and dies elsewhere, so use it with a
+bot or test that goes for the warden) and `snake-duel`. `--scenario` also takes a `.json` or `.mjs` file.
+
+### Scenarios from checkpoints
+
+A hand-built setup (a list of items, flags and a place) drifts from the real game when the game changes. A scenario can instead
+start from a **checkpoint**, the game as the walkthrough bot has it at a milestone (below), and change a few things on top:
+
+```js
+// games/<campaign>/scenarios.js
+'undercrypt-geared': { from: 'in-undercrypt', equip: ['iron-mace', 'iron-shield', 'rusty-mail', 'iron-helmet'] },
+'warden-fight':      { from: 'seal-gate-open', hero: { level: 6 }, gold: 120, items: [{ item: 'health-potion', qty: 3 }] },
+```
+
+The changes are made through the live game (the same code that applies any scenario, on top of the loaded save), not by editing
+the save's JSON, so what the engine guarantees still holds: items must fit the pack, gear must be wearable, the place must be a
+floor tile, and a hero cannot be lowered in level. `hero.level` gives the experience for that level (and the unspent points).
+Quest stages are not a field: set them by starting from the checkpoint where they hold. Every field is checked before use: a wrong
+type, an unknown key, an item or spell the campaign does not have, or an `at` on a creature is an error naming the key (this
+matters because the scenario can come from a URL). `loot: ['dungeon:crypt-hoard']` makes the hero have opened a container (by
+its key, `level:id` or `level:x,z,side`) and put everything in it in the pack, so gear a scenario hands over is not also still
+in its container; it works for containers with fixed `contents` only.
+
+**What the replaced scenarios now include.** `undercrypt` and `undercrypt-geared` start from the `in-undercrypt` checkpoint, so
+the hero also has the quest taken (stage `search`), the Raven horn, the firebolt spell known, and the village chest's whole
+contents (rusty sword worn, a torch, health and mana potions); the geared one also holds the emptied crate's rusty mail and the
+hoard's flame sword, mending scroll and two more health potions in the pack, and the rusty sword spare. `undercrypt-unarmed` starts
+from `accepted-quest` moved to the Undercrypt: quest taken and horn, but no chest. The fighter's results are the same as before
+(30 runs, seeds 1 to 30: 8.07 kills a run, `undercrypt`).
+
+**Consistency rules.** A state a real game cannot reach would make a test pass or fail for the wrong reason, so the campaign
+exports `rules` from `scenarios.js`:
+
+```js
+export const rules = [
+  { id: 'seal-in-one-place', name: 'the Raven Seal is in one place',
+    check(sim) { /* return a string (or a list of strings) per problem, nothing when it is fine */ } },
+];
+```
+
+`check` reads the simulation (`sim.session` for flags, quests, containers, piles and the world). Ravensmoor's rules:
+
+- `quest-matches-flags`: the Raven Seal quest is completed exactly when the flag `ravensmoor:seal-returned` is set.
+- `horn-given-by-stranger`: the Raven horn exists only if the hooded stranger has given it, and a started quest means he has spoken
+  (he hands over the horn on the first talk, before his offer, so a horn with the quest not started is a declined offer and is fine).
+- `one-of-a-kind-items`: every item the levels place exactly once, one at a time, that creatures can never drop (no value or
+  `drop: false`: the Raven Seal, the warden's key, the mithril mail, the Raven amulet) is in at most one place: the pack, the worn
+  gear, an opened container, the floor, or the container that has not been opened yet. Gear creatures can drop (the iron mace, the
+  rusty mail) is not covered, because a second copy can be real.
+- `seal-exists-until-returned`: while the quest is not completed the Raven Seal exists somewhere (else it cannot be finished), and
+  once it is completed it is nowhere, the reliquary opened and empty.
+- `warden-guards-seal`: the reliquary has not been opened, and the hero does not hold the seal, while the Seal Warden is alive.
+
+A scenario that breaks them is refused with a `ScenarioError` naming each rule:
+`The scenario "x" is not a state the game can reach. It breaks:` then `- one-of-a-kind-items (each one-of-a-kind item the levels place once
+is in one place): there is one Raven Seal and the state has 2: 1 in the pack, 1 in its unopened container seal-reliquary`.
+Write a test that runs the rules on every checkpoint (`tests/ravensmoor/scenarios.test.mjs`) so they cannot claim more than a
+real game obeys.
+
+`createScenario({ campaign, scenario, rules, checkpoint, seed, name })` (exported from the engine) resolves `from` with
+`checkpoint(id, { campaign, seed })`, builds the state once, checks the rules, and returns `{ scenario, sim }`: `scenario` has
+the checkpoint as its `save`, ready for `runBot`, `runBots` or `createSimulation`. `checkpointsFrom(milestones)` is a
+`checkpoint` that plays the walkthrough in memory up to the milestone (24 ms to the start of the Undercrypt, about 0.4 to 0.5 s to a late milestone, in Node; tests use it, see `ravensmoorScenario` in
+`tests/support.mjs`), and `loadCheckpoint` (below) one that reads `.checkpoints/`, which `node tools/play.mjs --scenario <name>`
+uses for any scenario with `from`; it also checks every scenario against the rules and exits with the message when one breaks them.
+
+**In the browser**: `?scenario=undercrypt-geared` starts the game from that scenario, or `?scenario={"from":"has-warden-key","gold":300}`
+with the scenario as JSON. There are no checkpoint files in a browser, so the page plays the milestones in memory up to the
+one named (up to about half a second in Node, a little more in a browser), applies the changes, checks the rules (a refused state is shown on the error screen with the
+rules named) and starts. It plays without saving, as `?level=` does, and leaving for the main menu drops the parameter. The
+parameter is not hidden: it works on any page whose campaign defines `devTools: () => import('./dev.js')` (`{ scenarios, rules,
+milestones }`), and a campaign that does not define it refuses it with a message. A normal page load without the
+parameter fetches no scenario or milestone file, and the parameter changes nothing
+about saves.
 
 ## Playing the whole campaign
 
 A scenario starts a bot part-way; the **walkthrough** plays the main quest from a new game to the ending, so a change that
-breaks progression (a key behind its own door, a renamed flag) fails a test. It is in `tools/bots/walkthrough.mjs`.
+breaks progression (a key behind its own door, a renamed flag) fails a test. It is in `engine/sim/playthrough.js` (no file access, so a browser can run it); `tools/bots/walkthrough.mjs` adds the checkpoint files.
 
 The campaign declares its **milestones** in `games/<campaign>/milestones.js` (`export const milestones = [...]`), in order:
 
@@ -147,9 +225,9 @@ The campaign declares its **milestones** in `games/<campaign>/milestones.js` (`e
   play(sim, p) { p.ensureLevel('dungeon', door); p.loot({ x: 11, z: 1 }, 1, 'the lockbox'); } }   // how to get there from the last one
 ```
 
-`playMilestones({ campaign, milestones, seed, onMilestone })` plays them on one simulation (`respawn` on: a hero who dies wakes
+`playMilestones({ campaign, milestones, seed, onMilestone, upTo })` (engine; `upTo`: stop after that milestone id) plays them on one simulation (`respawn` on: a hero who dies wakes
 at the respawn point, and the milestone's `play` runs again, as a player would try again; after 8 deaths it gives up). After
-each milestone it checks `reached` and calls `onMilestone(milestone, snapshot, sim)`. The helpers `p`, each throwing an
+each milestone it checks `reached` and calls `onMilestone(milestone, snapshot, sim)`. The helpers `p` (`milestoneHelpers(sim)`), each throwing an
 `Error` with a plain reason when it cannot: `goTo({ x, z }, { within, except })` (outruns creatures, fights the ones that
 come close by hit and run), `kill(id)` (hit and run), `brawl()` (fight what is adjacent), `useAt({ x, z }, dir)` (stand there,
 face a direction, use; returns the open container), `loot(at, dir, what)` (the same, then take everything), `wear(...itemIds)`,
@@ -164,7 +242,7 @@ second; seed 1, and any of seeds 1 to 40 reaches the ending).
 
 **Checkpoints.** Each milestone's save is written as `.checkpoints/<campaign>/<milestone id>.json`
 (`{ milestone, fingerprint, seed, save }`; git-ignored, so generated, never committed). The fingerprint is a hash of every `.js`, `.mjs` and
-`.json` file in `engine/`, `tools/bots/` (the walkthrough and `tactics.mjs` included) and the campaign's folder (levels, content,
+`.json` file in `engine/` (the runner and the tactics included), `tools/bots/` and the campaign's folder (levels, content,
 milestones, scenarios; not `assets`), so any change to them makes every checkpoint stale:
 `loadCheckpoint(id, { campaign, milestones, campaignDir, dir, seed })` replays the campaign and rebuilds them all when the file
 is missing or stale, so a checkpoint is always reachable by construction. A rebuild is written to a temporary folder and swapped in, so two builds at

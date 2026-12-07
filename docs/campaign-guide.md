@@ -113,6 +113,7 @@ python3 -m http.server 8000
 `?level=crossroads` skips the main menu and plays that level without saving, which is how you test a level. Without it
 the page opens on the main menu: New game, choose a name, begin. Other parameters: `?new` starts afresh, `?seed=7`
 makes chance repeatable (combat, loot), `?slot=` picks a save slot ([engine/persistence.md](engine/persistence.md)).
+`?scenario=<name>` (works wherever the campaign defines `devTools`) starts from one of your `scenarios.js` (see section 10).
 
 You should see the walls of a small square, a night sky and the guard standing against the far wall. Walk with W, A, S, D
 and the arrows, Space uses what you face ([engine/interaction.md](engine/interaction.md)).
@@ -562,6 +563,24 @@ export const scenarios = {
 node tools/play.mjs --campaign games/hollow/campaign.js --bot fighter --scenario cellar --runs 20 --quiet
 ```
 
+A scenario can also start from a checkpoint of the whole-campaign bot (below) with a few changes, and the campaign can
+say which states a real game never reaches:
+
+```js
+export const scenarios = {
+  'cellar-geared': { from: 'found-the-key', hero: { level: 3 }, gold: 50, items: [{ item: 'iron-sword' }], equip: ['iron-sword'] },
+};
+// rules a state must obey; a scenario that breaks one is refused, naming it
+export const rules = [
+  { id: 'key-in-one-place', name: 'the cellar key is in one place', check: sim => sim.inventory.count('key') > 1 ? 'two keys' : null },
+];
+```
+
+`from` is a milestone id; the fields are `level`, `at`, `hero.level`, `gold`, `items`, `remove`, `equip`, `flags`
+([engine/bots.md](engine/bots.md#scenarios-from-checkpoints)). For the browser, give the campaign
+`devTools: () => import('./dev.js')` where `dev.js` re-exports `scenarios`, `rules` and `milestones`; then
+`?scenario=cellar-geared` starts the game there (nothing is saved; the page is not otherwise protected).
+
 This plays the cellar twenty times and reports how often the hero wins, how much damage it takes and what it finds. The
 example bots are `random-walker`, `explorer`, `fighter` and `caster`; `--bot ./my-bot.mjs` runs one of your own. Use bots for
 two things: balance (the numbers change when you change a creature or an item) and *reachability* (an `explorer` run that
@@ -690,6 +709,5 @@ as unreachable and the test lists that one problem on purpose. A campaign that w
 - A campaign's tools: the art tools (`tools/`) know one campaign, Ravensmoor ([engine/content.md](engine/content.md#not-yet)).
 - A way to see a level as a top-down map without walking it is planned, not available. For now the minimap in the HUD and
   `sim.map()` are what exist.
-- Starting a session from a checkpoint with a few changes (level, gold, items, flags, position) is planned. Checkpoints exist
-  (see Playing without a screen), but today you start from one as it is: `createSimulation({ scenario: { save } })`.
+- Quest stages cannot be set by a scenario (`quests` is not a field): start from the checkpoint where the stage holds.
 - A dialogue that is only reached from an `interact` method is invisible to the checks until it is passed in by hand.

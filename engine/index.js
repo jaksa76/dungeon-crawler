@@ -8,6 +8,8 @@ export { examine, container, restore, door } from './rules/behaviours.js';
 
 // Playing without a screen, for bots and balancing (see docs/engine/bots.md).
 export { createSimulation } from './sim/simulation.js';
+export { playMilestones, checkpointsFrom, MilestoneError, milestoneHelpers } from './sim/playthrough.js';
+export { createScenario, checkRules, ScenarioError } from './sim/scenario.js';
 export { runBot, runBots, summarise, toCsv, compareReports } from './sim/runner.js';
 export { createRng } from './core/rng.js';
 
