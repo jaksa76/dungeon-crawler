@@ -234,3 +234,39 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 
 - [ ] TODO-75 - Give the cave and catacomb sample levels a longer view
   - Note: Their levels still use the default view `maxDepth` of 3, so the far walls are not drawn (the castle and sewer samples set `view: { maxDepth: 6 }`). Set it where the layout is long enough to show, and check the art slots the deeper view needs. Do it together with the redraws (TODO-71, TODO-72), since the new art must cover those depths.
+
+## Village facades
+
+*New wall types for the town environment (Ravensmoor's Old Quarter and Greybridge), painted with Codex's image tool (the pixel-art skill) at the slot sizes `artSlots()` lists, with a placement in a sample level and a screenshot on both layouts. The first four are blocked tiles that show scenery beyond them.*
+
+- [ ] TODO-76 - Facade: Parapet over the valley
+  - As a player, I want a low stone parapet at the edge of the quarter that I can see over, so the village feels set in a landscape and I cannot walk off its edge.
+  - Note: Start from experiment 1's `parapet.png` (a waist-high stone wall with a flat capstone, `experiments/game-1/`), but paint it for the engine's wall slots with a transparent upper half. First check that the town environment draws its backdrop (hills, castle, waterfall, moon) through a transparent wall (the forest's thicket tiles do this with billboards); if it does not, that engine change is part of this story. Give it a `blockMessage`, use it on the north edge of the Old Quarter or a terrace, and make sure the minimap and the map viewer treat it as a wall.
+
+- [ ] TODO-77 - Facade: Iron fence and garden
+  - As a player, I want a wrought-iron fence or railed gate with a garden, orchard or churchyard behind it, so a street shows life I can see but not enter.
+  - Note: See-through like TODO-76 (transparent between the bars), with the garden painted behind the bars in the wall art itself, since the engine's backdrop is one panorama for the whole level. A variant with a closed gate fits a door-like tile. Give it a `blockMessage` ("The gate is locked.") and place it in the Old Quarter.
+
+- [ ] TODO-78 - Facade: Quay wall and river
+  - As a player, I want a low riverbank wall with water, reeds and a boat beyond it in Greybridge, so the river market has a river.
+  - Note: See-through like TODO-76, with the water painted beyond the wall. Greybridge's river is only implied by the name and its backdrop now. Place it along one side of the market, and check it against the market's backdrop (`games/ravensmoor/assets/greybridge-backdrop.png`) so the two agree.
+
+- [ ] TODO-79 - Facade: Closed gate with a road beyond
+  - As a player, I want a barred gate or portcullis arch that shows an alley or road beyond it, so a dead end hints at more town.
+  - Note: See-through like TODO-76, but a heavier look than TODO-77: an arch in dressed stone with a portcullis or a heavy barred door and a lit street behind it. Give it a `blockMessage` and use it at the end of a street in the market.
+
+- [ ] TODO-80 - Facade: Tavern
+  - As a player, I want an inn with a hanging sign and lit windows, so the village has a social hub.
+  - Note: A solid facade like `house-a` and `shop-smith`: a door variant (`tavern-door`) and a plain one, with the sign painted into the wall art. It can host a second merchant or quest-giver later; this story is only the facade and a place for it in a level.
+
+- [ ] TODO-81 - Facade: Chapel
+  - As a player, I want a small chapel or shrine facade with a bell gable and a door, so the village has a place of worship.
+  - Note: A solid facade, in stone with a pointed door and a small round window. Same slots as the other houses, so it can stand in a row with them.
+
+- [ ] TODO-82 - Facade: Stable or bakery
+  - As a player, I want a stable or bakery facade with an open half door, so the streets show everyday trades beside the smith and the alchemist.
+  - Note: A solid facade. Pick one (the stable gives hay and a horse head over the half door; the bakery gives a bread sign and a warm window), and paint it to match `shop-smith`'s size and style.
+
+- [ ] TODO-83 - Facade: Shuttered house with ivy
+  - As a designer, I want a house variant with shutters and ivy, so a row of houses does not repeat two designs.
+  - Note: A solid facade, a third plain house next to `house-a` (timber) and `house-b` (plastered): a stone ground floor, painted shutters and ivy up one corner. Use it in both the Old Quarter and Greybridge.
