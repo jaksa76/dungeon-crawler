@@ -11,6 +11,8 @@ export const worldMap = {
     { id: 'bone-vaults', name: 'Bone Vaults', level: 'catacomb', x: 77, y: 19, known: true },
     // And another: an old keep above the northern forest (the engine's castle kit).
     { id: 'greyhall-keep', name: 'Greyhall Keep', level: 'castle', x: 46, y: 15, known: true },
+    // And the last: the outfall of the old sewers, where the river road crosses the water (the engine's sewer kit).
+    { id: 'muckwater-outfall', name: 'Muckwater Outfall', level: 'sewer', x: 25, y: 31, known: true },
     { id: 'greybridge', name: 'Greybridge', level: 'market', x: 76, y: 63, requires: 'ravensmoor:heard-of-market' },
   ],
 };

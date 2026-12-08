@@ -11,7 +11,7 @@ import { PNG } from 'pngjs';
 import { createView } from '../engine/render/view.js';
 import { ART_DEPTH } from '../engine/render/far-slots.js';
 import { books } from './content.mjs';
-import { mod, smooth, clamp, hash, fbm, lerpC, scale, steps, lambert, inside, write, over, ramp, opaque, grainAt, face, polyFace, flame, bar, outlined, propBaker } from './lib/art-kit.mjs';
+import { mod, smooth, clamp, hash, fbm, lerpC, scale, steps, lambert, inside, write, over, ramp, opaque, grainAt, face, polyFace, flame, bar, column, disc, propBaker, prepare } from './lib/art-kit.mjs';
 
 const view = createView();
 const { W, H, eye, top } = view.V;
@@ -311,17 +311,6 @@ console.log('walls:', Object.keys(WALLS).map(bakeWalls).reduce((a, b) => a + b, 
 // ---- props ---------------------------------------------------------------------------------------------------------
 // A prop is a function of its position in tiles: x across from the centre, y up from the ground (see tools/lib/art-kit.mjs).
 const MASTER = 240; // pixels per tile
-// A cylinder: x0..x1 by y0..y1, shaded across like a rounded surface lit from the left.
-const column = (x0, x1, y0, y1, pal, bias = 0, grain = 1) => (x, y) => {
-  if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
-  const nx = ((x - x0) / (x1 - x0)) * 2 - 1;
-  return opaque(ramp(pal, bias + 0.15 + 0.85 * lambert(nx * 0.95, 0.1, Math.sqrt(Math.max(0, 1 - nx * nx))) + grain * grainAt(x, y)));
-};
-const disc = (cx, cy, rx, ry, pal, t, lean = 0.5) => (x, y) => {
-  const dx = (x - cx) / rx, dy = (y - cy) / ry;
-  if (dx * dx + dy * dy > 1) return;
-  return opaque(ramp(pal, t - lean * dx * 0.5 - lean * dy * 0.3));
-};
 const props = {
   'castle-torch-stand': () => {
     const leg = sx => polyFace([[sx * 0.025, 0.2], [sx * 0.045, 0.2], [sx * 0.135, 0], [sx * 0.105, 0]], IRON, 0.7 - sx * 0.2, 0);
@@ -468,10 +457,4 @@ const props = {
 };
 
 const baker = propBaker({ view, books, artDepth: ART_DEPTH, k, master: MASTER });
-// A prop is cut off by the edge of its box, so nothing opaque may touch it: a check on the master grid before it is reduced.
-const notCropped = id => (master, mw, mh) => {
-  for (let x = 0; x < mw; x++) if (master[x * 4 + 3] > 0.5) throw new Error(`${id} touches the top edge of its box: raise h`);
-  for (let y = 0; y < mh; y++) for (const x of [0, mw - 1]) if (master[(y * mw + x) * 4 + 3] > 0.5) throw new Error(`${id} touches a side edge of its box: widen w`);
-};
-const prepare = id => (master, mw, mh) => { notCropped(id)(master, mw, mh); outlined(3, 0.4)(master, mw, mh); };
 for (const id of Object.keys(props)) console.log(id, baker(id, props[id](), prepare(id)), 'slot images');

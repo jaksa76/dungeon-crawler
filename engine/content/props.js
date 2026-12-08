@@ -34,4 +34,12 @@ export const props = {
   'castle-weapon-rack': { w: 0.7, h: 0.6, behavior: { type: 'examine', text: 'Spears, swords and an axe stand in the rack, their edges oiled. A round shield leans against it.' } },
   'castle-pillar': { w: 0.46, h: 1.42, behavior: { type: 'examine', text: 'A fluted stone pillar, as thick as an oak. The ceiling rests on it.' } },
   'castle-lectern': { w: 0.38, h: 0.62, behavior: { type: 'examine', text: 'A lectern with an open ledger. The columns are lists of names and sums, and the ink is fresh.' } },
+  'sewer-drain': { w: 0.5, h: 0.14, behavior: { type: 'examine', text: 'An iron drain cover, furred with rust. Something gurgles far below it.' } },
+  'sewer-pipe': { w: 0.42, h: 0.8, behavior: { type: 'examine', text: 'A broken pipe stands up out of the floor and weeps a thin brown trickle.' } },
+  'sewer-sludge': { w: 0.62, h: 0.16, behavior: { type: 'examine', text: 'A pool of green sludge. Bubbles rise in it and burst without a sound.' } },
+  'sewer-valve': { w: 0.34, h: 0.62, behavior: { type: 'examine', text: 'A valve wheel on a standpipe, red with rust. It is seized solid.' } },
+  'sewer-gate': { w: 0.7, h: 0.95, behavior: { type: 'examine', text: 'A rusty iron gate stands on its hinges, one bar bent outward. Whatever it held has gone.' } },
+  'sewer-debris': { w: 0.58, h: 0.36, behavior: { type: 'examine', text: 'Broken planks, a rotted crate and a tangle of rope, washed against the wall and left.' } },
+  'sewer-lantern': { w: 0.34, h: 1.0, behavior: { type: 'examine', text: 'A lantern hangs from an iron hook on a post. The candle inside gutters in the damp.' } },
+  'sewer-nest': { w: 0.5, h: 0.22, behavior: { type: 'examine', text: 'A nest of shredded rags, straw and small bones. It is warm, and recently left.' } },
 };

@@ -21,6 +21,12 @@ export const environments = {
     atmosphere: { color: '#0b0806', near: 1.0, far: 5.0, showBackdrop: true },
     exploration: { radius: 4 },
   },
+  // A sewer: old red-brown brick tunnels under a brick barrel vault, wet and murky green-black, with a dark water channel in the floor.
+  sewer: {
+    backdrop: new URL('../assets/environments/sewer/backdrop.png', import.meta.url).href,
+    atmosphere: { color: '#070d09', near: 1.0, far: 5.2, showBackdrop: true },
+    exploration: { radius: 4 },
+  },
   // A castle interior: light dressed stone, banners and torches under a timber-beamed ceiling, warm and dim.
   castle: {
     backdrop: new URL('../assets/environments/castle/backdrop.png', import.meta.url).href,

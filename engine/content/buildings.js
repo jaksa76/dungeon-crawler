@@ -31,4 +31,8 @@ export const buildings = {
   'castle-tapestry': { description: 'a wall hung with a woven tapestry', blockMessage: 'A heavy tapestry of a hunt hangs on the wall. Behind it, only stone.' },
   'castle-torch': { description: 'a wall with a burning torch', blockMessage: 'The torch crackles on the wall beside you. The stone is warm.' },
   'castle-slit': { description: 'a wall with an arrow slit', blockMessage: 'Daylight falls thin through the arrow slit. The wall is solid.' },
+  'sewer-wall': { description: 'slimy sewer brick', blockMessage: 'Damp, mossy brick blocks your way.' },
+  'sewer-outflow': { description: 'a wall with an outflow pipe', blockMessage: 'Dark water dribbles from the pipe at your feet. The brick around it is slick.' },
+  'sewer-grate': { description: 'a barred side tunnel', blockMessage: 'Rusty bars close the side tunnel. They do not budge.' },
+  'sewer-ladder': { description: 'a wall with an iron ladder', blockMessage: 'An iron ladder climbs the wall into the dark. Its rungs are brittle with rust.' },
 };

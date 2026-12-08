@@ -1,7 +1,7 @@
-// Shared by the procedural environment bakers (cave-art.mjs, catacomb-art.mjs, castle-art.mjs): the small maths and noise helpers,
-// the point-in-polygon test, the PNG writer, and the prop painter's master grid reduced to every prop slot. Everything here is
-// unchanged by the scripts that import it (the cave uses the maths and the baker; the catacomb and castle also the noise and prop shapes),
-// so moving it changed no output byte. Noise that differs between scripts, like the cave's wrapped lattice, stays in them.
+// Shared by the procedural environment bakers (cave-art.mjs, catacomb-art.mjs, castle-art.mjs, sewer-art.mjs): the small maths and noise
+// helpers, the point-in-polygon test, the PNG writer, the prop painter's shapes and its master grid reduced to every prop slot. Everything
+// here is unchanged by the scripts that import it (the cave uses the maths and the baker; the catacomb, castle and sewer also the noise and
+// prop shapes; the castle and sewer the box-edge check `prepare`), so moving it changed no output byte. Noise that differs between scripts, like the cave's wrapped lattice, stays in them.
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -70,6 +70,18 @@ export const polyFace = (pts, pal, t, lean = 0, grain = 1) => {
   const xs = pts.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
   return (x, y) => inside(pts, x, y) ? opaque(ramp(pal, t - lean * ((x - x0) / (x1 - x0) - 0.5) + grain * grainAt(x, y))) : undefined;
 };
+// A cylinder: x0..x1 by y0..y1, shaded across like a rounded surface lit from the left. `bias` raises or lowers the whole tone.
+export const column = (x0, x1, y0, y1, pal, bias = 0, grain = 1) => (x, y) => {
+  if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
+  const nx = ((x - x0) / (x1 - x0)) * 2 - 1;
+  return opaque(ramp(pal, bias + 0.15 + 0.85 * lambert(nx * 0.95, 0.1, Math.sqrt(Math.max(0, 1 - nx * nx))) + grain * grainAt(x, y)));
+};
+// A flat ellipse at (cx, cy), radii rx and ry, from the ramp at `t`, lit from the upper left.
+export const disc = (cx, cy, rx, ry, pal, t, lean = 0.5) => (x, y) => {
+  const dx = (x - cx) / rx, dy = (y - cy) / ry;
+  if (dx * dx + dy * dy > 1) return;
+  return opaque(ramp(pal, t - lean * dx * 0.5 - lean * dy * 0.3));
+};
 export const dark = (test, c) => (x, y) => test(x, y) ? [...c, 255] : undefined;
 export const flame = (cx, cy, h) => over(
   (x, y) => { const t = (y - cy) / h; if (t < 0 || t > 1) return; const hw = 0.3 * h * Math.sin(Math.PI * Math.pow(1 - t, 0.7)) * (1 - 0.2 * t); return Math.abs(x - cx - 0.1 * h * t * t) < hw ? [255, 120, 30, 255] : undefined; },
@@ -130,3 +142,10 @@ export function propBaker({ view, books, artDepth, k, master: MASTER = 240 }) {
     return count;
   };
 }
+
+// A prop is cut off by the edge of its box, so nothing opaque may touch it: a check on the master grid before it is reduced, then the outline.
+export const notCropped = id => (master, mw, mh) => {
+  for (let x = 0; x < mw; x++) if (master[x * 4 + 3] > 0.5) throw new Error(`${id} touches the top edge of its box: raise h`);
+  for (let y = 0; y < mh; y++) for (const x of [0, mw - 1]) if (master[(y * mw + x) * 4 + 3] > 0.5) throw new Error(`${id} touches a side edge of its box: widen w`);
+};
+export const prepare = id => (master, mw, mh) => { notCropped(id)(master, mw, mh); outlined(3, 0.4)(master, mw, mh); };

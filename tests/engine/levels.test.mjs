@@ -75,6 +75,19 @@ test('the castle is a dim, warm, fogged environment with its own ashlar walls, t
   assert.match(castle.props['castle-table'].assets, /props\/castle-table\/$/);
 });
 
+test('the sewer is a murky, fogged environment with its own brick walls, brick vault and props', () => {
+  const sewer = resolve({ environment: 'sewer', legend: { '.': 'floor', '#': 'sewer-wall', O: 'sewer-outflow', G: 'sewer-grate', L: 'sewer-ladder' }, tiles: ['#OG', 'L.#', '###'],
+    entities: [{ prop: 'sewer-lantern', x: 1, z: 1, side: 'N' }, { prop: 'sewer-gate', x: 1, z: 1, side: 'W' }, { prop: 'sewer-nest', x: 1, z: 1, side: 'S' }] });
+  assert.match(sewer.environment.assets, /environments\/sewer\/$/);
+  assert.match(sewer.environment.backdrop, /sewer\/backdrop\.png$/);
+  assert.equal(sewer.level.atmosphere.showBackdrop, true);
+  assert.ok(sewer.level.atmosphere.far > sewer.level.atmosphere.near && sewer.level.exploration.radius > 0);
+  assert.match(sewer.tileTypes.O.assets, /walls\/sewer-outflow\/$/);
+  assert.match(sewer.tileTypes.G.assets, /walls\/sewer-grate\/$/);
+  assert.match(sewer.tileTypes.L.assets, /walls\/sewer-ladder\/$/);
+  assert.match(sewer.props['sewer-gate'].assets, /props\/sewer-gate\/$/);
+});
+
 test('creatures, doors and things are placements, checked when the level is resolved', () => {
   const { level } = resolve({ monsters: [{ monster: 'rat', id: 'rat-1', x: 1, z: 1, dir: 2 }], doors: [{ door: 'iron-door', id: 'gate', x: 1, z: 0 }],
     tiles: ['#.#', '#.#', '###'], start: { x: 1, z: 1, dir: 0 }, entities: [] });

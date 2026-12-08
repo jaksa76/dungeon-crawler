@@ -182,6 +182,29 @@ timber ceiling as the backdrop, and draws the props from shapes with a few tones
 `tools/lib/art-kit.mjs` (noise, colours, shapes, the PNG writer and the prop reducer). Edit the colours and shapes in the script and run it again
 (a few seconds; the output is the same every time).
 
+### Sewer
+
+Use `environment: 'sewer'` for old brick sewers: damp, murky and green-black, where the castle is dry and orderly. The walls are red-brown
+brick, small and irregular (courses 0.085 tile high, bricks about 0.21 long, each course offset at random), with green moss climbing from the
+foot, slime streaks and flecks of saltpetre; the brick barrel vault overhead, with stone ribs, is the backdrop (`showBackdrop`), lost in a
+green-black murk (`atmosphere` from 1.0 to 5.2 tiles, the map revealed 4 tiles around the player). Map solid tiles to `'sewer-wall'` (plain brick),
+`'sewer-outflow'` (a round culvert mouth with a rusty flange and bars, and a wet green stain running down from it), `'sewer-grate'` (an arched side
+tunnel closed by rusty bars) or `'sewer-ladder'` (an iron ladder bolted to the wall), and use `'floor'` for tunnels: it is wet olive-grey paving
+with a channel of dark green-brown water down the middle of the tile you stand in (a tunnel one tile wide shows it from wall to wall; in a wide
+room it runs only ahead of you). The four walls share one brick bond, so they sit side by side without a seam; an outflow, grate or ladder fills a
+tile's whole face, one to a tile, so alternate them with plain wall. Props, placed against the sides of floor tiles like any other: `sewer-drain`
+(an iron drain cover, flat on the floor), `sewer-pipe` (a broken pipe, weeping), `sewer-sludge` (a flat pool of green slime), `sewer-valve` (a
+rusted valve wheel on a standpipe), `sewer-gate` (a standing iron gate with a bent bar), `sewer-debris` (a stove-in crate, planks and rope),
+`sewer-lantern` (a candle lantern hung from a post, the light to place where the player should look) and `sewer-nest` (rags, straw and bones). Rust
+orange, iron blue-grey and slime green are kept apart from the brick and paving, and every prop has a dark outline, so they stay readable in the murk.
+The sample level sets `view: { maxDepth: 6 }`, as the castle does, so the tunnels show to their far end.
+
+The sewer sample in Ravensmoor is the Muckwater Outfall stop on the world map (or opens with `?level=sewer`); the ladder at the foot of the shaft
+at its start leads back to the map. All of its art is drawn by `node tools/sewer-art.mjs` (no painting is needed), the same way as the castle's:
+the baker lays the brick, outflow, grate and ladder, projects them onto every wall slot and the floor with the scene camera, bakes the brick
+vault as the backdrop, and draws the props from shapes with a few tones, all at the native 320 x 180 scale, using `tools/lib/art-kit.mjs`. Edit the
+colours and shapes in the script and run it again (a few seconds; the output is the same every time).
+
 ### Predefined NPCs
 
 The engine supplies `guard`, `villager`, `hooded`, `blacksmith`, `herbalist`, `peddler` and `healer`.
@@ -231,8 +254,8 @@ stats, so a campaign writes a new monster the way a dungeon master would.
 ## Art tools
 
 The tools under `tools/` work on both books at once (`tools/content.mjs`): `monster-art.mjs`,
-`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs`, `catacomb-art.mjs`, `castle-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
-that owns it. `cave-art.mjs`, `catacomb-art.mjs` and `castle-art.mjs` paint nothing: they draw the whole cave, catacomb and castle from noise and shapes (see [Cave](#cave), [Catacomb](#catacomb), [Castle](#castle)); the helpers they share are in `tools/lib/art-kit.mjs`. The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
+`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs`, `catacomb-art.mjs`, `castle-art.mjs`, `sewer-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
+that owns it. `cave-art.mjs`, `catacomb-art.mjs`, `castle-art.mjs` and `sewer-art.mjs` paint nothing: they draw the whole cave, catacomb, castle and sewer from noise and shapes (see [Cave](#cave), [Catacomb](#catacomb), [Castle](#castle), [Sewer](#sewer)); the helpers they share are in `tools/lib/art-kit.mjs`. The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
 
 ## Not yet
 
