@@ -270,3 +270,67 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
 - [ ] TODO-83 - Facade: Shuttered house with ivy
   - As a designer, I want a house variant with shutters and ivy, so a row of houses does not repeat two designs.
   - Note: A solid facade, a third plain house next to `house-a` (timber) and `house-b` (plastered): a stone ground floor, painted shutters and ivy up one corner. Use it in both the Old Quarter and Greybridge.
+
+## Platform: npm packages and extensions
+
+*The engine as a platform: a campaign builder runs `npm create @dungeon-crawler hollow` and gets a playable project, adds biomes, monsters, NPCs, music and other extensions from a curated list with one command, and an agent in the project has the skills to help. Packages live under the `@dungeon-crawler` scope. Start with TODO-84; the order below is the order of dependency.*
+
+- [ ] TODO-84 - Settle the licence and the art provenance before publishing
+  - As the maintainer, I want a licence for the code and for each kind of asset, and a known origin for every image and sound, so that the packages can be published.
+  - Note: There is no LICENSE file today, and the credits list art of unknown origin (the Greybridge backdrop, the snake concept; see `engine/ui/credits.js` and `assets/music/CREDITS.md`). Decide the code licence and the asset licence (they can differ), record each asset's origin in one place, replace or drop what cannot be cleared, and keep the credits screen in step. Nothing below can be published until this is done.
+
+- [ ] TODO-85 - Convert the repository to npm workspaces
+  - As a maintainer, I want the repo to be a monorepo of packages, so that the engine, the CLI, the templates and Ravensmoor build and test together but publish separately.
+  - Note: Target layout: `packages/engine` (today's `engine/`), `packages/cli`, `packages/create` and `packages/create-extension` (the scaffolders), `templates/campaign` and `templates/extension`, `games/ravensmoor` as a workspace that depends on the engine by package name. Move files with git history, update every path in docs, tests (`tests/engine/boundaries.test.mjs` included), tools and plans, and keep `node --test` and the browser tests passing. The campaign must import `@dungeon-crawler/engine`, which needs a bundler or an import map in the page (see TODO-88).
+
+- [ ] TODO-86 - Publish-ready engine package: `@dungeon-crawler/engine`
+  - As a campaign builder, I want the engine as a versioned package with a documented public API, so that I can depend on a version and upgrade deliberately.
+  - Note: An `exports` map (`.`, the dev tools, the sim), a `files` list, `peerDependencies` for nothing (the engine has no dependencies; keep it so), a README, a CHANGELOG and semver. Write down what is public: `engine/index.js`, the content book format and the level format. Everything else is private and may change in a minor release. Check `npm pack` for size and contents (the engine's art is 47 MB today; TODO-94 shrinks it) and that a fresh project can import it.
+
+- [ ] TODO-87 - The `dc` CLI: `@dungeon-crawler/cli`
+  - As a campaign builder, I want commands for the things I do all the time, so that I do not need to know where the scripts live.
+  - Note: `dc dev` (serve with live reload), `dc check` (the campaign checks of `campaignChecks()` with readable output and exit codes), `dc play` (the bots: `tools/play.mjs`, the walkthrough, scenarios and checkpoints), `dc map` (the map viewer), `dc build` (a static site for itch.io or GitHub Pages). It replaces the loose scripts in `tools/` that a builder needs; the art generators stay repo-only. Document each command with an example.
+
+- [ ] TODO-88 - Starter template and `npm create @dungeon-crawler hollow`
+  - As a campaign builder, I want one command to a playable project, so that I start from something that runs.
+  - Note: A create package (`@dungeon-crawler/create`) that copies `templates/campaign`: the Hollowmere crossroads from `docs/campaign-guide.md`, a page with the phone layout, `campaign.js`, one level, a validation test and a walkthrough test, and scripts (`dev`, `check`, `test`, `play`, `build`). Use Vite for the dev server and the build: it resolves the package import and the engine's `new URL(..., import.meta.url)` asset URLs and reloads when an ASCII map changes. Test the whole path from an empty folder in CI.
+
+- [ ] TODO-89 - Agent skills and `AGENTS.md` in the template
+  - As a campaign builder using a coding agent, I want the project to teach the agent how to build a campaign, so that it works with the engine's rules and checks.
+  - Note: The template carries `AGENTS.md` (the layout, the check loop, what not to edit) and `.claude/skills/`: a campaign-authoring skill (levels, NPCs, dialogue, quests, shops, validate and fix), and the pixel-art skill. Skills ship inside the packages (the engine, each extension) and `dc skills sync` links or copies them into `.claude/skills/`, so they stay in step with the installed version. Test the skills by having an agent build a small campaign from the template and fix what it gets wrong in the skill text.
+
+- [ ] TODO-90 - Extension format and the `extensions` option of a campaign
+  - As an extension author, I want a documented way to package content, so that anyone can ship a biome, monsters, NPCs or items.
+  - Note: An extension is a package that exports a `defineContent(baseUrl, book)` book with its art (today's mechanism: `engine/content/catalog.js`), has `@dungeon-crawler/engine` as a peer dependency with a version range, the npm keyword `dungeon-crawler-extension`, and a `dungeonCrawler` field in `package.json` (kinds provided, engine range, preview, licence). A campaign lists them: `extensions: [cave, sewer]`, merged in order, before the campaign's own book. Decide and document the collision rule: an id that another book already has is an error unless the entry says `override: true` (today it silently overrides), and ids carry the extension's prefix by convention.
+
+- [ ] TODO-91 - Standalone extension check: `checkExtension` and `dc check` in an extension
+  - As an extension author, I want the same checks a campaign gets, so that I know my package works before I publish it.
+  - Note: Today `campaignChecks()` validates a campaign. Add `checkExtension` for a package on its own: the book's shape, every entry's art files against `artSlots()` and the sizes, the id prefix and collision rule of TODO-90, that it imports only the engine's public API (the boundary test, for a package), that it has a licence, and that it loads in a minimal campaign. Expose it through `dc check`.
+
+- [ ] TODO-92 - Extension template: `npm create @dungeon-crawler/extension`
+  - As an extension author, I want a scaffold for an extension, so that the package layout, the check and the preview are already in place.
+  - Note: `templates/extension`: a package with an empty book, the art folders laid out by kind, a sample level that uses its content (the preview and the test), `dc check` as the test, and the skills for the kind of content it makes (for a biome, the `artSlots()` list and the pixel-art skill). The sample level is what the registry shows as the preview (TODO-96).
+
+- [ ] TODO-93 - Music and sounds as content: a `music` kind
+  - As an extension author, I want to ship music and sound effects as an extension, so that composers can add to the engine like artists do.
+  - Note: Music is a per-level `sound` option today (`track`, `music` notes, `windTone`, `interval`), not a book kind. Add a kind to `KINDS` in `engine/content/catalog.js` (tracks and ambient sets by id, with credits) that levels can name, keep the old option working, include the credits in the credits screen, and check the files in `checkExtension`.
+
+- [ ] TODO-94 - Move the biomes out of the engine into extension packages
+  - As a maintainer, I want the cave, catacomb, castle, sewer and forest as packages, so that the engine is small and the extension mechanism is proven on real content.
+  - Note: Do this after the redraws (TODO-71 to TODO-74) so that no art is moved twice. One package each, `@dungeon-crawler/biome-<name>`, carrying the environment, its walls, props, art, the generator or the painted sources, a sample level and its tests; Ravensmoor's sample levels depend on them, and the engine keeps only the town and the dungeon. Whatever the move shows `defineContent` cannot express (a prop that depends on another package, a sample level in a package) is a finding: fix it in the engine or file it.
+
+- [ ] TODO-95 - The extension registry: a curated list
+  - As a campaign builder, I want a trusted list of extensions with previews, so that I can find what to add.
+  - Note: A JSON file in a repo (`registry/extensions.json`) with a schema: package, kind, title, description, preview image, engine range, licence, maintainers and whether it runs code or is data only. CI installs every listed extension and runs `checkExtension` and its sample level in a browser against the current engine, and renders the preview screenshot from that level. Adding an extension is a pull request; write the rules (licence, quality bar, data-only or reviewed code).
+
+- [ ] TODO-96 - `dc search` and `dc add`
+  - As a campaign builder, I want to search the list and add an extension with one command, so that I do not edit files by hand.
+  - Note: `dc search [kind] [text]` reads the registry and prints name, kind, description and engine range. `dc add <name>` runs `npm install`, adds the import and the `extensions` entry to `campaign.js`, syncs the extension's skills (TODO-89), runs `dc check` and reports collisions with what the campaign already has. `dc remove <name>` undoes it. Both warn when an extension's engine range does not match the installed engine.
+
+- [ ] TODO-97 - Rewrite the campaign guide for a scaffolded project
+  - As a campaign builder, I want the guide to start from `npm create`, so that its steps match what I have.
+  - Note: Today it starts from an empty folder under `games/` (`docs/campaign-guide.md`). Rewrite it around the template and the `dc` commands, add a section on adding and writing extensions, and keep every command in it run by a test or a CI step so it cannot go stale.
+
+- [ ] TODO-98 - Stop the art tools writing a `file:` folder
+  - As a maintainer, I want the art generators to write to the real paths, so that the repo root stays clean.
+  - Note: Running the generators leaves an empty `file:/home/<user>/.../engine/assets/environments/cave/` tree at the repo root (git ignores it because it is empty): a tool passes a `file:` URL string where `fs` wants a path (`mkdirSync` in `tools/lib/art-kit.mjs` is the likely place, called from `tools/cave-art.mjs`). Convert the URL with `fileURLToPath`, delete the stray folder, and add a check that a generator run creates no new untracked directory.
