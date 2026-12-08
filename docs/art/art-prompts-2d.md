@@ -24,129 +24,25 @@ the floor and backdrop, then props.
 
 ### The floor is a picture, not a texture
 
-The placeholder `floor.png` is a cobblestone texture put into perspective, so repainting it at a
-low denoise keeps its mechanical look: even stones, ruler-straight lines. The real floor is
-painted as a whole 2D picture instead (the same goes for the backdrop). `paint floor` takes
-the placeholder only for where the horizon is: the guide is blurred (`--init-blur`, 31) so none
-of its stones survive, and the denoise is 0.95. The result is sliced into `engine/assets/environments/town/floor.png`
-as usual: everything above the horizon becomes transparent and the backdrop shows through.
+A floor made by putting a cobblestone texture into perspective keeps its mechanical look: even stones,
+ruler-straight lines. The floor is painted as a whole 2D picture instead (the same goes for the backdrop),
+and `slice floor` makes everything above the horizon transparent so the backdrop shows through.
 
-```
-node tools/studio2d.mjs paint floor --seed 1 --slice                  Flux, about 120 s
-node tools/studio2d.mjs paint floor --controlnet 0.6 --ipadapter 0.5 --lora 0.8 --seed 2 --slice
-                                                                      SDXL, about 50 s
-```
+- The floor is mirrored on alternate steps, so it needs no distinctive features (a drain, a puddle, a figure
+  would repeat under every view) and should be roughly symmetric.
+- Small, lumpy cobbles read best: about ten stones across the bottom edge and twelve to fourteen rows to the
+  horizon, like the concept art. In a perspective picture the stone size at the bottom is set by the horizon
+  row, not by the zoom; the town floor puts the horizon at row 180.
+- Wording that asks for a "perfectly straight horizon" or "even flat light" brings back neat rectangular slabs
+  with straight converging joints. Describe lumpy, rounded polygons "never laid in neat rows" and soft light.
+- Image models paint a tree line along the horizon; the game never shows that strip (walls close every view
+  within three cells), so set it to the key colour before slicing.
+- Check the colour against the buildings: the supplied floor (`art/engine/ref/cobblestones-chatgpt.png`) was a
+  saturated blue-violet and had to be graded warm to sit beside the warm buildings.
 
-The current floor uses small cobbles (see "Smaller cobbles" below) and takes three steps:
-
-```
-node tools/studio2d.mjs paint floor --cobbles 3 --seed 2 --out <raw.png>     Flux, about 120 s
-python tools/comfy/grade-floor.py <raw.png> art/engine/painted/floor.png art/engine/ref/floor-colour.png
-node tools/studio2d.mjs slice floor art/engine/painted/floor.png
-```
-
-The prompt is `FLOOR` in `tools/comfy/paint.mjs` (the `floor` entry below is the ChatGPT
-version of it). `--prompt text|@file` replaces it for a try, and `--guide file` replaces the
-guide (it must keep the exact magenta above the horizon and the #202020 bars). For SDXL,
-`--controlnet` on the floor uses a depth ramp of a flat ground plane (`--control ramp`, made on
-the fly by `tools/comfy/ramp.mjs`) to fix the horizon and the way the stones shrink with
-distance, and `--ipadapter` uses `art/engine/ref/concept-ground.png`, a crop of the concept
-art's cobbles.
-
-What was found over the first rounds (ten floors):
-
-- **Flux makes the best floor, and the prompt sets the stone size.** The first version asked for
-  "large" flagstones: about 4-5 across the foreground, and cold blue-grey, too big and too
-  cold next to the buildings. Asking for small, lumpy fieldstone cobbles "about the size of a
-  loaf of bread, eight or nine across the bottom edge", in "dusty warm plum-mauve and rose-grey
-  with peach highlights", gave about 7-8 across and nine rows of stones in the buildings'
-  palette. That is `FLOOR.flux` and the floor of that round (seed 2); it was still too big
-  next to the concept art, hence the next section.
-- **Some wording brings the grid back.** "A perfectly straight horizon", "lit evenly and flatly,
-  the same brightness near and far" and "about ten stones across" made Flux paint neat
-  rectangular slabs with straight converging joints, the projected-texture look again. Stay with
-  "lumpy, rounded polygons ... never laid in neat rows" and describe the light softly.
-- **Flux paints a tree line along the horizon** (it reads "horizon" as a landscape), however the
-  prompt or the guide is worded; a guide without the dark horizon band did not stop it. The game
-  never shows that strip, because walls close every view within three cells and their bases are
-  below it. So the painted sheet has the strip above row 618 set to the key colour, and the
-  floor starts at row 224 of the 640x360 view. Re-cut a new sheet the same way before slicing it.
-- **SDXL needs the pixel-art LoRA for a floor.** Without it the stones come out as gritty noise
-  (the IP-Adapter's composition mode made it worse), or as arcs and a central path, which would
-  repeat under every view. With the LoRA at 0.8 it gives flat slabs in perspective, but bluer,
-  softer and busier than the Flux floor, and some seeds add a landmark (a rubble patch, a figure).
-- **Native pixel-art floors work only with real structure.** SDXL, the pixel-art LoRA at 1.0, on
-  a 1280x720 canvas (160x90 at x8) keeps its 8 px grid, but with only the depth ramp as control it
-  painted a flat tan ground and a stone bowl, with no cobbles. With the Flux floor's edges as the
-  canny ControlNet (strength 0.9, blur 2, thresholds 0.1/0.3, denoise 0.85, IP-Adapter 0.4 with
-  a crop of the Flux stones as the reference) it redraws the same stones on the grid, with
-  one-art-pixel outlines, in about 32 s. It is murkier and lower in contrast than the Flux floor,
-  a contrast-boosted start (denoise 0.88) added pink blotches, and at 4 screen pixels per art
-  pixel it clashes with the smooth walls. It only pays off once the engine renders at the low
-  internal resolution.
-- **Check each floor for landmarks.** The same floor is shown under every view, so a drain, a
-  patch or a figure would repeat everywhere. Flux still brightens the middle a little, which is
-  harmless because it is symmetric.
-
-#### Smaller cobbles: a generated guide
-
-The concept art's paving has about ten stones across the bottom and twelve to fourteen rows to
-the horizon; `FLOOR.flux` gave 5-6 across the bottom of the sheet. Wording alone cannot fix
-that: Flux paints the foreground stones large whatever the prompt says ("about twelve across"
-came back as five). So `paint floor --cobbles SEED` paints over a **generated guide**
-(`tools/comfy/cobbles.mjs`): irregular cobbles, the cells of a jittered lattice on a ground
-plane in perspective, with dark aubergine grout and one warm-mauve palette, saved as
-`art/engine/guides/floor-cobbles.png`. The prompt is `FLOOR.fluxCobbles`.
-
-- **The denoise decides everything.** At 0.88 Flux ignored the guide and painted huge stones;
-  at 0.76 it merged the near cells into 300 px slabs and invented a central lane; at 0.66 it kept
-  the cells but flat and polygonal; **0.70 with no blur** gave rounded, hand-painted cobbles
-  (the default). The guide must not be blurred.
-- **A guide made of straight courses comes back as flat bricks** (denoise 0.80), and the word
-  "glints" produced orange streaks. Cells without rows, and soft highlight wording, avoid both.
-- **Flux splits the stones into two tones** (terracotta and lavender) whatever the guide's
-  colours, and some seeds go back to flat bricks (seed 4). So the colour is fixed after the
-  painting: `tools/comfy/grade-floor.py` pulls the hue of the ground (Lab a/b) toward the
-  previous floor (`art/engine/ref/floor-colour.png`) and halves its spread, leaves lightness
-  alone, and sets the rows above 618 to the key colour. It changes colour only; nothing is
-  resampled. The painted sheet in `art/engine/painted/floor.png` is the graded and cut one, so
-  slicing it gives `floor.png` exactly.
-- **Result:** about 8 stones across the bottom row and 20 rows (it was 5-6 and 9), in the
-  buildings' warm rose and grey. The foreground stones are still a little larger than the
-  concept's. `--cobble-size 0.78` did not change them (Flux repaints the near field at its own
-  size and only the far rows got denser), so a further step needs something else, for example
-  a lower denoise with the smaller cells, or painting the foreground in a second pass.
-
-#### A supplied floor: `cobblestones-chatgpt.png`
-
-The user painted a floor outside ComfyUI (`experiments/game-1/assets/textures/cobblestones-chatgpt.png`, copied to
-`art/engine/ref/`): 1448x1086, pixel-art cobbles in one-point perspective, vanishing point at the top
-centre (about column 724, row 0), purple stones with orange lantern glints, like the concept's ground.
-It is a whole picture of the ground, so it only has to be fitted to the view:
-`python tools/comfy/fit-floor.py <picture> engine/assets/environments/town/floor.png --horizon 70 [--sheet <sheet>]`
-scales it by 640/1448 with Lanczos (no pixelization; recolouring only with `--grade`), puts the vanishing point at the given
-view row, and makes the rows above 224 transparent, as for the painted floors.
-
-- **Stone size is set by the horizon row, not the zoom.** In a perspective picture the stones at the bottom
-  of the view have the size `c * (360 - horizon)`, whatever the uniform scale, so zooming does nothing.
-  Horizon 180 (the engine's) gives about 16 stones across the bottom, 110 about 14, **70 about 11 (the
-  concept's is about 10)**. The cost of a raised horizon is that the floor's own perspective suggests a
-  higher camera than the walls' base lines; it is not visible in the demo because the walls hide that strip.
-- Squashing the picture to use all of it (`--sy 0.166`) makes flat, stretched stones: do not.
-- The mirrored alternate step flips the glints with no visible artefact.
-- `fit-floor.py ... --sheet art/engine/painted/floor.png` writes the 1536x1024 sheet so that
-  `node tools/studio2d.mjs slice floor <sheet>` gives the floor back (to within resampling: a mean colour
-  difference of about 3.6-4.4/255, the transparency identical).
-- **The demo uses fit A (horizon 180) with the `warm` grade**: `python tools/comfy/fit-floor.py --fit A --grade warm --apply`
-  (`--fit` A = 180, B = 110, B2 = 70; `--apply` reads the supplied picture and writes `engine/assets/environments/town/floor.png` and the sheet).
-  The raw picture is a saturated blue-violet (OKLab hue 329 deg, chroma 0.072, L 0.40) beside warm buildings
-  (hue 20 deg, chroma 0.037), so it needs grading. Grades live in `tools/comfy/floorgrade.py` (OKLab, the orange
-  glints keep their hue and chroma; the reference statistics are in `art/engine/ref/floor-grade-stats.json`):
-  `warm` rotates the stones' hue by +22.7 deg (329 -> 352, the midpoint of the old placeholder floor and the A5 rose
-  floor) and scales chroma by 0.65 (0.072 -> 0.047), lightness unchanged; `dusk` scales stone chroma by 0.85, lifts
-  shadows by 0.045 and makes glints 0.03 lighter and 12% more saturated (barely visible against the raw picture);
-  `match` transfers mean/std to the wall pixels next to the floor (floor turns bronze-brown, a little muddy, shadows
-  slightly crushed); `concept` transfers to the concept art's floor, which the picture already matches (a near no-op).
+The town's floor is already in `engine/assets/environments/town/floor.png`. It was painted with local models and
+fitted and graded by scripts that have since been removed (art is made with Codex now); repaint it with Codex
+and the `floor` prompt below.
 
 ### Props are painted per view
 

@@ -6,10 +6,6 @@
 //   node tools/studio2d.mjs guides                     guide + key images per sheet -> art/engine/guides/
 //   node tools/studio2d.mjs slice <sheet> <painted.png> [out dir]  cut a painted sheet -> engine/assets/
 //   node tools/studio2d.mjs plan                       list sheets and the slots each one provides
-//   node tools/studio2d.mjs paint <sheet> [--model flux|sdxl] [--denoise N] [--seed N] [--prompt text|@file] [--guide file] [--out file] [--slice]
-//                                                      repaint a guide with the local ComfyUI (tools/comfy/), -> art/engine/painted/
-//        sdxl can also be steered: [--controlnet STRENGTH] [--ipadapter WEIGHT] [--ref image]  (see tools/comfy/paint.mjs)
-//        `paint floor` paints the ground as a new picture (the guide only fixes the horizon), not a repaint of its texture
 //   add --px to any command to work on the pixel slice (docs/experiments/pixel-slice.md; resolution and canvas factor in experiments/pixel-slice/quarter-px.js,
 //   160x90 painted on 1280x720 by default): art under experiments/pixel-slice/, one panel per sheet, sliced by reading one pixel per cell
 //
@@ -36,12 +32,6 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 let [cmd, ...args] = process.argv.slice(2);
 const PX = args.includes('--px');
 args = args.filter((a) => a !== '--px');
-if (cmd === 'paint') {
-  const { paintSheet } = await import('./comfy/paint.mjs');
-  const { sheet, file, slice } = await paintSheet(PX ? [...args, '--px'] : args, ROOT);
-  if (!slice) { console.log(`next: node tools/studio2d.mjs slice ${sheet} ${path.relative(ROOT, file)}${PX ? ' --px' : ''}`); process.exit(0); }
-  [cmd, args] = ['slice', [sheet, file]];
-}
 if (!['bake', 'guides', 'slice', 'plan'].includes(cmd)) {
   console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).join('\n'));
   process.exit(1);
