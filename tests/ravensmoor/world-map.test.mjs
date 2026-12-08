@@ -9,7 +9,7 @@ const ids = map => map.locations.map(location => location.id);
 
 test('the Old Quarter gate reveals only known destinations and travels to their entry points', async () => {
   const sim = await createSimulation({ campaign, scenario: { at: westGate } });
-  assert.deepEqual(ids(sim.forward().worldMap), ['old-quarter', 'elderwood', 'root-hollows']);
+  assert.deepEqual(ids(sim.forward().worldMap), ['old-quarter', 'elderwood', 'root-hollows', 'bone-vaults']);
   assert.equal(sim.position.x, westGate.x, 'opening the map leaves the hero at the gate');
   assert.equal((await sim.travelToLocation('greybridge')).ok, false);
 
@@ -18,7 +18,7 @@ test('the Old Quarter gate reveals only known destinations and travels to their 
   assert.match(sim.messages.at(-1), /Greybridge/);
   assert.equal((await sim.travelToLocation('greybridge')).ok, false, 'selecting a marker requires a travel gate');
   sim.strafeRight();
-  assert.deepEqual(ids(sim.forward().worldMap), ['old-quarter', 'elderwood', 'root-hollows', 'greybridge']);
+  assert.deepEqual(ids(sim.forward().worldMap), ['old-quarter', 'elderwood', 'root-hollows', 'bone-vaults', 'greybridge']);
   assert.deepEqual(await sim.travelToLocation('greybridge'), { ok: true, travelled: 'market' });
   assert.deepEqual(sim.position, campaign.levels.market.start);
   assert.ok(sim.worldMap().locations.find(location => location.id === 'greybridge').here);
@@ -37,10 +37,10 @@ test('a known Undercrypt can be reached across the map and discoveries survive s
   const legacy = sim.snapshot();
   delete legacy.sections.engine['world-map'];
   const restored = await createSimulation({ campaign, scenario: { save: legacy, at: westGate } });
-  assert.deepEqual(ids(restored.forward().worldMap), ['old-quarter', 'undercrypt', 'elderwood', 'root-hollows', 'greybridge']);
+  assert.deepEqual(ids(restored.forward().worldMap), ['old-quarter', 'undercrypt', 'elderwood', 'root-hollows', 'bone-vaults', 'greybridge']);
   restored.flags.delete('ravensmoor:heard-of-market');
   const saved = await createSimulation({ campaign, scenario: { save: restored.snapshot() } });
-  assert.deepEqual(ids(saved.worldMap()), ['old-quarter', 'undercrypt', 'elderwood', 'root-hollows', 'greybridge']);
+  assert.deepEqual(ids(saved.worldMap()), ['old-quarter', 'undercrypt', 'elderwood', 'root-hollows', 'bone-vaults', 'greybridge']);
   assert.equal((await saved.travelToLocation('undercrypt')).travelled, 'dungeon');
   assert.deepEqual(saved.position, campaign.levels.dungeon.start);
   assert.ok(existsSync(new URL(campaign.worldMap.image)) && existsSync(new URL(campaign.levels.market.backdrop)));
@@ -74,5 +74,15 @@ test('Root Hollows is a known stop, and the cave mouth leads back to the map', a
   assert.deepEqual(sim.position, campaign.levels.cave.start);
   sim.face(2);
   assert.ok(sim.forward().worldMap, 'the cave mouth opens the world map');
+  assert.deepEqual(await sim.travelToLocation('old-quarter'), { ok: true, travelled: 'village' });
+});
+
+test('Bone Vaults is a known stop, and the stair leads back to the map', async () => {
+  const sim = await createSimulation({ campaign, scenario: { at: westGate } });
+  sim.forward();
+  assert.deepEqual(await sim.travelToLocation('bone-vaults'), { ok: true, travelled: 'catacomb' });
+  assert.deepEqual(sim.position, campaign.levels.catacomb.start);
+  sim.face(2);
+  assert.ok(sim.forward().worldMap, 'the foot of the stair opens the world map');
   assert.deepEqual(await sim.travelToLocation('old-quarter'), { ok: true, travelled: 'village' });
 });

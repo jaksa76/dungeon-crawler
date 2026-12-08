@@ -208,8 +208,9 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - As a campaign designer, I want natural caves, with rough rock walls, stalagmites and water, so I can build levels there.
   - Note: **Iteration note**: the cave's art is procedural (`node tools/cave-art.mjs`, deterministic, about 40 s) because no image generator is available on this machine; it is not painted quality. Known limits: the walls right next to the player (d0 side faces) are stretched and swirly; the crystals are flat arrowheads; the pool is a flat disc; the rock ceiling backdrop shows only above a far opening, dim and banded, because the walls fill the view. Sample level: Root Hollows (`?level=cave`, world-map stop `root-hollows`).
 
-- [ ] TODO-42 - Environment: Catacomb
+- [x] TODO-42 - Environment: Catacomb
   - As a campaign designer, I want catacombs, with bone-lined niches, sarcophagi and candles, so I can build levels there.
+  - Note: **Iteration note**: the catacomb's art is procedural (`node tools/catacomb-art.mjs`, deterministic, a few seconds) because no image generator is available on this machine; it is not painted quality. Known limits: the walls right next to the player (d0 side faces) are stretched; a wall's niche contents are the same from every position (wall art is camera-relative); the candles have only their flames, no glow; the sarcophagi are cool grey marble against the warm stone and fogged pale when far; the floor is close in tone to the walls. Sample level: Bone Vaults (`?level=catacomb`, world-map stop `bone-vaults`).
 
 - [ ] TODO-43 - Environment: Castle interior
   - As a campaign designer, I want a castle interior, with dressed stone, banners, tapestries and torches, so I can build levels there.

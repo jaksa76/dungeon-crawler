@@ -15,4 +15,10 @@ export const environments = {
     atmosphere: { color: '#07090f', near: 0.9, far: 4.6, showBackdrop: true },
     exploration: { radius: 4 },
   },
+  // A catacomb: warm dressed stone and bone-lined niches under a low vault, lit by candles.
+  catacomb: {
+    backdrop: new URL('../assets/environments/catacomb/backdrop.png', import.meta.url).href,
+    atmosphere: { color: '#0b0806', near: 1.0, far: 5.0, showBackdrop: true },
+    exploration: { radius: 4 },
+  },
 };

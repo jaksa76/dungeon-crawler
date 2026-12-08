@@ -50,6 +50,18 @@ test('the cave is a dark, fogged environment with its own rock walls, ceiling ba
   assert.match(cave.props['cave-pool'].assets, /props\/cave-pool\/$/);
 });
 
+test('the catacomb is a dark, fogged environment with its own masonry walls, vault backdrop and props', () => {
+  const catacomb = resolve({ environment: 'catacomb', legend: { '.': 'floor', '#': 'catacomb-wall', N: 'catacomb-niches', C: 'catacomb-crypt' }, tiles: ['#N#', '#.C', '###'],
+    entities: [{ prop: 'catacomb-sarcophagus', x: 1, z: 1, side: 'W' }, { prop: 'catacomb-candelabrum', x: 1, z: 1, side: 'S' }, { prop: 'catacomb-skulls', x: 1, z: 1, side: 'N' }] });
+  assert.match(catacomb.environment.assets, /environments\/catacomb\/$/);
+  assert.match(catacomb.environment.backdrop, /catacomb\/backdrop\.png$/);
+  assert.equal(catacomb.level.atmosphere.showBackdrop, true);
+  assert.ok(catacomb.level.atmosphere.far > catacomb.level.atmosphere.near && catacomb.level.exploration.radius > 0);
+  assert.match(catacomb.tileTypes.N.assets, /walls\/catacomb-niches\/$/);
+  assert.match(catacomb.tileTypes.C.assets, /walls\/catacomb-crypt\/$/);
+  assert.match(catacomb.props['catacomb-sarcophagus'].assets, /props\/catacomb-sarcophagus\/$/);
+});
+
 test('creatures, doors and things are placements, checked when the level is resolved', () => {
   const { level } = resolve({ monsters: [{ monster: 'rat', id: 'rat-1', x: 1, z: 1, dir: 2 }], doors: [{ door: 'iron-door', id: 'gate', x: 1, z: 0 }],
     tiles: ['#.#', '#.#', '###'], start: { x: 1, z: 1, dir: 0 }, entities: [] });

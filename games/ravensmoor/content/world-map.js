@@ -7,6 +7,8 @@ export const worldMap = {
     { id: 'elderwood', name: 'Elderwood', level: 'forest', x: 14, y: 80, known: true },
     // Another sample, not part of the main quest: the natural caves under the Elderwood (the engine's cave kit).
     { id: 'root-hollows', name: 'Root Hollows', level: 'cave', x: 22, y: 88, known: true },
+    // And another: old burial vaults under the north-eastern hills (the engine's catacomb kit).
+    { id: 'bone-vaults', name: 'Bone Vaults', level: 'catacomb', x: 77, y: 19, known: true },
     { id: 'greybridge', name: 'Greybridge', level: 'market', x: 76, y: 63, requires: 'ravensmoor:heard-of-market' },
   ],
 };

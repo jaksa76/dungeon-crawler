@@ -23,4 +23,7 @@ export const buildings = {
   ] },
   'cave-rock': { description: 'rough cave rock', blockMessage: 'Cold, wet rock blocks your way.' },
   'cave-crystal-rock': { description: 'cave rock studded with glowing crystals', blockMessage: 'Crystals jut from the rock and block your way.' },
+  'catacomb-wall': { description: 'dressed catacomb stone', blockMessage: 'Cold, dry stone blocks your way.' },
+  'catacomb-niches': { description: 'a wall of bone-lined niches', blockMessage: 'Skulls and old bones fill the niches in the wall.' },
+  'catacomb-crypt': { description: 'an arched recess with a sarcophagus', blockMessage: 'A stone sarcophagus fills the recess.' },
 };

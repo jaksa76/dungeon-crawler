@@ -137,6 +137,26 @@ floor with the scene camera, bakes the ceiling as the backdrop, and draws the pr
 320 x 180 scale. The rock is posterised to a few tones to sit beside the other art, and its finest detail fades with distance.
 Edit the colours and shapes in the script and run it again (about 40 seconds; the output is the same every time).
 
+### Catacomb
+
+Use `environment: 'catacomb'` for burial vaults: man-made, regular and old, where the cave is natural rock. The stone is warm dusty
+ochre-grey, laid in courses, with ivory bone and the flicker of candles; the vault overhead is the backdrop (`showBackdrop`), lost
+in a warm near-black fog (`atmosphere` from 1.0 to 5.0 tiles, the map revealed 4 tiles around the player). Map solid tiles to
+`'catacomb-wall'` (plain dressed stone), `'catacomb-niches'` (a wall stacked with bone-lined niches: skulls, long bones, mixed
+heaps, empty and sealed ones) or `'catacomb-crypt'` (an arched recess with a sarcophagus in it, one to a tile), and use `'floor'`
+(worn flagstones) for passages and chambers. The three walls share one brick grid, so they sit side by side without a seam; use
+the niches along the passages and the crypts sparingly, at the ends of them. Props, placed against the sides of floor tiles like
+any other: `catacomb-sarcophagus` (closed), `catacomb-sarcophagus-open` (the lid broken and the bones disturbed),
+`catacomb-candelabrum` and `catacomb-candles` (the warm light: place one where the player should look), `catacomb-skulls`,
+`catacomb-bones`, `catacomb-urn` and `catacomb-altar`.
+
+The catacomb sample in Ravensmoor is the Bone Vaults stop on the world map (or opens with `?level=catacomb`); the stair at its start
+leads back to the map. All of its art is drawn by `node tools/catacomb-art.mjs` (no painting is needed), the same way as the cave's:
+the baker lays courses of brick and the niche grid, projects them onto every wall slot and the floor with the scene camera, bakes
+the vault as the backdrop, and draws the props from shapes with a few tones, all at the native 320 x 180 scale. Edges are hard
+and detail finer than a pixel is averaged away, not blurred. Edit the colours and shapes in the script and run it again (a few
+seconds; the output is the same every time).
+
 ### Predefined NPCs
 
 The engine supplies `guard`, `villager`, `hooded`, `blacksmith`, `herbalist`, `peddler` and `healer`.
@@ -186,8 +206,8 @@ stats, so a campaign writes a new monster the way a dungeon master would.
 ## Art tools
 
 The tools under `tools/` work on both books at once (`tools/content.mjs`): `monster-art.mjs`,
-`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
-that owns it. `cave-art.mjs` paints nothing: it draws the whole cave from noise and shapes (see [Cave](#cave)). The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
+`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs`, `catacomb-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
+that owns it. `cave-art.mjs` and `catacomb-art.mjs` paint nothing: they draw the whole cave and catacomb from noise and shapes (see [Cave](#cave), [Catacomb](#catacomb)). The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
 
 ## Not yet
 

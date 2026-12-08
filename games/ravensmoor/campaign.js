@@ -8,6 +8,7 @@ import { undercrypt } from './levels/undercrypt.js';
 import { market } from './levels/market.js';
 import { forest } from './levels/forest.js';
 import { cave } from './levels/cave.js';
+import { catacomb } from './levels/catacomb.js';
 
 export const campaign = {
   title: 'Ravensmoor',
@@ -20,7 +21,7 @@ export const campaign = {
   ],
   // The main menu's background: 400 x 240 pixel art, so it covers the desktop (320 x 240) and phone (400 x 180) canvases crisp.
   menu: { background: new URL('./assets/title-background.png', import.meta.url).href },
-  levels: { village, dungeon: undercrypt, market, forest, cave },
+  levels: { village, dungeon: undercrypt, market, forest, cave, catacomb },
   start: 'village',
   respawn: { level: 'village', place: 'the village', message: 'You awaken safely in the village.' },
   // What the player carries at the start: no equipment, only a few potions.

@@ -44,6 +44,7 @@ That is **609 files**. One level loads a subset: the Undercrypt loads 299.
 | Art | Where | Notes |
 |---|---|---|
 | Cave: rock walls (`cave-rock`, `cave-crystal-rock`), floor, ceiling backdrop and six props (`cave-*`) | `engine/assets/walls/cave-*/`, `engine/assets/environments/cave/`, `engine/assets/props/cave-*/` | procedural: `node tools/cave-art.mjs` redraws all of it at 320 × 180 scale (half the slot sizes), with nothing to repaint. The forest's art is baked the same way from paintings (`tools/forest-art.mjs`). |
+| Catacomb: masonry walls (`catacomb-wall`, `catacomb-niches`, `catacomb-crypt`), flagstone floor, vault backdrop and eight props (`catacomb-*`) | `engine/assets/walls/catacomb-*/`, `engine/assets/environments/catacomb/`, `engine/assets/props/catacomb-*/` | procedural: `node tools/catacomb-art.mjs` redraws all of it at 320 × 180 scale (half the slot sizes), with nothing to repaint. |
 
 ### Already native, leave alone
 

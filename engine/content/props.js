@@ -18,4 +18,12 @@ export const props = {
   'cave-crystals': { w: 0.42, h: 0.52, behavior: { type: 'examine', text: 'The crystals glow a soft blue, and hum faintly when you touch them.' } },
   'cave-brazier': { w: 0.34, h: 0.62, behavior: { type: 'examine', text: 'An iron brazier, still burning. Someone has been here lately.' } },
   'cave-bones': { w: 0.5, h: 0.2, behavior: { type: 'examine', text: 'Old bones, gnawed clean and scattered. Whatever it was, it did not leave.' } },
+  'catacomb-sarcophagus': { w: 0.7, h: 0.42, behavior: { type: 'examine', text: 'A stone sarcophagus, its lid sealed with dust. The carved cross has worn almost smooth.' } },
+  'catacomb-sarcophagus-open': { w: 0.72, h: 0.42, behavior: { type: 'examine', text: 'The lid has been broken and thrown aside. The bones inside lie as if someone had looked through them.' } },
+  'catacomb-candelabrum': { w: 0.3, h: 0.62, behavior: { type: 'examine', text: 'Three candles burn on an iron stand, and the flames lean towards you.' } },
+  'catacomb-candles': { w: 0.34, h: 0.24, behavior: { type: 'examine', text: 'A cluster of stubs in a puddle of wax. Someone leaves these for the dead.' } },
+  'catacomb-skulls': { w: 0.5, h: 0.3, behavior: { type: 'examine', text: 'Skulls, stacked in a neat pyramid. Whoever did it took care.' } },
+  'catacomb-bones': { w: 0.56, h: 0.18, behavior: { type: 'examine', text: 'Long bones and a few ribs lie in a heap, sorted by nobody.' } },
+  'catacomb-urn': { w: 0.3, h: 0.46, behavior: { type: 'examine', text: 'A funerary urn, banded with a black meander. It is sealed with wax and full of ash.' } },
+  'catacomb-altar': { w: 0.64, h: 0.5, behavior: { type: 'examine', text: 'A stone altar with a skull and a burning stub. The wax is still soft.' } },
 };
