@@ -135,7 +135,6 @@ a sheet of four panels, and the panels are cut back into slots.
 node tools/studio2d.mjs bake       placeholder slots from experiment 1's art (what you see now)
                                    (optionally only: bake props, bake walls floor, ...)
 node tools/studio2d.mjs guides     art/engine/guides/<sheet>.png + <sheet>.key.png + plan.json
-node tools/studio2d.mjs paint <sheet>   repaint a guide with a local ComfyUI (docs/art/art-prompts-2d.md)
    ... paint each guide with the image model (docs/art/art-prompts-2d.md) ...
 node tools/studio2d.mjs slice <sheet> <painted.png>   cut into engine/assets/
 ```
@@ -162,10 +161,6 @@ node tools/studio2d.mjs slice <sheet> <painted.png>   cut into engine/assets/
 - **Slicing** keys out the magenta background, masks each slot to its card,
   flips left-side slots, and resizes to the slot's exact size. It accepts the
   painting at any resolution and assumes the sheet layout is kept.
-- **Painting locally** (`paint`, ComfyUI). Flux paints a convincing floor from the
-  prompt. For walls, plain image-to-image over the placeholder is only a restyle, while
-  SDXL with ControlNet and IP-Adapter keeps the layout at a high denoise. The settings,
-  setup and findings are in `docs/art/art-prompts-2d.md`.
 
 **Total: 27 generations.** That is 6 wall sheets, 19 prop sheets, the floor and
 the backdrop. Props are the bulk because each one is seen at four positions per

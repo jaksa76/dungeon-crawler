@@ -10,7 +10,7 @@ every distance and side. That is wrong in two ways, and the two props below show
   narrow (about 0.5 tiles) and fits.
 
 So a prop needs a picture for each way it is seen. This page records a test of making those
-pictures with the local ComfyUI (see `docs/art/art-prompts-2d.md` for the setup).
+pictures with a local ComfyUI model (a route since dropped: art is made with Codex, see `docs/art/art-prompts-2d.md`).
 
 ## Which views a prop needs
 

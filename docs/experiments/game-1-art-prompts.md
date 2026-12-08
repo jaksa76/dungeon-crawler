@@ -10,7 +10,7 @@ Goal: recreate `docs/concept-toonish.png` with the hybrid renderer (3D tile geom
 4. Sizes are what ChatGPT can produce (1024×1024, 1536×1024, 1024×1536). Don't worry about exact pixel sizes — the engine scales. Crop if it adds margins.
 
 Assets can alternatively be generated locally with ComfyUI + SDXL (see
-[local-image-generation.md](../art/local-image-generation.md)). The prompts below work as a
+local-image-generation.md (removed: art is made with Codex now)). The prompts below work as a
 starting point there too, but expect to tune them, and seamless tiling and
 transparent backgrounds need extra steps that are not set up yet.
 

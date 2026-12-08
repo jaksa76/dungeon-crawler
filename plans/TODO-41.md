@@ -14,7 +14,7 @@ revealed 4 tiles around the player. Light is carried by the props (warm torch fi
 - Props (`engine/content/props.js`): `cave-stalagmites`, `cave-rubble`, `cave-pool`, `cave-crystals`, `cave-brazier`, `cave-bones`.
 - Art is all procedural: `tools/cave-art.mjs` (noise-based relief lit from the upper left, posterised to a few tones, detail faded with distance, projected onto each wall slot, floor
   and ceiling; props drawn from shapes and reduced to every slot), baked at the native 320 x 180 scale like the forest.
-  No image generator is available here (ComfyUI is on the Windows machine), so nothing is painted.
+  No image generator was used, so nothing is painted.
 - Sample level: `games/ravensmoor/levels/cave.js` ("Root Hollows", 15 x 15), reached from the world map (a known stop,
   `root-hollows`, next to Elderwood) with a cave-mouth exit back to the map at the start tile.
 

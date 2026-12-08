@@ -28,8 +28,6 @@ Dungeon walls and floor are painted the same way to `art/engine/painted/walls-du
 - The floor is a picture, not a tiled texture: it is mirrored on alternate steps, so no distinctive features (drains,
   puddles, people) and roughly symmetric (art-prompts-2d.md, "The floor is a picture").
 - The backdrop's four panels must join into one panorama, west wrapping to north.
-- The local ComfyUI route (SDXL/Flux with ControlNet) exists for guided repaints: docs/art/local-image-generation.md and
-  art-prompts-2d.md "Painting locally".
 
 ## Lessons learned
 

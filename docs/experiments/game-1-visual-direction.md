@@ -72,7 +72,7 @@ TEXTure-style multi-view texturing.
 **Requirement**: an image model that accepts depth/edge conditioning and inpainting
 (Stable Diffusion / Flux with ControlNet, locally or via a hosted API). ChatGPT's
 image generation cannot do this. A local ComfyUI + SDXL install is available for it
-(see [local-image-generation.md](../art/local-image-generation.md)).
+(see local-image-generation.md (removed: art is made with Codex now)).
 
 ### 3. View cards for key moments (option 6)
 
@@ -163,7 +163,7 @@ engine keeps the new capabilities, off by default: metric heights
 
 - Which image model and where: **local setup done** — ComfyUI + SDXL base + pixel-art
   LoRA on the RTX 4060 (8 GB), ~22 s per 1024×1024 image; see
-  [local-image-generation.md](../art/local-image-generation.md). Still open: whether SDXL is
+  local-image-generation.md (removed: art is made with Codex now). Still open: whether SDXL is
   good enough for the concept's look (depth/edge ControlNets not yet installed) or a
   hosted API / Flux is needed for the projection-painting experiment.
 - Flat maps vs height: the density pass wants stairs and raised areas.
