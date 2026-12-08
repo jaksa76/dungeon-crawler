@@ -9,6 +9,8 @@ export const worldMap = {
     { id: 'root-hollows', name: 'Root Hollows', level: 'cave', x: 22, y: 88, known: true },
     // And another: old burial vaults under the north-eastern hills (the engine's catacomb kit).
     { id: 'bone-vaults', name: 'Bone Vaults', level: 'catacomb', x: 77, y: 19, known: true },
+    // And another: an old keep above the northern forest (the engine's castle kit).
+    { id: 'greyhall-keep', name: 'Greyhall Keep', level: 'castle', x: 46, y: 15, known: true },
     { id: 'greybridge', name: 'Greybridge', level: 'market', x: 76, y: 63, requires: 'ravensmoor:heard-of-market' },
   ],
 };

@@ -62,6 +62,19 @@ test('the catacomb is a dark, fogged environment with its own masonry walls, vau
   assert.match(catacomb.props['catacomb-sarcophagus'].assets, /props\/catacomb-sarcophagus\/$/);
 });
 
+test('the castle is a dim, warm, fogged environment with its own ashlar walls, timber ceiling and props', () => {
+  const castle = resolve({ environment: 'castle', legend: { '.': 'floor', '#': 'castle-wall', B: 'castle-banner', P: 'castle-tapestry', T: 'castle-torch', S: 'castle-slit' }, tiles: ['#BT', 'P.S', '###'],
+    entities: [{ prop: 'castle-throne', x: 1, z: 1, side: 'N' }, { prop: 'castle-table', x: 1, z: 1, side: 'W' }, { prop: 'castle-armour', x: 1, z: 1, side: 'S' }] });
+  assert.match(castle.environment.assets, /environments\/castle\/$/);
+  assert.match(castle.environment.backdrop, /castle\/backdrop\.png$/);
+  assert.equal(castle.level.atmosphere.showBackdrop, true);
+  assert.ok(castle.level.atmosphere.far > castle.level.atmosphere.near && castle.level.exploration.radius > 0);
+  assert.match(castle.tileTypes.B.assets, /walls\/castle-banner\/$/);
+  assert.match(castle.tileTypes.S.assets, /walls\/castle-slit\/$/);
+  assert.match(castle.tileTypes.P.assets, /walls\/castle-tapestry\/$/);
+  assert.match(castle.props['castle-table'].assets, /props\/castle-table\/$/);
+});
+
 test('creatures, doors and things are placements, checked when the level is resolved', () => {
   const { level } = resolve({ monsters: [{ monster: 'rat', id: 'rat-1', x: 1, z: 1, dir: 2 }], doors: [{ door: 'iron-door', id: 'gate', x: 1, z: 0 }],
     tiles: ['#.#', '#.#', '###'], start: { x: 1, z: 1, dir: 0 }, entities: [] });

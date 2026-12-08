@@ -212,8 +212,9 @@ work ahead of the game work it unlocks. Task markers in descriptions show progre
   - As a campaign designer, I want catacombs, with bone-lined niches, sarcophagi and candles, so I can build levels there.
   - Note: **Iteration note**: the catacomb's art is procedural (`node tools/catacomb-art.mjs`, deterministic, a few seconds) because no image generator is available on this machine; it is not painted quality. Known limits: the walls right next to the player (d0 side faces) are stretched; a wall's niche contents are the same from every position (wall art is camera-relative); the candles have only their flames, no glow; the sarcophagi are cool grey marble against the warm stone and fogged pale when far; the floor is close in tone to the walls. Sample level: Bone Vaults (`?level=catacomb`, world-map stop `bone-vaults`).
 
-- [ ] TODO-43 - Environment: Castle interior
+- [x] TODO-43 - Environment: Castle interior
   - As a campaign designer, I want a castle interior, with dressed stone, banners, tapestries and torches, so I can build levels there.
+  - Note: **Iteration note**: the castle's art is procedural (`node tools/castle-art.mjs`, deterministic, a few seconds; shared helpers in `tools/lib/art-kit.mjs`, which the cave and catacomb bakers use too, their output byte-identical) because no image generator is available on this machine; it is not painted quality. Known limits: far arrow slits read as dark slabs in the fog; the armour is a flat steel figure; the torch glow shows tone banding; wall art is camera-relative (a tapestry's scene is the same from every position, like the catacomb niches); the default view `maxDepth` is 3, and the cave and catacomb sample levels still use it, but a hall-sized level wants `view: { maxDepth: 6 }` (the castle sample sets it). Sample level: Greyhall Keep (`?level=castle`, world-map stop `greyhall-keep`).
 
 - [ ] TODO-44 - Environment: Sewer
   - As a campaign designer, I want sewers, with brick tunnels, water channels and grates, so I can build levels there.

@@ -26,4 +26,9 @@ export const buildings = {
   'catacomb-wall': { description: 'dressed catacomb stone', blockMessage: 'Cold, dry stone blocks your way.' },
   'catacomb-niches': { description: 'a wall of bone-lined niches', blockMessage: 'Skulls and old bones fill the niches in the wall.' },
   'catacomb-crypt': { description: 'an arched recess with a sarcophagus', blockMessage: 'A stone sarcophagus fills the recess.' },
+  'castle-wall': { description: 'dressed castle stone', blockMessage: 'Smooth, cold ashlar blocks your way.' },
+  'castle-banner': { description: 'a wall hung with a heraldic banner', blockMessage: 'A heavy banner hangs on the wall, its gold thread worn thin.' },
+  'castle-tapestry': { description: 'a wall hung with a woven tapestry', blockMessage: 'A heavy tapestry of a hunt hangs on the wall. Behind it, only stone.' },
+  'castle-torch': { description: 'a wall with a burning torch', blockMessage: 'The torch crackles on the wall beside you. The stone is warm.' },
+  'castle-slit': { description: 'a wall with an arrow slit', blockMessage: 'Daylight falls thin through the arrow slit. The wall is solid.' },
 };

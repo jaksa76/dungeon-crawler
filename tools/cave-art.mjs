@@ -5,11 +5,11 @@
 //   engine/assets/environments/cave/   floor.png, backdrop.png (a rock ceiling that fades into the fog)
 //   engine/assets/walls/cave-rock/, cave-crystal-rock/   one image per wall slot
 //   engine/assets/props/cave-*/        one image per prop slot
-import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { createView } from '../engine/render/view.js';
 import { ART_DEPTH } from '../engine/render/far-slots.js';
 import { books } from './content.mjs';
+import { mod, smooth, clamp, mix, hash, lerpC, scale, steps, lambert, inside, write, over, propBaker } from './lib/art-kit.mjs';
 
 const view = createView();
 const { W, H, eye, top } = view.V;
@@ -17,15 +17,6 @@ const { f, horizon } = view;
 const k = 320 / W; // The scene canvas is 320 x 180.
 
 // ---- noise ---------------------------------------------------------------------------------------------------------
-const mod = (a, n) => ((a % n) + n) % n;
-const smooth = t => t * t * (3 - 2 * t);
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const mix = (a, b, t) => a + (b - a) * t;
-function hash(x, y, s = 0) {
-  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
 // Value noise in lattice units; `n` wraps the lattice so a texture can repeat.
 function vnoise(x, y, s, n = 4096) {
   const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi);
@@ -49,14 +40,6 @@ function worley(x, y, s, n = 4096) {
   }
   return { f1, f2, dx, dy, cx, cy };
 }
-// Lambert light from the upper left, for a surface normal (nx, ny, nz).
-const LIGHT = (() => { const l = [-0.45, 0.6, 0.66], m = Math.hypot(...l); return l.map(v => v / m); })();
-function lambert(nx, ny, nz) {
-  const m = Math.hypot(nx, ny, nz) || 1;
-  return Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / m);
-}
-const tint = (c, m) => c.map(v => clamp(v * m, 0, 255));
-const lerpC = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 // ---- the rock ------------------------------------------------------------------------------------------------------
 const SLATE = [60, 68, 84], WARM = [88, 76, 68], DAMP = [38, 52, 66];
@@ -78,7 +61,6 @@ function relief(u, v, seed, lod = 0) {
   }
   return h;
 }
-const steps = (value, n) => Math.round(value * n) / n; // a few tones, like the posterised art of the dungeon and the forest
 // Rock at (u, v): u along the wall in tiles, v up from the floor in tiles. Returns [r, g, b]. `phase` places the edges of the
 // wall's tile in u, for the crystals.
 function rock(u0, v, seed, crystals = false, lod = 0, phase = 0) {
@@ -96,7 +78,7 @@ function rock(u0, v, seed, crystals = false, lod = 0, phase = 0) {
   const c = lerpC(lerpC(SLATE, WARM, warm * 0.85), DAMP, wet * 0.7);
   // Ambient occlusion where the rock meets the floor and the ceiling.
   const dark = clamp(0.5 + v * 2.2, 0, 1) * clamp(1.15 - 0.55 * Math.max(0, v - 1.7) / 0.7, 0.5, 1);
-  let out = tint(c, steps(shade * (1 - 0.15 * wet) * dark, 9));
+  let out = scale(c, steps(shade * (1 - 0.15 * wet) * dark, 9));
   if (wet > 0 && l > 0.62) out = lerpC(out, [150, 190, 225], 0.4 * wet);
   if (crystals) out = addCrystals(out, u, v, seed, phase);
   return out;
@@ -137,19 +119,6 @@ function addCrystals(base, u, v, seed, phase) {
 }
 
 // ---- projection of a wall slot -------------------------------------------------------------------------------------
-function inside(poly, x, y) {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
-function write(folder, name, png) {
-  const dir = new URL(folder);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL(name + '.png', dir), PNG.sync.write(png));
-}
 function bakeWalls(id, crystals) {
   const dir = books.buildings[id].assets;
   let count = 0;
@@ -200,7 +169,7 @@ function floorAt(x, s, lod) {
   const wetness = steps(smooth(clamp((0.45 - tone) * 6)), 3);
   let c = lerpC([74, 76, 90], [96, 82, 70], steps(smooth(clamp((tone - 0.42) * 4)), 3) * 0.75);
   c = lerpC(c, [30, 50, 72], wetness * 0.75);
-  let out = tint(c, steps(shade * (1 - 0.2 * wetness), 9));
+  let out = scale(c, steps(shade * (1 - 0.2 * wetness), 9));
   if (wetness > 0.35 && pebble > 0.95) out = lerpC(out, [150, 190, 225], 0.55); // glints on the wet stone
   return out;
 }
@@ -229,7 +198,7 @@ for (let y = 0; y < floorH; y++) for (let x = 0; x < floorW; x++) {
     const s = f * (top - eye) / dy, u = (X - W / 2) * s / f, lod = Math.max(s / f, s * s / (f * (top - eye))) / k;
     // The rock ceiling, dimly lit and only partly lost in the fog; it meets the fog at the horizon, where the floor does.
     const haze = Math.max(0.2 + 0.4 * smooth(clamp((s - 2) / 8)), 1 - clamp(dy / 12));
-    c = lerpC(tint(rock(u, s * 0.9, 61, false, lod), 0.95), fogColor, haze);
+    c = lerpC(scale(rock(u, s * 0.9, 61, false, lod), 0.95), fogColor, haze);
   }
   ceilingPng.data.set([...c.map(Math.round), 255], (y * floorW + x) * 4);
 }
@@ -253,17 +222,12 @@ function stalagmite(cx, r, h, seed) {
     if (Math.abs(dx) > 1) return;
     const nz = Math.sqrt(1 - dx * dx), l = lambert(dx * 0.9, 0.25, nz);
     const bands = 0.88 + 0.24 * (fbm(x * 40, y * 14, seed, 4096, 3) - 0.5);
-    let c = tint(lerpC(LIMESTONE_DARK, LIMESTONE, clamp(0.2 + l * 1.1)), (0.55 + 0.6 * l) * bands * (0.8 + 0.4 * t * 0.5));
+    let c = scale(lerpC(LIMESTONE_DARK, LIMESTONE, clamp(0.2 + l * 1.1)), (0.55 + 0.6 * l) * bands * (0.8 + 0.4 * t * 0.5));
     if (dx > -0.5 && dx < -0.28 && t > 0.1 && t < 0.8) c = lerpC(c, [215, 225, 235], 0.4); // wet highlight
-    if (t < 0.12) c = tint(c, 0.7 + 0.3 * t / 0.12); // dark where it meets the floor
+    if (t < 0.12) c = scale(c, 0.7 + 0.3 * t / 0.12); // dark where it meets the floor
     return [...c, 255];
   };
 }
-const over = (...layers) => (x, y) => { // the last layer that has a pixel wins: later layers are in front
-  let found;
-  for (const layer of layers) { const c = layer(x, y); if (c) found = c; }
-  return found;
-};
 // A lumpy ellipse (a stone) centred at (cx, cy) with radii rx, ry.
 function stone(cx, cy, rx, ry, seed, palette = [[48, 54, 68], [118, 118, 126]]) {
   return (x, y) => {
@@ -274,8 +238,8 @@ function stone(cx, cy, rx, ry, seed, palette = [[48, 54, 68], [118, 118, 126]]) 
     const nz = Math.sqrt(Math.max(0, 1 - (d / lump) ** 2));
     const l = lambert(dx * 0.9, dy * 0.9, nz + 0.2);
     const speck = fbm(x * 70, y * 70, seed) - 0.5;
-    const c = tint(lerpC(palette[0], palette[1], clamp(l * 1.1)), 0.65 + 0.5 * l + speck * 0.5);
-    return [...(d > lump * 0.9 ? tint(c, 0.7) : c), 255];
+    const c = scale(lerpC(palette[0], palette[1], clamp(l * 1.1)), 0.65 + 0.5 * l + speck * 0.5);
+    return [...(d > lump * 0.9 ? scale(c, 0.7) : c), 255];
   };
 }
 
@@ -293,10 +257,10 @@ const props = {
       const rimR = 1.22 + 0.2 * Math.abs(Math.sin(ang * 4.5 + 1));
       if (d > rimR || y < 0) return;
       const l = clamp(0.35 + 0.5 * (dy > 0 ? -dx * 0.3 + 0.7 : 0.2) + sx);
-      const c = tint(lerpC([40, 46, 60], [112, 112, 122], l), 0.75 + 0.45 * (fbm(x * 40, y * 40, 5) - 0.5) + 0.3 * l);
-      return [...(d > rimR - 0.08 ? tint(c, 0.7) : c), 255];
+      const c = scale(lerpC([40, 46, 60], [112, 112, 122], l), 0.75 + 0.45 * (fbm(x * 40, y * 40, 5) - 0.5) + 0.3 * l);
+      return [...(d > rimR - 0.08 ? scale(c, 0.7) : c), 255];
     }
-    if (d > 1) return [...tint([70, 72, 82], 0.8 + 0.2 * (fbm(x * 50, y * 50, 3))), 255]; // wet lip of the pool
+    if (d > 1) return [...scale([70, 72, 82], 0.8 + 0.2 * (fbm(x * 50, y * 50, 3))), 255]; // wet lip of the pool
     // Water: dark teal, a pale sheen toward the far side, ripple rings and a few glints.
     const deep = clamp(1 - d * d);
     let c = lerpC([22, 54, 72], [8, 22, 38], deep);
@@ -316,7 +280,7 @@ const props = {
       const face = dx < -0.15 ? 0.95 : dx > 0.45 ? 0.45 : 0.75; // facets: lit, middle, shadowed
       let c = lerpC([60, 80, 200], [150, 235, 255], clamp(face * shade * (0.55 + 0.6 * t)));
       if (Math.abs(dx + 0.15) < 0.05) c = lerpC(c, [235, 252, 255], 0.7);
-      if (t < 0.12) c = tint(c, 0.6 + 0.4 * t / 0.12);
+      if (t < 0.12) c = scale(c, 0.6 + 0.4 * t / 0.12);
       return [...c.map(Math.round), 255];
     };
     const glow = (x, y) => {
@@ -362,13 +326,13 @@ const props = {
       flameLayer(0.45, [255, 225, 120], [255, 250, 200], 0.02));
   },
   'cave-bones': (w, h) => {
-    const bone = (x, y, shade = 1) => [...tint([214, 204, 182], 0.8 * shade + 0.25 * lambert(0.3, y * 6, 1)), 255];
+    const bone = (x, y, shade = 1) => [...scale([214, 204, 182], 0.8 * shade + 0.25 * lambert(0.3, y * 6, 1)), 255];
     const line = (x0, y0, x1, y1, r) => (x, y) => {
       const dx = x1 - x0, dy = y1 - y0, t = clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy));
       const d = Math.hypot(x - (x0 + dx * t), y - (y0 + dy * t));
       const knob = (t < 0.07 || t > 0.93) ? 1.7 : 1;
       if (d > r * knob) return;
-      return [...tint([216, 206, 184], 0.7 + 0.5 * (1 - d / (r * knob))), 255];
+      return [...scale([216, 206, 184], 0.7 + 0.5 * (1 - d / (r * knob))), 255];
     };
     const skull = (x, y) => {
       const cx = 0.07, cy = 0.1, dx = (x - cx) / 0.085, dy = (y - cy) / 0.075;
@@ -377,7 +341,7 @@ const props = {
       const eye = [-0.4, 0.4].some(e => Math.hypot((x - cx - e * 0.085) / 0.022, (y - cy + 0.005) / 0.026) < 1);
       const nose = Math.abs(x - cx) < 0.009 && y > 0.06 && y < 0.082;
       if (eye || nose) return [28, 24, 26, 255];
-      if (jaw && Math.hypot(dx, dy) > 1) return [...tint([190, 180, 160], 0.75 + 0.1 * Math.sin((x - cx) * 300)), 255];
+      if (jaw && Math.hypot(dx, dy) > 1) return [...scale([190, 180, 160], 0.75 + 0.1 * Math.sin((x - cx) * 300)), 255];
       return bone(x, y, clamp(0.7 + 0.5 * (-dx * 0.4 + dy * 0.3)));
     };
     const ribs = [0, 1, 2].map(i => (x, y) => {
@@ -390,34 +354,5 @@ const props = {
   },
 };
 
-function bakeProp(id) {
-  const { w, h, assets } = books.props[id];
-  const mw = Math.ceil(w * MASTER), mh = Math.ceil(h * MASTER);
-  const paint = props[id](w, h);
-  const master = new Float32Array(mw * mh * 4); // premultiplied
-  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
-    const c = paint(((x + 0.5) / mw - 0.5) * w, (1 - (y + 0.5) / mh) * h);
-    if (!c) continue;
-    const a = (c[3] ?? 255) / 255, i = (y * mw + x) * 4;
-    master[i] = c[0] * a; master[i + 1] = c[1] * a; master[i + 2] = c[2] * a; master[i + 3] = a;
-  }
-  let count = 0;
-  for (const slot of view.propSlots(w, h).list) {
-    if (slot.borrows || slot.d > ART_DEPTH) continue;
-    const width = Math.max(1, Math.round(slot.full.w * k)), height = Math.max(1, Math.round(slot.full.h * k));
-    const png = new PNG({ width, height });
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const x0 = Math.floor(x * mw / width), x1 = Math.max(x0 + 1, Math.floor((x + 1) * mw / width));
-      const y0 = Math.floor(y * mh / height), y1 = Math.max(y0 + 1, Math.floor((y + 1) * mh / height));
-      let r = 0, g = 0, b = 0, a = 0, n = 0;
-      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
-        const q = (j * mw + i) * 4; r += master[q]; g += master[q + 1]; b += master[q + 2]; a += master[q + 3]; n++;
-      }
-      if (a / n < 0.12) continue; // hard edges, like the rest of the pixel art
-      png.data.set([r / a, g / a, b / a, 255 * Math.min(1, a / n * 1.25)].map(Math.round), (y * width + x) * 4);
-    }
-    write(assets, slot.id, png); count++;
-  }
-  return count;
-}
-for (const id of Object.keys(props)) console.log(id, bakeProp(id), 'slot images');
+const bakeProp = propBaker({ view, books, artDepth: ART_DEPTH, k, master: MASTER });
+for (const id of Object.keys(props)) console.log(id, bakeProp(id, props[id](books.props[id].w, books.props[id].h)), 'slot images');

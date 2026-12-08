@@ -157,6 +157,31 @@ the vault as the backdrop, and draws the props from shapes with a few tones, all
 and detail finer than a pixel is averaged away, not blurred. Edit the colours and shapes in the script and run it again (a few
 seconds; the output is the same every time).
 
+### Castle
+
+Use `environment: 'castle'` for a torchlit castle interior: orderly, dressed and lived in, where the catacomb is a dusty vault. The stone is
+large light warm-grey ashlar (courses a quarter of a tile high, blocks half a tile long); the timber-beamed ceiling overhead is the backdrop
+(`showBackdrop`), lost in a warm brown fog (`atmosphere` from 1.2 to 6.0 tiles, the map revealed 5 tiles around the player): dimmer than
+outdoors, but warmer and lighter than the catacomb. Map solid tiles to `'castle-wall'` (plain ashlar), `'castle-banner'` (a narrow red
+banner with a gold border and a crowned shield, hanging on a rod), `'castle-tapestry'` (a wide woven hanging with a border, rod and tassels, showing a stag
+before a tree under a gold sun), `'castle-torch'` (a burning wall torch that lights the stone
+round it) or `'castle-slit'` (a cruciform arrow slit with daylight in it), and use `'floor'` (a chequerboard of pale and dark flagstones) for halls
+and passages. The five walls share one ashlar grid, so they sit side by side without a seam; a banner, tapestry, torch or slit fills a tile's whole
+face, one to a tile, so alternate them with plain wall. Props, placed against the sides of floor tiles like any other: `castle-torch-stand`
+(an iron tripod with a burning cresset, the light to place where the player should look), `castle-standard` (a banner on a pole),
+`castle-table` (a banquet table laid with a roast, bread and goblets), `castle-throne`, `castle-armour` (a suit of plate on a stand, with a
+halberd), `castle-weapon-rack`, `castle-pillar` (a fluted column) and `castle-lectern` (an open ledger). Steel, wood, red cloth and gold are kept
+apart from the grey stone, and every prop has a dark outline, so they stay readable in the fog. A prop wider than 0.76 tile (camera-relative, see
+[2d-compositing](2d-compositing.md)) gets only the far and near anchors, not the side walls, so the table is 0.76 wide. The sample level sets
+`view: { maxDepth: 6 }`, as the village and market do, so the whole hall shows: the default depth of 3 loses the far wall in a hall-sized room.
+
+The castle sample in Ravensmoor is the Greyhall Keep stop on the world map (or opens with `?level=castle`); the gatehouse at its start leads
+back to the map. All of its art is drawn by `node tools/castle-art.mjs` (no painting is needed), the same way as the cave's and the catacomb's:
+the baker lays the ashlar, banner, tapestry, torch and slit, projects them onto every wall slot and the floor with the scene camera, bakes the
+timber ceiling as the backdrop, and draws the props from shapes with a few tones, all at the native 320 x 180 scale. The three bakers share
+`tools/lib/art-kit.mjs` (noise, colours, shapes, the PNG writer and the prop reducer). Edit the colours and shapes in the script and run it again
+(a few seconds; the output is the same every time).
+
 ### Predefined NPCs
 
 The engine supplies `guard`, `villager`, `hooded`, `blacksmith`, `herbalist`, `peddler` and `healer`.
@@ -206,8 +231,8 @@ stats, so a campaign writes a new monster the way a dungeon master would.
 ## Art tools
 
 The tools under `tools/` work on both books at once (`tools/content.mjs`): `monster-art.mjs`,
-`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs`, `catacomb-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
-that owns it. `cave-art.mjs` and `catacomb-art.mjs` paint nothing: they draw the whole cave and catacomb from noise and shapes (see [Cave](#cave), [Catacomb](#catacomb)). The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
+`monster-animation-art.mjs`, `dungeon-art.mjs`, `cave-art.mjs`, `catacomb-art.mjs`, `castle-art.mjs` and `studio2d.mjs` write each piece of art to the folder of the book
+that owns it. `cave-art.mjs`, `catacomb-art.mjs` and `castle-art.mjs` paint nothing: they draw the whole cave, catacomb and castle from noise and shapes (see [Cave](#cave), [Catacomb](#catacomb), [Castle](#castle)); the helpers they share are in `tools/lib/art-kit.mjs`. The studio paints what the Ravensmoor Old Quarter shows, into the engine's folders.
 
 ## Not yet
 

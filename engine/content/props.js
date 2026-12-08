@@ -26,4 +26,12 @@ export const props = {
   'catacomb-bones': { w: 0.56, h: 0.18, behavior: { type: 'examine', text: 'Long bones and a few ribs lie in a heap, sorted by nobody.' } },
   'catacomb-urn': { w: 0.3, h: 0.46, behavior: { type: 'examine', text: 'A funerary urn, banded with a black meander. It is sealed with wax and full of ash.' } },
   'catacomb-altar': { w: 0.64, h: 0.5, behavior: { type: 'examine', text: 'A stone altar with a skull and a burning stub. The wax is still soft.' } },
+  'castle-torch-stand': { w: 0.3, h: 1.15, behavior: { type: 'examine', text: 'A standing torch on an iron tripod. The pitch burns with a steady, smoky flame.' } },
+  'castle-standard': { w: 0.5, h: 1.04, behavior: { type: 'examine', text: 'A standard on a tall pole, a crowned shield worked in gold thread. Someone keeps it brushed.' } },
+  'castle-table': { w: 0.76, h: 0.5, behavior: { type: 'examine', text: 'A long table laid for a feast that no one came to. The roast has gone cold.' } },
+  'castle-throne': { w: 0.56, h: 1.0, behavior: { type: 'examine', text: 'A high-backed throne with a red cushion. It is not as comfortable as it looks.' } },
+  'castle-armour': { w: 0.6, h: 0.95, behavior: { type: 'examine', text: 'A suit of plate armour stands on its stand, a halberd at its side. The visor is shut.' } },
+  'castle-weapon-rack': { w: 0.7, h: 0.6, behavior: { type: 'examine', text: 'Spears, swords and an axe stand in the rack, their edges oiled. A round shield leans against it.' } },
+  'castle-pillar': { w: 0.46, h: 1.42, behavior: { type: 'examine', text: 'A fluted stone pillar, as thick as an oak. The ceiling rests on it.' } },
+  'castle-lectern': { w: 0.38, h: 0.62, behavior: { type: 'examine', text: 'A lectern with an open ledger. The columns are lists of names and sums, and the ink is fresh.' } },
 };

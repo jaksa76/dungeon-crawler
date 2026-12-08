@@ -7,56 +7,18 @@
 //   engine/assets/walls/catacomb-wall/, catacomb-niches/, catacomb-crypt/   one image per wall slot
 //   engine/assets/props/catacomb-*/        one image per prop slot
 // The three walls share one brick grid (courses 1/8 tile high, bricks half a tile long, running bond), so they sit side by side.
-import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { createView } from '../engine/render/view.js';
 import { ART_DEPTH } from '../engine/render/far-slots.js';
 import { books } from './content.mjs';
+import { mod, smooth, clamp, mix, hash, fbm, lerpC, scale, steps, LIGHT, lambert, inside, write, over, ramp, opaque, grainAt, face, polyFace, dark, flame, bar, outlined, propBaker } from './lib/art-kit.mjs';
 
 const view = createView();
 const { W, H, eye, top } = view.V;
 const { f, horizon } = view;
 const k = 320 / W; // The scene canvas is 320 x 180.
 
-// ---- small helpers (copied from tools/cave-art.mjs, which stays as it is) ------------------------------------------
-const mod = (a, n) => ((a % n) + n) % n;
-const smooth = t => t * t * (3 - 2 * t);
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const mix = (a, b, t) => a + (b - a) * t;
-function hash(x, y, s = 0) {
-  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function vnoise(x, y, s) {
-  const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi);
-  const h = (i, j) => hash(xi + i, yi + j, s);
-  return mix(mix(h(0, 0), h(1, 0), fx), mix(h(0, 1), h(1, 1), fx), fy);
-}
-function fbm(x, y, s, octaves = 3) {
-  let sum = 0, amp = 0.5, total = 0;
-  for (let o = 0; o < octaves; o++) { sum += amp * vnoise(x, y, s + o * 7); total += amp; x *= 2; y *= 2; amp /= 2; }
-  return sum / total;
-}
-const lerpC = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
-const scale = (c, m) => c.map(v => clamp(v * m, 0, 255));
-const steps = (value, n) => Math.round(value * n) / n; // a few tones, like the posterised art of the dungeon and the forest
-const ramp = (r, t) => r[Math.max(0, Math.min(r.length - 1, Math.round(clamp(t) * (r.length - 1))))];
-const LIGHT = (() => { const l = [-0.45, 0.6, 0.66], m = Math.hypot(...l); return l.map(v => v / m); })();
-const lambert = (nx, ny, nz) => { const m = Math.hypot(nx, ny, nz) || 1; return Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / m); };
-function inside(poly, x, y) {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
-function write(folder, name, png) {
-  const dir = new URL(folder);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL(name + '.png', dir), PNG.sync.write(png));
-}
+// The shared helpers (noise, colour, shapes, the PNG writer, the prop baker) are in tools/lib/art-kit.mjs.
 
 // ---- palettes --------------------------------------------------------------------------------------------------------
 const STONE = [[84, 72, 60], [106, 92, 76], [126, 110, 90], [146, 128, 104]]; // warm dusty ochre-grey, by block
@@ -94,7 +56,6 @@ function stoneAt(tu, v, lod, seed, joints = true) {
 
 // ---- bones -------------------------------------------------------------------------------------------------------------
 // Each painter takes a point and returns a colour or nothing; later layers are in front.
-const over = (...layers) => (x, y) => { let found; for (const layer of layers) { const c = layer(x, y); if (c) found = c; } return found; };
 const boneTone = (l, g = 0) => ramp(BONE, l + g);
 function skull(cx, cy, r, dim = 1) {
   return (x, y) => {
@@ -329,31 +290,12 @@ console.log('walls:', Object.keys(WALLS).map(bakeWalls).reduce((a, b) => a + b, 
 // A prop is a function of its position in tiles: x across from the centre, y up from the ground. It returns [r, g, b, a]
 // or nothing. It is drawn on a master grid, then reduced to each slot's size with a box filter.
 const MASTER = 240; // pixels per tile
-const opaque = c => c && [...c.map(Math.round), 255];
-const grainAt = (x, y, a = 0.03) => (hash(Math.floor(x * 70), Math.floor(y * 70), 3) - 0.5) * a;
+
 const STONE_R = [[48, 42, 38], [82, 72, 62], [116, 102, 86], [150, 134, 110], [186, 168, 140]];
 const MARBLE = [[38, 37, 42], [76, 74, 84], [120, 117, 128], [166, 163, 172], [208, 205, 212]]; // cooler and paler than the wall, so a tomb stands out of it
 const IRON = [[30, 27, 29], [62, 56, 54], [102, 92, 84], [142, 128, 112]];
 const WAX = [[150, 134, 106], [196, 182, 150], [232, 220, 188], [250, 244, 224]];
 const TERRA = [[70, 40, 30], [110, 62, 42], [154, 92, 56], [196, 126, 76], [226, 158, 98]];
-// A box face: x0..x1 by y0..y1, a tone from the ramp that brightens to the left (the light), with an edge line on the shadow side.
-const face = (x0, x1, y0, y1, pal, t, lean = 0.2, edge = 0.5, grain = 1) => (x, y) => {
-  if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
-  const px = (x1 - x0) * 0.05;
-  let l = t - lean * ((x - x0) / (x1 - x0) - 0.5) + grain * grainAt(x, y);
-  if (x > x1 - px * 0.5 || y < y0 + 0.005) l -= edge * 0.5;
-  if (x < x0 + px * 0.4 || y > y1 - 0.004) l += 0.18;
-  return opaque(ramp(pal, l));
-};
-const polyFace = (pts, pal, t, lean = 0, grain = 1) => {
-  const xs = pts.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
-  return (x, y) => inside(pts, x, y) ? opaque(ramp(pal, t - lean * ((x - x0) / (x1 - x0) - 0.5) + grain * grainAt(x, y))) : undefined;
-};
-const dark = (test, c = DARK) => (x, y) => test(x, y) ? [...c, 255] : undefined;
-const flame = (cx, cy, h) => over(
-  (x, y) => { const t = (y - cy) / h; if (t < 0 || t > 1) return; const hw = 0.3 * h * Math.sin(Math.PI * Math.pow(1 - t, 0.7)) * (1 - 0.2 * t); return Math.abs(x - cx - 0.1 * h * t * t) < hw ? [255, 120, 30, 255] : undefined; },
-  (x, y) => { const t = (y - cy - 0.1 * h) / (h * 0.7); if (t < 0 || t > 1) return; const hw = 0.2 * h * Math.sin(Math.PI * Math.pow(1 - t, 0.7)); return Math.abs(x - cx - 0.06 * h * t * t) < hw ? [255, 205, 80, 255] : undefined; },
-  (x, y) => { const t = (y - cy - 0.15 * h) / (h * 0.4); if (t < 0 || t > 1) return; const hw = 0.1 * h * Math.sin(Math.PI * Math.pow(1 - t, 0.7)); return Math.abs(x - cx) < hw ? [255, 246, 210, 255] : undefined; });
 // A candle stub: wax from `y0` to `y1`, with a drip, and its flame.
 const candle = (cx, y0, y1, hw = 0.014, wick = 0.07) => over(
   (x, y) => (Math.abs(x - cx) < hw && y >= y0 && y < y1) ? opaque(ramp(WAX, 0.62 - 0.9 * ((x - cx) / hw) * 0.3 + (y > y1 - 0.01 ? 0.3 : 0))) : undefined,
@@ -395,15 +337,10 @@ const props = {
       polyFace([[-0.2, 0], [-0.13, 0], [-0.12, 0.03], [-0.17, 0.045]], MARBLE, 0.7, 0.3));
   },
   'catacomb-candelabrum': () => {
-    const bar = (x0, y0, x1, y1, r, pal = IRON) => (x, y) => {
-      const dx = x1 - x0, dy = y1 - y0, t = clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy));
-      const d = Math.hypot(x - x0 - dx * t, y - y0 - dy * t);
-      return d < r ? opaque(ramp(pal, 0.75 - 0.9 * ((x - x0 - dx * t) / r) * 0.5 + grainAt(x, y))) : undefined;
-    };
-    const arm = (sx) => over(bar(sx * 0.01, 0.35, sx * 0.08, 0.37, 0.008), bar(sx * 0.08, 0.37, sx * 0.115, 0.41, 0.008));
+    const arm = (sx) => over(bar(sx * 0.01, 0.35, sx * 0.08, 0.37, 0.008, IRON), bar(sx * 0.08, 0.37, sx * 0.115, 0.41, 0.008, IRON));
     return over(
-        polyFace([[-0.115, 0], [0.115, 0], [0.07, 0.03], [-0.07, 0.03]], IRON, 0.6, 0.6),
-      bar(0, 0.03, 0, 0.38, 0.011),
+      polyFace([[-0.115, 0], [0.115, 0], [0.07, 0.03], [-0.07, 0.03]], IRON, 0.6, 0.6),
+      bar(0, 0.03, 0, 0.38, 0.011, IRON),
       (x, y) => Math.hypot((x) / 0.03, (y - 0.14) / 0.022) < 1 || Math.hypot((x) / 0.026, (y - 0.27) / 0.018) < 1 ? opaque(ramp(IRON, 0.75 - x * 3)) : undefined,
       arm(-1), arm(1),
       face(-0.135, -0.095, 0.4, 0.42, IRON, 0.7), face(-0.01, 0.01 + 0.005, 0.38, 0.4, IRON, 0.7), face(0.095, 0.135, 0.4, 0.42, IRON, 0.7),
@@ -460,42 +397,6 @@ const props = {
     longBone(-0.2, 0.41, -0.15, 0.415, 0.007, 0.9)),
 };
 
-function bakeProp(id) {
-  const { w, h, assets } = books.props[id];
-  const mw = Math.ceil(w * MASTER), mh = Math.ceil(h * MASTER);
-  const paint = props[id]();
-  const master = new Float32Array(mw * mh * 4); // premultiplied
-  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
-    const c = paint(((x + 0.5) / mw - 0.5) * w, (1 - (y + 0.5) / mh) * h);
-    if (!c) continue;
-    const a = (c[3] ?? 255) / 255, i = (y * mw + x) * 4;
-    master[i] = c[0] * a; master[i + 1] = c[1] * a; master[i + 2] = c[2] * a; master[i + 3] = a;
-  }
-  // A dark outline round the solid shapes (not the glow, nor flames), so a prop stands out of the stone behind it at every size.
-  const solid = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh && master[(y * mw + x) * 4 + 3] > 0.85;
-  const OUT = id.includes('sarcophagus') ? 4 : 3, edge = new Uint8Array(mw * mh);
-  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
-    if (!solid(x, y) || master[(y * mw + x) * 4] / master[(y * mw + x) * 4 + 3] > 253) continue;
-    if (!solid(x - OUT, y) || !solid(x + OUT, y) || !solid(x, y - OUT) || !solid(x, y + OUT)) edge[y * mw + x] = 1;
-  }
-  for (let i = 0; i < edge.length; i++) if (edge[i]) for (let c = 0; c < 3; c++) master[i * 4 + c] *= id.includes('sarcophagus') ? 0.25 : 0.45;
-  let count = 0;
-  for (const slot of view.propSlots(w, h).list) {
-    if (slot.borrows || slot.d > ART_DEPTH) continue;
-    const width = Math.max(1, Math.round(slot.full.w * k)), height = Math.max(1, Math.round(slot.full.h * k));
-    const png = new PNG({ width, height });
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const x0 = Math.floor(x * mw / width), x1 = Math.max(x0 + 1, Math.floor((x + 1) * mw / width));
-      const y0 = Math.floor(y * mh / height), y1 = Math.max(y0 + 1, Math.floor((y + 1) * mh / height));
-      let r = 0, g = 0, b = 0, a = 0, n = 0;
-      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
-        const q = (j * mw + i) * 4; r += master[q]; g += master[q + 1]; b += master[q + 2]; a += master[q + 3]; n++;
-      }
-      if (a / n < 0.12) continue; // hard edges, like the rest of the pixel art
-      png.data.set([r / a, g / a, b / a, 255 * Math.min(1, a / n * 1.25)].map(Math.round), (y * width + x) * 4);
-    }
-    write(assets, slot.id, png); count++;
-  }
-  return count;
-}
+const baker = propBaker({ view, books, artDepth: ART_DEPTH, k, master: MASTER });
+const bakeProp = id => baker(id, props[id](), id.includes('sarcophagus') ? outlined(4, 0.25) : outlined(3, 0.45));
 for (const id of Object.keys(props)) console.log(id, bakeProp(id), 'slot images');
